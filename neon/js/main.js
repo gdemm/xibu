@@ -1,12 +1,13 @@
 // 霓虹湾 NEON BAY —— Three.js 原创开放世界小游戏
 import * as THREE from 'three';
-import { buildCity, pushOut, rayWorld, groundY, roadX, roadZ, BLOCK, NX, NZ, ROAD_W, BEACH_ROAD, SEA_X, ZMIN, ZMAX, X0 } from './city.js?v=3';
-import { loadActors, Actor, TARGET_H } from './actor.js?v=3';
-import { spawnTraffic, parkCar, CAR_TYPES } from './cars.js?v=3';
-import { setupToon, updateToon } from './toon.js?v=3';
-import { HUMANS } from './humans.js?v=3';
-import * as SFX from './sfx.js?v=3';
-import { Input } from './input.js?v=3';
+import { buildCity, updateCity, pushOut, rayWorld, groundY, roadX, roadZ, BLOCK, NX, NZ, ROAD_W, BEACH_ROAD, SEA_X, ZMIN, ZMAX, X0 } from './city.js?v=5';
+import { loadActors, Actor, TARGET_H } from './actor.js?v=5';
+import { spawnTraffic, parkCar, CAR_TYPES, Car } from './cars.js?v=5';
+import { createWanted } from './wanted.js?v=5';
+import { setupToon, updateToon } from './toon.js?v=5';
+import { HUMANS } from './humans.js?v=5';
+import * as SFX from './sfx.js?v=5';
+import { Input } from './input.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -31,12 +32,16 @@ const G = window.__game = { state: 'lobby', scene, camera, W, now: 0, cash: 0, k
 const IN = new Input(canvas, isTouch);
 const LEADS = ['h_marco', 'h_vera'];
 const PED_LOOKS = ['h_p1', 'h_p2', 'h_p3', 'h_p4', 'h_p5', 'h_p6'];
+const NAMES = ['马科', '维拉'];
 let lead = +(localStorage.getItem('neon2_lead') || 0) % 2;
 
 // ---------- 玩家 ----------
 const P = { actor: null, pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, camYaw: 0, camPitch: -0.12, hp: 100, car: null, weapon: 'pistol', ammo: 12, reserve: 96, reloadT: 0,
   nextShot: 0, aimT: 0, ground: true, deadT: 0, armed: false };
-let peds = [], cars = [];
+let peds = [], cars = [], WT = null, clerks = [];
+// 双主角：两个人各自的状态，换人时整组换进 P
+const CHAR_KEYS = ['actor', 'pos', 'vel', 'yaw', 'hp', 'car', 'ammo', 'reserve', 'reloadT', 'ground', 'deadT'];
+const chars = [null, null]; let cur = 0;
 G.P = P; G.toggleCar = () => toggleCar(); G.get = () => ({ peds, cars });
 const tracers = [], sparks = [];
 
@@ -48,10 +53,13 @@ let shake = 0;
 
 async function init() {
   $('loadTxt').textContent = '正在生成人物…';
-  await loadActors([...LEADS, ...PED_LOOKS]);
+  await loadActors([...LEADS, ...PED_LOOKS, 'h_cop', 'h_cop2']);
   // 玩家
-  P.actor = new Actor(LEADS[lead]); scene.add(P.actor.root);
-  P.pos.set(roadX(3) + ROAD_W / 2 + 2, 0.22, roadZ(3) + 12); P.actor.root.position.copy(P.pos);
+  // 两个主角：一个在市中心，一个在海边
+  const spots = [new THREE.Vector3(roadX(3) + ROAD_W / 2 + 2, 0.22, roadZ(3) + 12), new THREE.Vector3(BEACH_ROAD + ROAD_W / 2 + 10, 0, roadZ(2) + 8)];
+  for (const k of [0, 1]) { const a = new Actor(LEADS[k]); scene.add(a.root); const pos = spots[k].clone(); a.root.position.copy(pos);
+    chars[k] = { actor: a, pos, vel: new THREE.Vector3(), yaw: k ? -Math.PI / 2 : 0, hp: 100, car: null, ammo: 12, reserve: 96, reloadT: 0, ground: true, deadT: 0 }; a.yaw = chars[k].yaw; }
+  cur = lead; Object.assign(P, chars[cur]);
   // 路人：分散在人行道上
   for (let k = 0; k < (QUALITY === 'low' ? 14 : 22); k++) {
     const a = new Actor(PED_LOOKS[k % PED_LOOKS.length]); scene.add(a.root);
@@ -60,10 +68,15 @@ async function init() {
   }
   cars = spawnTraffic(scene, QUALITY === 'low' ? 12 : 18);
   // 路边停几辆车，玩家出生旁边一辆
-  const types = Object.keys(CAR_TYPES);
+  const types = Object.keys(CAR_TYPES).filter(t => !CAR_TYPES[t].cop);
   cars.push(parkCar(scene, 'coupe', 0xff4d8a, roadX(3) + ROAD_W / 2 - 1.15, roadZ(3) + 20, Math.PI));
   for (let k = 0; k < 6; k++) { const i = 1 + (k % 5), j = (k * 2) % (NZ - 1); const t = types[k % types.length];
     cars.push(parkCar(scene, t, CAR_TYPES[t].colors[0], roadX(i) - ROAD_W / 2 + 1.15, roadZ(j) + BLOCK / 2, 0)); }
+  // 便利店店员
+  for (const st of W.stores) { const a = new Actor(PED_LOOKS[clerks.length % PED_LOOKS.length]); a.root.position.copy(st.cashier); a.yaw = Math.PI; scene.add(a.root);
+    const c = { a, hp: 40, clerk: true, store: st, respawn: 0, flee: 0 }; clerks.push(c); peds.push(c); st.clerk = c; st.prog = 0; }
+  WT = createWanted({ scene, W, P, peds, cars, Actor, Car, SFX, addTracer, popMsg, hurtPlayer, hurtCar, onStars: showStars, busted });
+  G.wanted = WT;
   $('loading').classList.add('hidden');
   G.ready = true;
 }
@@ -96,7 +109,7 @@ function fire() {
   // 镜头在人背后，先把起点推到人身前，免得打到自己背后的东西
   const skip = camera.position.distanceTo(P.pos) * 0.9; _o.addScaledVector(_d, skip);
   let best = rayWorld(W, _o, _d, w.range), hitPed = null, head = false, hitCar = null;
-  for (const pd of peds) { if (pd.a.dead) continue; for (const s of pd.a.hitSpheres()) { const t = raySphere(_o, _d, s.p, s.r); if (t !== null && t < best) { best = t; hitPed = pd; head = s.head; hitCar = null; } } }
+  for (const pd of peds) { if (pd.a.dead || pd.inCar) continue; for (const s of pd.a.hitSpheres()) { const t = raySphere(_o, _d, s.p, s.r); if (t !== null && t < best) { best = t; hitPed = pd; head = s.head; hitCar = null; } } }
   for (const c of cars) { if (c === P.car) continue; const t = rayCar(_o, _d, c); if (t !== null && t < best) { best = t; hitCar = c; hitPed = null; } }
   const end = _o.clone().addScaledVector(_d, best);
   // 枪口火光 + 弹道
@@ -108,16 +121,19 @@ function fire() {
   else if (hitCar) { hitCar.hp -= 8; addSpark(end, 0xffe08a); SFX.clank(); if (hitCar.ai) hitCar.ai.stunT = Math.max(hitCar.ai.stunT, 0.4); hitStop(0.03, true); }
   else if (best < w.range) addSpark(end, 0xfff2c0);
   // 附近路人被枪声吓跑
-  for (const pd of peds) if (!pd.a.dead && pd.a.root.position.distanceTo(P.pos) < 35) pd.flee = 6;
+  for (const pd of peds) if (!pd.a.dead && !pd.cop && !pd.clerk && pd.a.root.position.distanceTo(P.pos) < 35) pd.flee = 6;
+  WT.crime(1, 'max');   // 当街开枪：至少一星
   hud();
 }
 function raySphere(o, d, c, r) { _tmp.subVectors(c, o); const t = _tmp.dot(d); if (t < 0) return null; const d2 = _tmp.lengthSq() - t * t; if (d2 > r * r) return null; return t - Math.sqrt(r * r - d2); }
 const _box = new THREE.Box3(), _rr = new THREE.Ray();
 function rayCar(o, d, c) { _box.setFromObject(c.mesh.children[0]); _rr.set(o, d); const p = _rr.intersectBox(_box, _tmp); return p ? p.distanceTo(o) : null; }
 function damagePed(pd, dmg, head, dir) {
-  pd.hp -= dmg; pd.a.flinch = 1; pd.flee = 8; SFX.hit(head);
+  pd.hp -= dmg; pd.a.flinch = 1; if (!pd.cop) pd.flee = 8; SFX.hit(head);
+  if (pd.cop && pd.hp > 0) WT.crime(pd.hp < 40 ? 3 : 2, 'max');
   if (pd.hp <= 0) {
-    pd.a.die(); pd.respawn = 12; G.kills++; G.cash += 20;
+    pd.a.die(); pd.respawn = pd.clerk ? 90 : 12; G.kills++; G.cash += pd.cop ? 0 : 20;
+    WT.crime(pd.cop ? 1 : 1, 'add', pd.a.root.position);
     hitStop(head ? 0.14 : 0.11); popMsg(head ? '爆头！' : '击倒', 900); SFX.down();
     if (dir) pd.a.root.position.addScaledVector(dir.clone().setY(0).normalize(), 0.25);
   } else { hitStop(head ? 0.07 : 0.045, true); hitMarker(); }
@@ -135,7 +151,7 @@ function addSpark(p, color) {
 }
 
 // ---------- 上下车 ----------
-function nearestCar(r) { let best = null, bd = r; for (const c of cars) { const d = c.pos.distanceTo(P.pos); if (d < bd) { bd = d; best = c; } } return best; }
+function nearestCar(r) { let best = null, bd = r; for (const c of cars) { if (c.driver || c.occupied) continue; const d = c.pos.distanceTo(P.pos); if (d < bd) { bd = d; best = c; } } return best; }
 function toggleCar() {
   if (P.hp <= 0) return;
   if (P.car) {   // 下车：放到驾驶座一侧
@@ -150,9 +166,9 @@ function toggleCar() {
     c.ai = null; const side = new THREE.Vector3(Math.cos(c.yaw), 0, -Math.sin(c.yaw));
     const a = new Actor(PED_LOOKS[Math.floor(Math.random() * PED_LOOKS.length)]); scene.add(a.root);
     a.root.position.copy(c.pos).addScaledVector(side, -2.2); peds.push({ a, hp: 60, target: a.root.position.clone(), dir: 1, flee: 8, speed: 1.4, wait: 0, respawn: 0, temp: true });
-    popMsg('抢到一辆车', 900);
+    popMsg('抢到一辆车', 900); WT.crime(1, 'max');
   }
-  P.car = c; c.driver = P; c.speed *= 0.5;
+  P.car = c; c.driver = 'player'; c.speed *= 0.5;
   // 人坐进车里（作为车的子物体）
   c.mesh.add(P.actor.root); P.actor.root.position.set(c.T.wid * 0.22, 0.1, c.T.cab[2] + 0.1); P.actor.root.rotation.set(0, 0, 0);
   hud();
@@ -168,7 +184,7 @@ function loop(ts) {
   if (G.state === 'lobby') lobbyCam(dtR);
   if (G.state === 'playing' && !G.paused) step(dt, dtR);
   // 路人和车流在大厅里也会动
-  if (G.state === 'lobby') { stepWorld(dt); }
+  if (G.state === 'lobby') { stepWorld(dt); updateCity(W, dt, ts / 1000); }
   for (const t of tracers) { t.t -= dtR; t.l.material.opacity = Math.max(0, t.t / 0.07); }
   for (let i = tracers.length - 1; i >= 0; i--) if (tracers[i].t <= 0) { scene.remove(tracers[i].l); tracers[i].l.geometry.dispose(); tracers.splice(i, 1); }
   for (const s of sparks) { s.t -= dtR; s.m.scale.setScalar(1 + (0.14 - s.t) * 8); s.m.material.opacity = Math.max(0, s.t / 0.14); }
@@ -182,6 +198,11 @@ function step(dt, dtR) {
   const inp = IN.read();
   P.camYaw -= inp.lookX; P.camPitch = Math.max(-0.9, Math.min(0.55, P.camPitch - inp.lookY));
   if (inp.car) toggleCar();
+  if (inp.swap) switchChar();
+  WT.update(dt, G.now); updateCity(W, dt, G.now);
+  robStep(dt);
+  idleOther(dt);
+  SFX.siren(WT.S.stars > 0 && WT.S.units.some(u => !u.leave && u.car.pos.distanceTo(P.pos) < 90));
   if (inp.reload) reload();
   if (P.reloadT > 0) { P.reloadT -= dt; if (P.reloadT <= 0) { const n = Math.min(WEAPON.pistol.mag - P.ammo, P.reserve); P.ammo += n; P.reserve -= n; hud(); } }
   if (P.hp <= 0) { P.deadT += dt; if (P.deadT > 3) respawnPlayer(); }
@@ -228,13 +249,14 @@ function driveStep(dt, inp) {
   P.pos.copy(c.pos);
   if (c.bump > 8) { shake = Math.min(0.5, c.bump * 0.02); SFX.crash(); hitStop(0.05, true); } c.bump = 0;
   // 撞路人
-  for (const pd of peds) { if (pd.a.dead) continue; const p = pd.a.root.position; if (Math.abs(c.speed) > 4 && c.pos.distanceTo(p) < c.T.len * 0.5) { damagePed(pd, Math.abs(c.speed) * 6, false, c.fwd); p.addScaledVector(c.fwd, 2); } }
+  for (const pd of peds) { if (pd.a.dead || pd.inCar) continue; const p = pd.a.root.position; if (Math.abs(c.speed) > 4 && c.pos.distanceTo(p) < c.T.len * 0.5) { damagePed(pd, Math.abs(c.speed) * 6, false, c.fwd); p.addScaledVector(c.fwd, 2); } }
   const a = P.actor; a.yaw = 0; a.steer = c.steer; a.update(dt, { speed: 0, seat: true });
 }
 function stepWorld(dt) {
-  for (const c of cars) { if (c.driver) continue; if (c.ai) c.aiStep(dt, W, cars, [P.actor, ...peds.map(p => p.a)].filter(Boolean)); else if (Math.abs(c.speed) > 0.05) { c.speed *= 0.97; c.move(dt, W, cars); } }
+  for (const c of cars) { if (c.driver || c.cop) continue; if (c.ai) c.aiStep(dt, W, cars, [P.actor, ...peds.map(p => p.a)].filter(Boolean)); else if (Math.abs(c.speed) > 0.05) { c.speed *= 0.97; c.move(dt, W, cars); } }
   for (let i = peds.length - 1; i >= 0; i--) {
     const pd = peds[i], a = pd.a, p = a.root.position;
+    if (pd.cop || pd.clerk) continue;     // 警察归通缉系统管，店员归便利店管
     if (a.dead) { a.update(dt, {}); pd.respawn -= dt; if (pd.respawn <= 0) {
         if (pd.temp) { scene.remove(a.root); peds.splice(i, 1); continue; }
         // 远离玩家的地方复活
@@ -256,11 +278,70 @@ function stepWorld(dt) {
 function hurtPlayer(d) {
   if (P.hp <= 0 || G.now < (P.hurtCool || 0)) return; P.hurtCool = G.now + 0.6;
   P.hp = Math.max(0, P.hp - d); P.actor.flinch = 1; hitStop(0.05, true); flashDmg(); SFX.hurt();
-  if (P.hp <= 0) { P.actor.die(); P.deadT = 0; popMsg('你倒下了', 2500); }
+  if (P.hp <= 0) { if (P.car) toggleCar(); P.actor.die(); P.deadT = 0; popMsg('你倒下了', 2500); WT.clear(); }
   hud();
 }
-function respawnPlayer() {
-  P.hp = 100; P.actor.revive(); P.pos.copy(W.walkPts[Math.floor(Math.random() * W.walkPts.length)]); P.vel.set(0, 0, 0); P.ammo = 12; P.reserve = Math.max(P.reserve, 48); hud();
+function hurtCar(d) {
+  const c = P.car; if (!c) return;
+  c.hp -= d; if (c.hp <= 0 && !c.broke) { c.broke = true; popMsg('车坏了，快下车', 1500); }
+  if (c.hp < -40) hurtPlayer(6);
+}
+function respawnPlayer() {   // 送去医院：扣一点钱
+  P.hp = 100; P.actor.revive(); P.pos.copy(W.walkPts[(cur * 37 + 5) % W.walkPts.length]); P.vel.set(0, 0, 0); P.ammo = 12; P.reserve = Math.max(P.reserve, 48);
+  const fee = Math.min(G.cash, 100); G.cash -= fee; popMsg(fee ? `医院出院 -$${fee}` : '医院出院', 1600); hud();
+}
+function busted() {
+  if (P.car) toggleCar();
+  const fine = Math.min(G.cash, 200); G.cash -= fine; popMsg(fine ? `被捕了 罚款 $${fine}` : '被捕了', 2200);
+  P.pos.copy(W.walkPts[(cur * 53 + 11) % W.walkPts.length]); P.vel.set(0, 0, 0); P.reserve = Math.min(P.reserve, 48); P.aimT = 0; hud();
+}
+function showStars(n) { const e = $('stars'); e.innerHTML = '<b>' + '★'.repeat(n) + '</b>' + '★'.repeat(5 - n); e.classList.toggle('on', n > 0); }
+
+// ---------- 双主角切换 ----------
+function switchChar() {
+  if (WT.S.stars > 0) { popMsg('被通缉时不能换人', 1200); return; }
+  if (P.hp <= 0) return;
+  const save = {}; for (const k of CHAR_KEYS) save[k] = P[k]; chars[cur] = save;
+  cur = 1 - cur; Object.assign(P, chars[cur]); P.aimT = 0; P.firing = false;
+  // 镜头：先拉到高空再落到另一个人身上
+  const at = P.car ? P.car.pos : P.pos; camPos.set(at.x, at.y + 70, at.z + 8); camLook.copy(at);
+  P.camYaw = (P.car ? P.car.yaw : P.yaw) + Math.PI; P.camPitch = -0.15;
+  popMsg('切换到 ' + NAMES[cur], 1200); SFX.swap(); hud();
+}
+function idleOther(dt) {
+  const o = chars[1 - cur]; if (!o) return;
+  if (o.car) o.actor.update(dt, { speed: 0, seat: true });
+  else { o.actor.root.position.copy(o.pos); o.actor.yaw = o.yaw; o.actor.update(dt, { speed: 0 }); }
+}
+
+// ---------- 便利店抢劫：进店拿枪指着店员 ----------
+function robStep(dt) {
+  let show = null;
+  for (const st of W.stores) {
+    const c = st.clerk; st.cool = Math.max(0, st.cool - dt);
+    if (c.a.dead) { st.prog = 0; c.a.update(dt, {}); c.respawn -= dt; if (c.respawn <= 0) { c.a.revive(); c.hp = 40; c.a.root.position.copy(st.cashier); c.a.yaw = Math.PI; } continue; }
+    const inside = !P.car && P.hp > 0 && Math.abs(P.pos.x - st.x) < st.w / 2 && P.pos.z > st.z - st.d / 2 - 3 && P.pos.z < st.z + st.d / 2;
+    const to = _tmp.subVectors(c.a.root.position, P.pos); to.y = 0; const d = to.length();
+    let ang = Math.atan2(to.x, to.z) - P.yaw; while (ang > Math.PI) ang -= Math.PI * 2; while (ang < -Math.PI) ang += Math.PI * 2;
+    const pointing = inside && P.aimT > 0 && d < 10 && Math.abs(ang) < 0.5;
+    if (pointing && st.cool <= 0) {
+      if (st.prog === 0) popMsg('抢劫！别让他报警', 1000);
+      st.prog = Math.min(1, st.prog + dt / 3.5); show = st;
+      if (st.prog >= 1) {
+        const cash = 300 + Math.floor(Math.random() * 9) * 50; G.cash += cash; st.cool = 150; st.prog = 0;
+        popMsg(`抢到 $${cash}`, 1600); SFX.cash(); WT.crime(2, 'add', st.counter); hud();
+      }
+    } else if (st.prog > 0) { st.prog = Math.max(0, st.prog - dt * 0.4); show = st; if (st.prog === 0 && inside) WT.crime(1, 'max', st.counter); }
+    else if (inside && st.cool > 0 && P.aimT > 0) show = { cool: st.cool };
+    c.handsUp = st.prog > 0;
+    // 店员看着玩家
+    if (inside) { let dy = Math.atan2(-to.x, -to.z) - c.a.yaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2; c.a.yaw += dy * Math.min(1, dt * 5); }
+    c.a.update(dt, { speed: 0, handsUp: c.handsUp });
+  }
+  const bar = $('rob');
+  if (show && show.cool) { bar.classList.add('on'); bar.dataset.t = `店里刚被抢过（${Math.ceil(show.cool)} 秒后再来）`; $('robFill').style.width = '0%'; }
+  else if (show) { bar.classList.add('on'); bar.dataset.t = '抢劫中…'; $('robFill').style.width = (show.prog * 100) + '%'; }
+  else bar.classList.remove('on');
 }
 
 // ---------- 镜头 ----------
@@ -312,7 +393,10 @@ function drawMap() {
   for (let i = 0; i < NX; i++) mx.fillRect(roadX(i) - ROAD_W / 2, ZMIN - ROAD_W / 2, ROAD_W, ZMAX - ZMIN + ROAD_W);
   for (let j = 0; j < NZ; j++) mx.fillRect(X0 - ROAD_W / 2, roadZ(j) - ROAD_W / 2, BEACH_ROAD - X0 + ROAD_W, ROAD_W);
   mx.fillStyle = '#c9b6ff'; for (const c of W.colliders) if (!c.small) mx.fillRect(c.minX, c.minZ, c.maxX - c.minX, c.maxZ - c.minZ);
-  mx.fillStyle = '#3a3a58'; for (const c of cars) if (c !== P.car) mx.fillRect(c.pos.x - 2, c.pos.z - 2, 4, 4);
+  mx.fillStyle = '#3a3a58'; for (const c of cars) if (c !== P.car && !c.cop) mx.fillRect(c.pos.x - 2, c.pos.z - 2, 4, 4);
+  for (const c of cars) if (c.cop) { mx.fillStyle = Math.floor(performance.now() / 200) % 2 ? '#ff2040' : '#2060ff'; mx.beginPath(); mx.arc(c.pos.x, c.pos.z, 5, 0, 7); mx.fill(); }
+  for (const st of W.stores) { mx.fillStyle = st.cool > 0 ? '#9a9aa8' : '#22c55e'; mx.beginPath(); mx.arc(st.door.x, st.door.z, 7, 0, 7); mx.fill(); mx.fillStyle = '#fff'; mx.font = 'bold 12px sans-serif'; mx.textAlign = 'center'; mx.fillText('$', st.door.x, st.door.z + 4); }
+  { const o = chars[1 - cur]; if (o) { const q = o.car ? o.car.pos : o.pos; mx.fillStyle = cur ? '#2f6dff' : '#ff5fae'; mx.beginPath(); mx.arc(q.x, q.z, 6, 0, 7); mx.fill(); mx.strokeStyle = '#fff'; mx.lineWidth = 2; mx.stroke(); } }
   mx.restore();
   // 玩家箭头
   mx.save(); mx.translate(s / 2, s / 2); const py = P.car ? P.car.yaw : P.yaw; mx.rotate(rot + Math.PI - py);
@@ -324,7 +408,7 @@ function drawMap() {
 function hud() {
   $('hpBar').style.width = P.hp + '%'; $('ammo').textContent = P.reloadT > 0 ? '换弹中' : `${P.ammo} / ${P.reserve}`;
   $('cash').textContent = '$ ' + G.cash; document.body.classList.toggle('inCar', !!P.car);
-  $('bCar').textContent = P.car ? '下车' : '上车';
+  $('bCar').textContent = P.car ? '下车' : '上车'; $('who').textContent = NAMES[cur];
 }
 let msgT = 0;
 function popMsg(t, ms) { const e = $('msg'); e.textContent = t; e.classList.add('on'); clearTimeout(msgT); msgT = setTimeout(() => e.classList.remove('on'), ms); }

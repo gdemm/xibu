@@ -1,12 +1,13 @@
 // 车：程序生成的卡通车（原创造型）+ 街机式驾驶 + 简单车流
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { NX, NZ, roadX, roadZ, ROAD_W, ZMIN, ZMAX, X0, BEACH_ROAD, pushOut } from './city.js?v=3';
+import { NX, NZ, roadX, roadZ, ROAD_W, ZMIN, ZMAX, X0, BEACH_ROAD, pushOut } from './city.js?v=5';
 
 const TYPES = {
   coupe:  { len: 4.3, wid: 1.9, h: 0.75, cab: [2.0, 0.55, -0.15], max: 34, acc: 13, grip: 7.5, colors: [0xff4d6d, 0xffd84a, 0x2f6dff, 0xffffff] },
   suv:    { len: 4.7, wid: 2.05, h: 1.0, cab: [2.6, 0.75, -0.25], max: 28, acc: 10, grip: 6.5, colors: [0x2ad6c8, 0x3a3a58, 0xf6f6f2, 0x9b5cff] },
   van:    { len: 5.0, wid: 2.1, h: 1.3, cab: [3.4, 0.8, -0.3], max: 24, acc: 8, grip: 6, colors: [0xffb3c7, 0xa8e6cf, 0xffffff] },
+  cop:    { len: 4.6, wid: 1.95, h: 0.8, cab: [2.3, 0.6, -0.2], max: 38, acc: 15, grip: 8, colors: [0xffffff], cop: true },
   taxi:   { len: 4.5, wid: 1.95, h: 0.8, cab: [2.3, 0.6, -0.2], max: 30, acc: 11, grip: 7, colors: [0xffcf2a] },
 };
 const C = new THREE.Color();
@@ -29,10 +30,21 @@ function carMesh(type, color) {
     parts.push(rbox(0.36, 0.14, 0.08, s * W * 0.36, 0.35 + H * 0.72, -L / 2 - 0.02, 0xff3a4a));  // 尾灯
   }
   if (type === 'taxi') { parts.push(rbox(0.7, 0.22, 0.32, 0, 0.35 + H + ch + 0.11, cz, 0xffffff)); for (let k = -3; k <= 3; k++) parts.push(rbox(0.12, 0.12, 0.02, k * 0.24, 0.35 + H * 0.5, L / 2 + 0.005, k % 2 ? 0x2a2a34 : 0xffffff)); }
+  if (T.cop) {   // 警车：黑色车门 + 蓝色腰线
+    for (const s of [1, -1]) parts.push(rbox(0.04, H * 0.62, L * 0.42, s * (W / 2 + 0.01), 0.35 + H * 0.5, 0, 0x1a1a24));
+    for (const s of [1, -1]) parts.push(rbox(0.05, 0.14, L * 0.98, s * (W / 2 + 0.02), 0.35 + H * 0.86, 0, 0x2f6dff));
+    parts.push(rbox(1.3, 0.12, 0.36, 0, 0.35 + H + ch + 0.06, cz, 0x22222c));
+  }
   if (type === 'coupe') parts.push(rbox(W * 0.9, 0.06, 0.5, 0, 0.35 + H + 0.25, -L / 2 + 0.3, 0x2a2a34));   // 尾翼
   const body = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ vertexColors: true }));
   body.castShadow = true; body.receiveShadow = true;
   const g = new THREE.Group(); g.add(body);
+  if (T.cop) {   // 警灯：红蓝交替闪
+    const [cl, ch, cz] = T.cab, y = 0.35 + H + ch + 0.2;
+    const r = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.3), new THREE.MeshBasicMaterial({ color: 0xff2040 })); r.position.set(0.33, y, cz);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.16, 0.3), new THREE.MeshBasicMaterial({ color: 0x2060ff })); b.position.set(-0.33, y, cz);
+    body.add(r, b); g.userData.siren = [r, b];
+  }
   const wg = new THREE.CylinderGeometry(0.36, 0.36, 0.28, 14); wg.rotateZ(Math.PI / 2);
   const wm = new THREE.MeshLambertMaterial({ color: 0x22222c }), hub = new THREE.MeshLambertMaterial({ color: 0xdcdce6 });
   const hg = new THREE.CylinderGeometry(0.18, 0.18, 0.3, 10); hg.rotateZ(Math.PI / 2);
@@ -96,6 +108,7 @@ export class Car {
   }
   pose(dt) {
     this.mesh.rotation.y = this.yaw;
+    const sr = this.mesh.userData.siren; if (sr) { const on = this.sirenOn && Math.floor(performance.now() / 160) % 2; sr[0].material.color.setHex(this.sirenOn && !on ? 0xff2040 : 0x501018); sr[1].material.color.setHex(this.sirenOn && on ? 0x40a0ff : 0x101850); }
     const roll = this.wroll = (this.wroll || 0) + this.speed * dt / 0.36;
     this.mesh.userData.wheels.forEach((w, i) => { w.rotation.x = roll; if (i < 2) w.rotation.y = this.steer * 0.45; });
     // 车身随加速/转弯轻微倾斜
@@ -112,6 +125,12 @@ export class Car {
     let block = false;
     for (const c of cars) { if (c === this) continue; const dx = c.pos.x - this.pos.x, dz = c.pos.z - this.pos.z; const ahead = dx * f.x + dz * f.z, side = Math.abs(dx * f.z - dz * f.x); if (ahead > 0 && ahead < 9 + this.speed * 0.4 && side < 2.2) { block = true; break; } }
     if (!block) for (const p of actors) { if (p.dead) continue; const dx = p.root.position.x - this.pos.x, dz = p.root.position.z - this.pos.z; const ahead = dx * f.x + dz * f.z, side = Math.abs(dx * f.z - dz * f.x); if (ahead > 0 && ahead < 7 + this.speed * 0.3 && side < 1.8) { block = true; this.honk = 1; break; } }
+    // 红绿灯：自己这个方向不是绿灯，且快到停止线 → 停
+    if (!block && !a.turn && W.lights) {
+      const along = a.axis === 'z' ? this.pos.z : this.pos.x, cross = nearestLine(along, a.axis), ahead = (cross.v - along) * a.dir;
+      const st = a.axis === 'z' ? W.lights.ns : W.lights.ew;
+      if (st !== 'g' && ahead > ROAD_W / 2 + 1.5 && ahead < ROAD_W / 2 + 9) block = true;
+    }
     const target = block ? 0 : a.cruise;
     this.speed += Math.max(-14 * dt, Math.min(6 * dt, target - this.speed));
     // 车道跟随
@@ -172,7 +191,7 @@ function turnDir(axis, dir, t) {
   return (t === 'r' ? 1 : -1) * dir;
 }
 export function spawnTraffic(scene, n) {
-  const cars = []; const types = Object.keys(TYPES);
+  const cars = []; const types = Object.keys(TYPES).filter(t => !TYPES[t].cop);
   for (let k = 0; k < n; k++) {
     const type = types[k % types.length], T = TYPES[type];
     const c = new Car(type, T.colors[k % T.colors.length], scene);

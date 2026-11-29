@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { buildHuman, HUMAN_PROP as PR } from './humans.js?v=3';
+import { buildHuman, HUMAN_PROP as PR } from './humans.js?v=5';
 
 const A = { base: null, clips: {}, looks: {}, height: 1, gait: {} };
 const UPPER = new Set(['spine', 'chest', 'head', 'upperarml', 'lowerarml', 'wristl', 'handl', 'handslotl', 'upperarmr', 'lowerarmr', 'wristr', 'handr', 'handslotr']);
@@ -17,7 +17,7 @@ export async function loadActors(ids) {
   A.base = fig.scene;
   const by = Object.fromEntries(an.animations.map(a => [a.name, a]));
   // 下半身只要腿和臀；上半身空手摆臂
-  A.clips.idle = by.idle; A.clips.walk = by.walk; A.clips.run = by.sprint; A.clips.die = by.die; A.clips.drive = by.drive; A.clips.fall = by.fall;
+  A.clips.idle = by.idle; A.clips.walk = by.walk; A.clips.run = by.sprint; A.clips.die = by.die; A.clips.drive = by.drive; A.clips.fall = by.fall; A.clips.cheer = by.cheer;
   for (const id of ids) {
     const sc = SkeletonUtils.clone(A.base); buildHuman(id, sc);
     sc.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
@@ -27,9 +27,9 @@ export async function loadActors(ids) {
   const probe = SkeletonUtils.clone(A.looks[ids[0]]);
   const mx = new THREE.AnimationMixer(probe); mx.clipAction(A.clips.idle).play(); mx.update(0);
   const bones = {}; probe.traverse(o => { if (o.isBone) bones[o.name] = o; });
-  applyProps(bones); probe.updateMatrixWorld(true);
+  applyProps(bones); probe.updateMatrixWorld(true); probe.traverse(o => { if (o.isSkinnedMesh) o.skeleton.update(); });
   const box = new THREE.Box3().setFromObject(probe, true);
-  A.scale = TARGET_H / (box.max.y - box.min.y || 1);
+  A.scale = TARGET_H / (box.max.y - box.min.y || 1); A.footY = box.min.y;   // 长腿缩放后脚底低于原点，要抬回地面
   return A;
 }
 function applyProps(b) {
@@ -42,14 +42,14 @@ export class Actor {
     this.look = look;
     this.root = new THREE.Group();                 // 位置 + 朝向（世界）
     this.model = SkeletonUtils.clone(A.looks[look]);
-    this.model.scale.setScalar(A.scale);
+    this.model.scale.setScalar(A.scale); this.model.position.y = -A.footY * A.scale;
     this.root.add(this.model);
     this.bones = {}; this.model.traverse(o => { if (o.isBone) this.bones[o.name] = o; if (o.isSkinnedMesh) this.mesh = o; });
     this.legP = { l: this.bones.upperlegl.position.clone(), r: this.bones.upperlegr.position.clone() };
     this.rest = {}; for (const n of ['upperlegl', 'upperlegr', 'lowerlegl', 'lowerlegr', 'lowerarml', 'lowerarmr']) this.rest[n] = this.bones[n].quaternion.clone();
     this.mixer = new THREE.AnimationMixer(this.model);
     this.act = {};
-    for (const k of ['idle', 'walk', 'run', 'die', 'drive', 'fall']) { const a = this.mixer.clipAction(A.clips[k]); a.play(); a.setEffectiveWeight(0); this.act[k] = a; }
+    for (const k of ['idle', 'walk', 'run', 'die', 'drive', 'fall', 'cheer']) { const a = this.mixer.clipAction(A.clips[k]); a.play(); a.setEffectiveWeight(0); this.act[k] = a; }
     this.act.idle.setEffectiveWeight(1); this.act.die.setLoop(THREE.LoopOnce, 1); this.act.die.clampWhenFinished = true;
     this.act.walk.timeScale = 0; this.act.run.timeScale = 0;
     this.phase = Math.random(); this.speed = 0; this.moveK = 0; this.runK = 0; this.aimK = 0; this.dead = false; this.deadT = 0; this.seat = false; this.air = 0;
@@ -72,7 +72,9 @@ export class Actor {
     const seat = !!o.seat;
     const mk = this.moveK * (1 - this.air), wRun = mk * this.runK, wWalk = mk - wRun;
     const wFall = this.air * (seat ? 0 : 1);
-    if (seat) { this.act.drive.setEffectiveWeight(1); this.act.idle.setEffectiveWeight(0); this.act.walk.setEffectiveWeight(0); this.act.run.setEffectiveWeight(0); this.act.fall.setEffectiveWeight(0); }
+    this.act.cheer.setEffectiveWeight(o.handsUp ? 1 : 0);
+    if (o.handsUp) { for (const k of ['idle', 'walk', 'run', 'fall', 'drive']) this.act[k].setEffectiveWeight(0); }
+    else if (seat) { this.act.drive.setEffectiveWeight(1); this.act.idle.setEffectiveWeight(0); this.act.walk.setEffectiveWeight(0); this.act.run.setEffectiveWeight(0); this.act.fall.setEffectiveWeight(0); }
     else { this.act.drive.setEffectiveWeight(0); this.act.idle.setEffectiveWeight(Math.max(0, 1 - mk - wFall)); this.act.walk.setEffectiveWeight(wWalk); this.act.run.setEffectiveWeight(wRun); this.act.fall.setEffectiveWeight(wFall); }
     // 步频跟着地面速度走，避免滑步（长腿：一步走得更远）
     const stride = 1.55 + 0.9 * this.runK;                 // 每个循环前进的米数（量过后调的）
@@ -93,11 +95,12 @@ export class Actor {
       for (const n of ['upperlegl', 'upperlegr', 'lowerlegl', 'lowerlegr']) damp(b[n], this.rest[n], sw);
       for (const n of ['lowerarml', 'lowerarmr']) damp(b[n], this.rest[n], PR.elbow);
       // 原走路动画上身前倾太多：脊柱往回扶直一点
-      rotModel(this, b.spine, _x.set(1, 0, 0), -0.4 * this.moveK * (1 - 0.4 * this.runK));
+      rotModel(this, b.spine, _x.set(1, 0, 0), -0.19 * this.moveK);
     }
     // 受击抖一下
     if (this.flinch > 0) { this.flinch = Math.max(0, this.flinch - dt * 5); rotModel(this, b.chest, _x.set(1, 0, 0), -this.flinch * 0.35); }
     if (o.seat) { this.gun.visible = false; this.handsOnWheel(); return; }
+    if (o.handsUp) { this.gun.visible = false; return; }
     const arm = this.aimK;
     if (arm < 0.98) {   // 空手：上臂收回身体两侧（原动画是短手臂比例）
       const a = -0.55 * (1 - arm);

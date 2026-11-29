@@ -3,7 +3,7 @@ export class Input {
   constructor(canvas, touch) {
     this.c = canvas; this.touch = touch; this.k = {}; this.mx = 0; this.my = 0; this.mouseL = false; this.mouseR = false;
     this.joy = { id: null, x: 0, y: 0, ox: 0, oy: 0 }; this.look = { id: null, x: 0, y: 0 }; this.btn = {}; this.once = {}; this.rotated = false; this.sens = 1;
-    addEventListener('keydown', (e) => { if (e.repeat) return; this.k[e.code] = true; if (e.code === 'KeyF') this.once.car = true; if (e.code === 'KeyR') this.once.reload = true; if (e.code === 'Space') { this.once.jump = true; e.preventDefault(); } });
+    addEventListener('keydown', (e) => { if (e.repeat) return; this.k[e.code] = true; if (e.code === 'KeyF') this.once.car = true; if (e.code === 'KeyR') this.once.reload = true; if (e.code === 'KeyQ') this.once.swap = true; if (e.code === 'Space') { this.once.jump = true; e.preventDefault(); } });
     addEventListener('keyup', (e) => { this.k[e.code] = false; });
     canvas.addEventListener('mousedown', (e) => { if (this.touch) return; if (document.pointerLockElement !== canvas) { this.lock(); return; } if (e.button === 0) this.mouseL = true; if (e.button === 2) this.mouseR = true; });
     addEventListener('mouseup', (e) => { if (e.button === 0) this.mouseL = false; if (e.button === 2) this.mouseR = false; });
@@ -48,7 +48,7 @@ export class Input {
     const s = 0.0026 * this.sens;
     const o = { x, y, lookX: this.mx * s, lookY: this.my * s, fire: this.mouseL || !!this.btn.fire, aim: this.mouseR || !!this.btn.aim,
       sprint: !!k.ShiftLeft || (this.joy.id !== null && Math.hypot(this.joy.x, this.joy.y) > 0.92) || !!this.btn.sprint,
-      jump: !!this.once.jump || (!!k.Space), car: !!this.once.car, reload: !!this.once.reload };
+      jump: !!this.once.jump || (!!k.Space), car: !!this.once.car, reload: !!this.once.reload, swap: !!this.once.swap };
     if (this.btn.jump) o.jump = true;
     this.mx = this.my = 0; this.once = {};
     return o;

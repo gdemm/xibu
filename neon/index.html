@@ -49,11 +49,35 @@ body.inCar #ammo,body.inCar #cross{display:none}
 #msg.on{opacity:1;transform:translateX(-50%) scale(1)}
 #dmg{position:absolute;inset:0;box-shadow:inset 0 0 90px rgba(255,30,60,.85);opacity:0;transition:opacity .2s}
 #bPause{position:absolute;right:14px;top:56px;width:40px;height:40px;border-radius:12px;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:20px;pointer-events:auto}
+#stars{position:absolute;right:20px;top:50px;font-size:22px;letter-spacing:2px;color:rgba(255,255,255,.28);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#stars b{color:#ffd84a;font-weight:400;text-shadow:0 0 8px #ffb000}
+#stars.on b{animation:st 0.6s steps(2) infinite}
+@keyframes st{50%{color:#fff3b0}}
+#bPause{top:84px!important}
+#who{position:absolute;left:146px;top:64px;font-size:13px;font-weight:800;padding:2px 10px;border-radius:10px;background:rgba(255,63,164,.55)}
+#rob{position:absolute;left:50%;top:36%;width:220px;height:12px;margin-left:-110px;border-radius:6px;border:2px solid #fff;background:rgba(0,0,0,.35);display:none}
+#rob.on{display:block}
+#rob::before{content:attr(data-t);position:absolute;left:0;right:0;top:-26px;text-align:center;font-weight:900;font-size:16px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+#robFill{height:100%;width:0;background:linear-gradient(90deg,#7dffb0,#22c55e);border-radius:4px}
+#bSwap{left:auto;right:30px;bottom:244px;width:52px;height:52px;font-size:12px;background:rgba(124,108,255,.45)}
+body.inCar #bSwap{bottom:170px;right:100px}
 #help{position:absolute;left:14px;bottom:12px;font-size:12px;opacity:.75}
 /* 触屏 */
 #touch{display:none}
 body.touch #touch{display:block}
-body.touch #help{display:none}
+body.touch #stars{position:absolute;right:20px;top:50px;font-size:22px;letter-spacing:2px;color:rgba(255,255,255,.28);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#stars b{color:#ffd84a;font-weight:400;text-shadow:0 0 8px #ffb000}
+#stars.on b{animation:st 0.6s steps(2) infinite}
+@keyframes st{50%{color:#fff3b0}}
+#bPause{top:84px!important}
+#who{position:absolute;left:146px;top:64px;font-size:13px;font-weight:800;padding:2px 10px;border-radius:10px;background:rgba(255,63,164,.55)}
+#rob{position:absolute;left:50%;top:36%;width:220px;height:12px;margin-left:-110px;border-radius:6px;border:2px solid #fff;background:rgba(0,0,0,.35);display:none}
+#rob.on{display:block}
+#rob::before{content:attr(data-t);position:absolute;left:0;right:0;top:-26px;text-align:center;font-weight:900;font-size:16px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+#robFill{height:100%;width:0;background:linear-gradient(90deg,#7dffb0,#22c55e);border-radius:4px}
+#bSwap{left:auto;right:30px;bottom:244px;width:52px;height:52px;font-size:12px;background:rgba(124,108,255,.45)}
+body.inCar #bSwap{bottom:170px;right:100px}
+#help{display:none}
 #stick{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);display:none;pointer-events:none}
 #stick.on{display:block}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
@@ -81,15 +105,18 @@ body:not(.inCar) #bJump::after{content:"跳"}
 <div id="lobby">
   <h1>霓虹湾</h1>
   <div class="sub">NEON BAY</div>
-  <p>阳光、海滩、粉色霓虹。在海滨大道上闲逛、抢一辆车兜风，或者掏出手枪惹点麻烦。</p>
+  <p>阳光、海滩、粉色霓虹。马科和维拉随时切换，抢便利店、抢车兜风，被通缉就甩掉警察。</p>
   <div id="leads"><button>马科</button><button>维拉</button></div>
   <div><button class="btn" id="btnStart">进入霓虹湾</button></div>
-  <div class="keys">电脑：WASD 移动 · Shift 跑 · 鼠标看 · 左键开枪 · 右键瞄准 · R 换弹 · F 上下车 · 空格 跳/刹车 · Esc 暂停</div>
+  <div class="keys">电脑：WASD 移动 · Shift 跑 · 鼠标看 · 左键开枪 · 右键瞄准 · R 换弹 · F 上下车 · Q 换人 · 空格 跳/刹车 · Esc 暂停</div>
 </div>
 <div id="hud" class="hidden">
   <canvas id="minimap" width="248" height="248"></canvas>
   <div id="bars"><div id="hpWrap"><div id="hpBar"></div></div><div id="cash">$ 0</div></div>
   <div id="ammo">12 / 96</div>
+  <div id="stars">★★★★★</div>
+  <div id="who">马科</div>
+  <div id="rob" data-t="抢劫中…"><div id="robFill"></div></div>
   <div id="speed">0 km/h</div>
   <div id="cross"></div><div id="hitm"></div><div id="msg"></div><div id="dmg"></div>
   <button id="bPause">⚙</button>
@@ -101,13 +128,14 @@ body:not(.inCar) #bJump::after{content:"跳"}
     <div class="tb" id="bJump" data-k="jump"></div>
     <div class="tb" id="bCar" data-k="car">上车</div>
     <div class="tb" id="bReload" data-k="reload">换弹</div>
+    <div class="tb" id="bSwap" data-k="swap">换人</div>
   </div>
 </div>
 <div id="pause" class="hidden"><h2>已暂停</h2><button class="btn" id="pResume">继续</button><button class="btn ghost" id="pFull">退出全屏</button><button class="btn ghost" id="pHome">返回大厅</button></div>
 </div>
 <script>if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) document.body.classList.add('touch');</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="./js/main.js?v=3" onerror="document.getElementById('loadTxt').textContent='加载失败，请刷新一下'"></script>
+<script type="module" src="./js/main.js?v=5" onerror="document.getElementById('loadTxt').textContent='加载失败，请刷新一下'"></script>
 <script>setTimeout(function(){if(!window.__game||!window.__game.ready){var t=document.getElementById('loadTxt');if(t&&/加载中/.test(t.textContent))t.textContent='加载有点慢…如果一直不动，请刷新'}},20000)</script>
 </body>
 </html>
