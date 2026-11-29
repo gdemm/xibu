@@ -1,7 +1,7 @@
 // 车：程序生成的卡通车（原创造型）+ 街机式驾驶 + 简单车流
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { NX, NZ, roadX, roadZ, ROAD_W, ZMIN, ZMAX, X0, BEACH_ROAD, pushOut } from './city.js';
+import { NX, NZ, roadX, roadZ, ROAD_W, ZMIN, ZMAX, X0, BEACH_ROAD, pushOut } from './city.js?v=3';
 
 const TYPES = {
   coupe:  { len: 4.3, wid: 1.9, h: 0.75, cab: [2.0, 0.55, -0.15], max: 34, acc: 13, grip: 7.5, colors: [0xff4d6d, 0xffd84a, 0x2f6dff, 0xffffff] },

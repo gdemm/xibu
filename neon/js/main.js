@@ -1,12 +1,12 @@
 // 霓虹湾 NEON BAY —— Three.js 原创开放世界小游戏
 import * as THREE from 'three';
-import { buildCity, pushOut, rayWorld, groundY, roadX, roadZ, BLOCK, NX, NZ, ROAD_W, BEACH_ROAD, SEA_X, ZMIN, ZMAX, X0 } from './city.js';
-import { loadActors, Actor, TARGET_H } from './actor.js';
-import { spawnTraffic, parkCar, CAR_TYPES } from './cars.js';
-import { setupToon, updateToon } from './toon.js';
-import { HUMANS } from './humans.js';
-import * as SFX from './sfx.js';
-import { Input } from './input.js';
+import { buildCity, pushOut, rayWorld, groundY, roadX, roadZ, BLOCK, NX, NZ, ROAD_W, BEACH_ROAD, SEA_X, ZMIN, ZMAX, X0 } from './city.js?v=3';
+import { loadActors, Actor, TARGET_H } from './actor.js?v=3';
+import { spawnTraffic, parkCar, CAR_TYPES } from './cars.js?v=3';
+import { setupToon, updateToon } from './toon.js?v=3';
+import { HUMANS } from './humans.js?v=3';
+import * as SFX from './sfx.js?v=3';
+import { Input } from './input.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
