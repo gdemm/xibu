@@ -1,7 +1,7 @@
 // 车：程序生成的卡通车（原创造型）+ 街机式驾驶 + 简单车流
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { NX, NZ, roadX, roadZ, ROAD_W, ZMIN, ZMAX, X0, BEACH_ROAD, pushOut } from './city.js?v=5';
+import { NX, NZ, roadX, roadZ, ROAD_W, ZMIN, ZMAX, X0, BEACH_ROAD, pushOut } from './city.js?v=9';
 
 const TYPES = {
   coupe:  { len: 4.3, wid: 1.9, h: 0.75, cab: [2.0, 0.55, -0.15], max: 34, acc: 13, grip: 7.5, colors: [0xff4d6d, 0xffd84a, 0x2f6dff, 0xffffff] },
@@ -206,3 +206,22 @@ export function spawnTraffic(scene, n) {
 // 停着的车（路边）
 export function parkCar(scene, type, color, x, z, yaw) { const c = new Car(type, color, scene); c.pos.set(x, 0, z); c.yaw = yaw; c.pose(0); return c; }
 export const CAR_TYPES = TYPES;
+
+// 人和车：把人（圆）从车身（转了角度的长方形）里推出去
+export function pushFromCars(pos, r, cars, skip) {
+  let hit = null;
+  for (const c of cars) {
+    if (c === skip) continue;
+    const dx = pos.x - c.pos.x, dz = pos.z - c.pos.z; if (dx * dx + dz * dz > 30) continue;
+    const s = Math.sin(c.yaw), co = Math.cos(c.yaw);
+    let lx = dx * co - dz * s, lz = dx * s + dz * co;            // 车自己的坐标：x 横向，z 前后
+    const hx = c.T.wid / 2, hz = c.T.len / 2;
+    const nx = Math.max(-hx, Math.min(hx, lx)), nz = Math.max(-hz, Math.min(hz, lz));
+    let ox = lx - nx, oz = lz - nz, d2 = ox * ox + oz * oz;
+    if (d2 >= r * r) continue;
+    if (d2 > 1e-6) { const d = Math.sqrt(d2), k = (r - d) / d; lx += ox * k; lz += oz * k; }
+    else { const ex = hx - Math.abs(lx), ez = hz - Math.abs(lz); if (ex < ez) lx = Math.sign(lx || 1) * (hx + r); else lz = Math.sign(lz || 1) * (hz + r); }
+    pos.x = c.pos.x + lx * co + lz * s; pos.z = c.pos.z - lx * s + lz * co; hit = c;
+  }
+  return hit;
+}

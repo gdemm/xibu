@@ -1,7 +1,8 @@
 // 通缉 + 警察：犯罪会被附近路人或警察看到 → 星级；警车从远处开来追，到了下车开枪；
 // 玩家开车时警车会追着撞；一段时间没被警察看到就甩掉了。
 import * as THREE from 'three';
-import { NX, NZ, roadX, roadZ, ZMIN, ZMAX, X0, BEACH_ROAD, rayWorld, pushOut, groundY } from './city.js?v=5';
+import { pushFromCars } from './cars.js?v=9';
+import { NX, NZ, roadX, roadZ, ZMIN, ZMAX, X0, BEACH_ROAD, rayWorld, pushOut, groundY } from './city.js?v=9';
 
 const LANE = 3.2;
 export function createWanted(ctx) {
@@ -155,7 +156,7 @@ export function createWanted(ctx) {
     let speed = 0;
     const lowStar = S.stars <= 2;
     const stopAt = lowStar ? 1.6 : 9;
-    if (d > stopAt || !see) { toP.normalize(); speed = lowStar ? 5.4 : 4.6; p.addScaledVector(toP, speed * dt); pushOut(ctx.W, p, 0.35, false); p.y = groundY(p.x, p.z); }
+    if (d > stopAt || !see) { toP.normalize(); speed = lowStar ? 5.4 : 4.6; p.addScaledVector(toP, speed * dt); pushOut(ctx.W, p, 0.35, false); pushFromCars(p, 0.35, ctx.cars); p.y = groundY(p.x, p.z); }
     turn(a, Math.atan2(P.pos.x - p.x, P.pos.z - p.z), dt);
     // 开枪（低星级时近了就不开枪，只抓人）
     const armed = see && (!lowStar || d > 4) && P.hp > 0;

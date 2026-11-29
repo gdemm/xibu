@@ -1,23 +1,27 @@
 // 霓虹湾 NEON BAY —— Three.js 原创开放世界小游戏
 import * as THREE from 'three';
-import { buildCity, updateCity, pushOut, rayWorld, groundY, roadX, roadZ, BLOCK, NX, NZ, ROAD_W, BEACH_ROAD, SEA_X, ZMIN, ZMAX, X0 } from './city.js?v=5';
-import { loadActors, Actor, TARGET_H } from './actor.js?v=5';
-import { spawnTraffic, parkCar, CAR_TYPES, Car } from './cars.js?v=5';
-import { createWanted } from './wanted.js?v=5';
-import { setupToon, updateToon } from './toon.js?v=5';
-import { HUMANS } from './humans.js?v=5';
-import * as SFX from './sfx.js?v=5';
-import { Input } from './input.js?v=5';
+import { buildCity, updateCity, pushOut, rayWorld, groundY, roadX, roadZ, BLOCK, NX, NZ, ROAD_W, BEACH_ROAD, SEA_X, ZMIN, ZMAX, X0 } from './city.js?v=9';
+import { loadActors, Actor, TARGET_H } from './actor.js?v=9';
+import { spawnTraffic, parkCar, CAR_TYPES, Car, pushFromCars } from './cars.js?v=9';
+import { createWanted } from './wanted.js?v=9';
+import { setupToon, updateToon } from './toon.js?v=9';
+import { HUMANS } from './humans.js?v=9';
+import * as SFX from './sfx.js?v=9';
+import { Input } from './input.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 const Q = new URLSearchParams(location.search);
-const QUALITY = Q.get('q') || (isTouch ? 'mid' : 'high');
+// 设置（存在本机）：画质、帧率上限、显示帧率、灵敏度
+const SET = Object.assign({ q: isTouch ? 'mid' : 'high', fps: isTouch ? 60 : 0, show: 0, sens: 1 }, (() => { try { return JSON.parse(localStorage.getItem('neon2_set') || '{}'); } catch (e) { return {}; } })());
+const saveSet = () => { try { localStorage.setItem('neon2_set', JSON.stringify(SET)); } catch (e) {} };
+const QUALITY = Q.get('q') || SET.q;
+const PR = { low: 1, mid: 1.5, high: 2 };
 
 // ---------- 渲染器 ----------
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: QUALITY !== 'low', powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY === 'high' ? 2 : QUALITY === 'mid' ? 1.5 : 1));
+renderer.setPixelRatio(Math.min(devicePixelRatio, PR[QUALITY] || 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xbfe3ff, 90, 330);
@@ -176,8 +180,12 @@ function toggleCar() {
 
 // ---------- 主循环 ----------
 let last = performance.now();
+let lastFrame = 0, frames = 0, fpsT = 0;
 function loop(ts) {
   requestAnimationFrame(loop);
+  if (SET.fps > 0 && ts - lastFrame < 1000 / SET.fps - 1.5) return;
+  lastFrame = ts; frames++;
+  if (ts - fpsT >= 1000) { if (SET.show) $('fps').textContent = Math.round(frames * 1000 / (ts - fpsT)) + ' FPS'; frames = 0; fpsT = ts; }
   const dtR = Math.min(0.05, (ts - last) / 1000); last = ts;
   const dt = ts < hitStopEnd ? dtR * 0.04 : dtR;
   if (!G.ready) { renderer.render(scene, camera); return; }
@@ -221,8 +229,10 @@ function footStep(dt, inp) {
   const mag = Math.min(1, mv.length());
   P.aimT = Math.max(0, P.aimT - dt); if (inp.aim || inp.fire) P.aimT = Math.max(P.aimT, 0.4);
   const aiming = P.aimT > 0;
-  const run = inp.sprint && !aiming ? 7.2 : aiming ? 3.2 : 4.6;
-  const target = mv.lengthSq() > 1e-4 ? mv.normalize().multiplyScalar(run * mag) : mv.set(0, 0, 0);
+  // 摇杆推一半是走路，推满是小跑，按住冲刺（或摇杆推到边）是快跑；键盘默认小跑，Ctrl 慢走
+  const walkOnly = inp.walk || (inp.analog && mag < 0.65);
+  const run = aiming ? 2.6 : inp.sprint ? 7.2 : walkOnly ? 1.8 : 4.8;
+  const target = mv.lengthSq() > 1e-4 ? mv.normalize().multiplyScalar(run * (walkOnly || inp.analog ? Math.min(1, mag / (walkOnly ? 0.65 : 1)) : 1)) : mv.set(0, 0, 0);
   P.vel.x += (target.x - P.vel.x) * Math.min(1, dt * 10); P.vel.z += (target.z - P.vel.z) * Math.min(1, dt * 10);
   if (inp.jump && P.ground) { P.vel.y = 5.2; P.ground = false; SFX.jump(); }
   P.vel.y -= 16 * dt;
@@ -230,7 +240,7 @@ function footStep(dt, inp) {
   const gy = groundY(P.pos.x, P.pos.z);
   if (P.pos.y <= gy) { P.pos.y = gy; if (!P.ground && P.vel.y < -6) shake = 0.15; P.vel.y = 0; P.ground = true; }
   else if (P.pos.y > gy + 0.05 && P.ground && P.vel.y <= 0) { P.pos.y = gy; }   // 台阶（人行道）
-  pushOut(W, P.pos, 0.35, false);
+  pushOut(W, P.pos, 0.35, false); pushFromCars(P.pos, 0.38, cars, P.car);   // 不穿进车里
   if (P.pos.x > SEA_X + 6) P.pos.x = SEA_X + 6;    // 不进深海
   // 被车撞
   for (const c of cars) { if (c === P.car || Math.abs(c.speed) < 5) continue; if (c.pos.distanceTo(P.pos) < c.T.len * 0.45) { hurtPlayer(Math.abs(c.speed) * 2); P.vel.addScaledVector(c.fwd, c.speed * 0.6); P.vel.y = 4; P.ground = false; } }
@@ -269,7 +279,7 @@ function stepWorld(dt) {
     if (pd.flee) { to = _tmp.subVectors(p, P.pos); to.y = 0; if (to.lengthSq() < 1e-3) to.set(1, 0, 0); }
     if (!pd.flee && to.length() < 1) { pd.target = nextWalk(pd); pd.wait = Math.random() < 0.3 ? 1 + Math.random() * 3 : 0; continue; }
     to.normalize(); const sp = pd.flee ? 5.6 : pd.speed;
-    p.addScaledVector(to, sp * dt); p.y = groundY(p.x, p.z); pushOut(W, p, 0.35, false);
+    p.addScaledVector(to, sp * dt); p.y = groundY(p.x, p.z); pushOut(W, p, 0.35, false); pushFromCars(p, 0.35, cars);
     let dy = Math.atan2(to.x, to.z) - a.yaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2; a.yaw += dy * Math.min(1, dt * 8);
     if (pd.flee) pd.idx = undefined, pd.target.copy(p);   // 逃跑结束后从最近的点接着走
     a.update(dt, { speed: sp });
@@ -426,11 +436,28 @@ $('btnStart').addEventListener('click', () => {
   SFX.unlock(); G.state = 'playing'; $('lobby').classList.add('hidden'); $('hud').classList.remove('hidden');
   P.camYaw = Math.PI; camPos.set(0, 0, 0); hud(); IN.lock();
 });
-$('bPause').addEventListener('click', () => { G.paused = true; $('pause').classList.remove('hidden'); IN.unlock(); });
-$('pResume').addEventListener('click', () => { G.paused = false; $('pause').classList.add('hidden'); IN.lock(); });
+$('bPause').addEventListener('click', () => openSet());
+$('pResume').addEventListener('click', () => { const play = G.state === 'playing'; G.paused = false; $('pause').classList.add('hidden'); if (play) IN.lock(); });
 $('pHome').addEventListener('click', () => { G.paused = false; G.state = 'lobby'; $('pause').classList.add('hidden'); $('hud').classList.add('hidden'); $('lobby').classList.remove('hidden'); if (P.car) toggleCar(); });
 $('pFull').addEventListener('click', () => { window.__noAutoFull = true; try { document.exitFullscreen?.(); screen.orientation?.unlock?.(); } catch (e) {} });
-addEventListener('keydown', (e) => { if (e.code === 'Escape' && G.state === 'playing' && !G.paused) { G.paused = true; $('pause').classList.remove('hidden'); } });
+function openSet() { syncSet(); $('pTitle').textContent = G.state === 'playing' ? '已暂停 · 设置' : '设置'; $('pHome').classList.toggle('hidden', G.state !== 'playing'); $('pResume').textContent = G.state === 'playing' ? '继续' : '确定';
+  if (G.state === 'playing') G.paused = true; $('pause').classList.remove('hidden'); IN.unlock(); }
+addEventListener('keydown', (e) => {
+  if ((e.code === 'Escape' || e.code === 'F1') && $('pause').classList.contains('hidden') && G.ready) { e.preventDefault(); openSet(); }
+  if (e.code === 'F3') { e.preventDefault(); SET.show = SET.show ? 0 : 1; saveSet(); syncSet(); }
+});
+function syncSet() {
+  document.querySelectorAll('#pause .seg').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(SET[g.dataset.s]) === b.dataset.v)));
+  $('sens').value = SET.sens; $('sensV').textContent = (+SET.sens).toFixed(1); IN.sens = +SET.sens; $('fps').classList.toggle('on', !!SET.show);
+  $('setNote').style.visibility = SET.q !== QUALITY ? 'visible' : 'hidden';
+}
+document.querySelectorAll('#pause .seg').forEach(g => g.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = g.dataset.s;
+  SET[k] = k === 'q' ? b.dataset.v : +b.dataset.v; saveSet();
+  if (k === 'q') { renderer.setPixelRatio(Math.min(devicePixelRatio, PR[SET.q])); onResize(); }   // 分辨率马上变，阴影下次进入生效
+  syncSet(); }));
+$('sens').addEventListener('input', () => { SET.sens = +$('sens').value; saveSet(); syncSet(); });
+$('btnSet').addEventListener('click', openSet);
+syncSet();
 
 // ---------- 横屏 + 全屏 ----------
 function onResize() {

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { buildHuman, HUMAN_PROP as PR } from './humans.js?v=5';
+import { buildHuman, HUMAN_PROP as PR } from './humans.js?v=9';
 
 const A = { base: null, clips: {}, looks: {}, height: 1, gait: {} };
 const UPPER = new Set(['spine', 'chest', 'head', 'upperarml', 'lowerarml', 'wristl', 'handl', 'handslotl', 'upperarmr', 'lowerarmr', 'wristr', 'handr', 'handslotr']);
@@ -42,7 +42,7 @@ export class Actor {
     this.look = look;
     this.root = new THREE.Group();                 // 位置 + 朝向（世界）
     this.model = SkeletonUtils.clone(A.looks[look]);
-    this.model.scale.setScalar(A.scale); this.model.position.y = -A.footY * A.scale;
+    this.model.scale.setScalar(A.scale); this.baseY = this.model.position.y = -A.footY * A.scale;
     this.root.add(this.model);
     this.bones = {}; this.model.traverse(o => { if (o.isBone) this.bones[o.name] = o; if (o.isSkinnedMesh) this.mesh = o; });
     this.legP = { l: this.bones.upperlegl.position.clone(), r: this.bones.upperlegr.position.clone() };
@@ -78,7 +78,7 @@ export class Actor {
     else { this.act.drive.setEffectiveWeight(0); this.act.idle.setEffectiveWeight(Math.max(0, 1 - mk - wFall)); this.act.walk.setEffectiveWeight(wWalk); this.act.run.setEffectiveWeight(wRun); this.act.fall.setEffectiveWeight(wFall); }
     // 步频跟着地面速度走，避免滑步（长腿：一步走得更远）
     const stride = 1.55 + 0.9 * this.runK;                 // 每个循环前进的米数（量过后调的）
-    const cps = mk > 0.02 ? Math.max(0.6, sp) / (stride * (1 + this.runK * 0.9)) : 0;
+    const cps = mk > 0.02 ? Math.max(0.6, sp) / (stride * (1 + this.runK * 0.33)) : 0;
     this.phase = (this.phase + cps * dt) % 1;
     this.act.walk.time = this.phase * A.clips.walk.duration; this.act.run.time = this.phase * A.clips.run.duration;
     this.mixer.update(dt);
@@ -95,16 +95,32 @@ export class Actor {
       for (const n of ['upperlegl', 'upperlegr', 'lowerlegl', 'lowerlegr']) damp(b[n], this.rest[n], sw);
       for (const n of ['lowerarml', 'lowerarmr']) damp(b[n], this.rest[n], PR.elbow);
       // 原走路动画上身前倾太多：脊柱往回扶直一点
-      rotModel(this, b.spine, _x.set(1, 0, 0), -0.19 * this.moveK);
+      rotModel(this, b.spine, _x.set(1, 0, 0), -0.19 * this.runK * this.moveK);   // 只有跑步动作前倾太多；慢走动作本身是直的
     }
+    // 走路更像真人：看两只脚谁在前 → 手臂反向摆、肩膀反向扭、步子分开时身体略低（上下起伏）
+    this.gaitS = 0;
+    if (!o.seat && this.moveK > 0.05) {
+      this.root.updateMatrixWorld(true);
+      const fw = _f.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+      const h = b.hips.getWorldPosition(_a), fl = b.footl.getWorldPosition(_b2).sub(h).dot(fw), fr = b.footr.getWorldPosition(_c).sub(h).dot(fw);
+      const s = Math.max(-1, Math.min(1, (fr - fl) / (TARGET_H * 0.42))), mk = this.moveK * (1 - this.air);
+      this.gaitS = s * mk;
+      rotModel(this, b.spine, _y.set(0, 1, 0), -s * 0.11 * mk);          // 右脚在前 → 左肩在前
+      rotModel(this, b.head, _y.set(0, 1, 0), s * 0.08 * mk);            // 头保持朝前
+      this.model.position.y = this.baseY - 0.035 * Math.abs(s) * mk * (1 - 0.6 * this.runK);
+    } else this.model.position.y = this.baseY;
     // 受击抖一下
     if (this.flinch > 0) { this.flinch = Math.max(0, this.flinch - dt * 5); rotModel(this, b.chest, _x.set(1, 0, 0), -this.flinch * 0.35); }
     if (o.seat) { this.gun.visible = false; this.handsOnWheel(); return; }
     if (o.handsUp) { this.gun.visible = false; return; }
     const arm = this.aimK;
     if (arm < 0.98) {   // 空手：上臂收回身体两侧（原动画是短手臂比例）
-      const a = -0.55 * (1 - arm);
+      const a = -(0.62 + 0.08 * this.moveK) * (1 - arm);
       rotModel(this, b.upperarml, _z.set(0, 0, 1), a); rotModel(this, b.upperarmr, _z.set(0, 0, 1), -a);
+      // 手臂跟对侧腿反向摆（跑步摆得更大），小臂前摆时多弯一点
+      const sw = this.gaitS * (0.24 + 0.26 * this.runK) * (1 - arm);
+      rotModel(this, b.upperarml, _x.set(1, 0, 0), -sw); rotModel(this, b.upperarmr, _x.set(1, 0, 0), sw);
+      rotModel(this, b.lowerarml, _x.set(1, 0, 0), -Math.max(0, sw) * 0.6); rotModel(this, b.lowerarmr, _x.set(1, 0, 0), -Math.max(0, -sw) * 0.6);
     }
     this.gun.visible = !!o.armed;
     if (arm > 0.02) this.aimPose(arm);
@@ -148,7 +164,7 @@ export class Actor {
     return [{ p: c, r: 0.32, head: false }, { p: h, r: 0.2, head: true }, { p: this.root.position.clone().setY(this.root.position.y + 0.55), r: 0.3, head: false }];
   }
 }
-const _x = new THREE.Vector3(), _z = new THREE.Vector3(), _a = new THREE.Vector3(), _b2 = new THREE.Vector3(), _c = new THREE.Vector3(), _f = new THREE.Vector3(), _d = new THREE.Vector3(),
+const _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _a = new THREE.Vector3(), _b2 = new THREE.Vector3(), _c = new THREE.Vector3(), _f = new THREE.Vector3(), _d = new THREE.Vector3(),
   _g = new THREE.Vector3(), _gl = new THREE.Vector3(), _t = new THREE.Vector3(), _r = new THREE.Vector3(), _p = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
 function damp(bone, rest, k) { bone.quaternion.copy(rest.clone().slerp(bone.quaternion, k)); }
 // 绕人物自身坐标系里的轴转骨骼

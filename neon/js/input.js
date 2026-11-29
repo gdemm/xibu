@@ -48,7 +48,7 @@ export class Input {
     const s = 0.0026 * this.sens;
     const o = { x, y, lookX: this.mx * s, lookY: this.my * s, fire: this.mouseL || !!this.btn.fire, aim: this.mouseR || !!this.btn.aim,
       sprint: !!k.ShiftLeft || (this.joy.id !== null && Math.hypot(this.joy.x, this.joy.y) > 0.92) || !!this.btn.sprint,
-      jump: !!this.once.jump || (!!k.Space), car: !!this.once.car, reload: !!this.once.reload, swap: !!this.once.swap };
+      jump: !!this.once.jump || (!!k.Space), car: !!this.once.car, reload: !!this.once.reload, swap: !!this.once.swap, walk: !!(k.ControlLeft || k.AltLeft), analog: this.joy.id !== null };
     if (this.btn.jump) o.jump = true;
     this.mx = this.my = 0; this.once = {};
     return o;

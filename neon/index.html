@@ -59,8 +59,8 @@ body.inCar #ammo,body.inCar #cross{display:none}
 #rob.on{display:block}
 #rob::before{content:attr(data-t);position:absolute;left:0;right:0;top:-26px;text-align:center;font-weight:900;font-size:16px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 #robFill{height:100%;width:0;background:linear-gradient(90deg,#7dffb0,#22c55e);border-radius:4px}
-#bSwap{left:auto;right:30px;bottom:244px;width:52px;height:52px;font-size:12px;background:rgba(124,108,255,.45)}
-body.inCar #bSwap{bottom:170px;right:100px}
+#bSwap{left:auto;right:104px;bottom:180px;width:52px;height:52px;font-size:12px;background:rgba(124,108,255,.45)}
+body.inCar #bSwap{bottom:178px;right:104px}
 #help{position:absolute;left:14px;bottom:12px;font-size:12px;opacity:.75}
 /* 触屏 */
 #touch{display:none}
@@ -75,8 +75,8 @@ body.touch #stars{position:absolute;right:20px;top:50px;font-size:22px;letter-sp
 #rob.on{display:block}
 #rob::before{content:attr(data-t);position:absolute;left:0;right:0;top:-26px;text-align:center;font-weight:900;font-size:16px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 #robFill{height:100%;width:0;background:linear-gradient(90deg,#7dffb0,#22c55e);border-radius:4px}
-#bSwap{left:auto;right:30px;bottom:244px;width:52px;height:52px;font-size:12px;background:rgba(124,108,255,.45)}
-body.inCar #bSwap{bottom:170px;right:100px}
+#bSwap{left:auto;right:104px;bottom:180px;width:52px;height:52px;font-size:12px;background:rgba(124,108,255,.45)}
+body.inCar #bSwap{bottom:178px;right:104px}
 #help{display:none}
 #stick{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);display:none;pointer-events:none}
 #stick.on{display:block}
@@ -94,7 +94,18 @@ body.inCar #bJump{right:40px;bottom:60px;width:76px;height:76px}
 body.inCar #bJump::after{content:"刹车"}
 body:not(.inCar) #bJump::after{content:"跳"}
 #pause{position:absolute;inset:0;background:rgba(20,10,40,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:auto}
-#pause h2{font-size:26px;margin-bottom:6px}
+#pause h2{font-size:24px;margin-bottom:2px}
+#pause{gap:10px!important;overflow:auto}
+.set{display:flex;align-items:center;justify-content:space-between;width:min(440px,88%);gap:12px;font-weight:800;font-size:15px}
+.seg{display:flex;gap:6px}
+.seg button{border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-size:14px;font-weight:800}
+.seg button.on{background:#ff3fa4;border-color:#fff}
+#sens{width:170px;accent-color:#ff3fa4}
+#pause .note{font-size:12px;opacity:.7}
+#pause .row{display:flex;gap:10px;margin-top:6px}
+#pause .row .btn{padding:10px 20px;font-size:16px}
+#fps{position:absolute;left:50%;top:10px;transform:translateX(-50%);font:700 13px monospace;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:8px;display:none}
+#fps.on{display:block}
 #pause .ghost{background:rgba(255,255,255,.16);box-shadow:none;border:2px solid rgba(255,255,255,.5)}
 </style>
 </head>
@@ -107,8 +118,8 @@ body:not(.inCar) #bJump::after{content:"跳"}
   <div class="sub">NEON BAY</div>
   <p>阳光、海滩、粉色霓虹。马科和维拉随时切换，抢便利店、抢车兜风，被通缉就甩掉警察。</p>
   <div id="leads"><button>马科</button><button>维拉</button></div>
-  <div><button class="btn" id="btnStart">进入霓虹湾</button></div>
-  <div class="keys">电脑：WASD 移动 · Shift 跑 · 鼠标看 · 左键开枪 · 右键瞄准 · R 换弹 · F 上下车 · Q 换人 · 空格 跳/刹车 · Esc 暂停</div>
+  <div><button class="btn" id="btnStart">进入霓虹湾</button> <button class="btn ghost" id="btnSet" style="background:rgba(255,255,255,.16);box-shadow:none;border:2px solid rgba(255,255,255,.5);padding:14px 20px">⚙ 设置</button></div>
+  <div class="keys">电脑：WASD 移动 · Shift 跑 · 鼠标看 · 左键开枪 · 右键瞄准 · R 换弹 · F 上下车 · Q 换人 · 空格 跳/刹车 · F1 设置 · F3 帧率</div>
 </div>
 <div id="hud" class="hidden">
   <canvas id="minimap" width="248" height="248"></canvas>
@@ -120,6 +131,7 @@ body:not(.inCar) #bJump::after{content:"跳"}
   <div id="speed">0 km/h</div>
   <div id="cross"></div><div id="hitm"></div><div id="msg"></div><div id="dmg"></div>
   <button id="bPause">⚙</button>
+  <div id="fps">-- FPS</div>
   <div id="help">F 上车 · 右键瞄准 · 左键开枪</div>
   <div id="touch">
     <div id="stick"><div id="knob"></div></div>
@@ -131,11 +143,17 @@ body:not(.inCar) #bJump::after{content:"跳"}
     <div class="tb" id="bSwap" data-k="swap">换人</div>
   </div>
 </div>
-<div id="pause" class="hidden"><h2>已暂停</h2><button class="btn" id="pResume">继续</button><button class="btn ghost" id="pFull">退出全屏</button><button class="btn ghost" id="pHome">返回大厅</button></div>
+<div id="pause" class="hidden"><h2 id="pTitle">设置</h2>
+  <div class="set"><span>画质</span><div class="seg" data-s="q"><button data-v="low">流畅</button><button data-v="mid">均衡</button><button data-v="high">高清</button></div></div>
+  <div class="set"><span>帧率上限</span><div class="seg" data-s="fps"><button data-v="30">30</button><button data-v="60">60</button><button data-v="0">不限</button></div></div>
+  <div class="set"><span>显示帧率</span><div class="seg" data-s="show"><button data-v="0">关</button><button data-v="1">开</button></div></div>
+  <div class="set"><span>灵敏度 <b id="sensV">1.0</b></span><input id="sens" type="range" min="0.4" max="2.5" step="0.1"></div>
+  <div class="note" id="setNote">分辨率已改；阴影和路人数量刷新页面后生效</div>
+  <div class="row"><button class="btn" id="pResume">继续</button><button class="btn ghost" id="pFull">退出全屏</button><button class="btn ghost" id="pHome">返回大厅</button></div></div>
 </div>
 <script>if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) document.body.classList.add('touch');</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="./js/main.js?v=5" onerror="document.getElementById('loadTxt').textContent='加载失败，请刷新一下'"></script>
+<script type="module" src="./js/main.js?v=9" onerror="document.getElementById('loadTxt').textContent='加载失败，请刷新一下'"></script>
 <script>setTimeout(function(){if(!window.__game||!window.__game.ready){var t=document.getElementById('loadTxt');if(t&&/加载中/.test(t.textContent))t.textContent='加载有点慢…如果一直不动，请刷新'}},20000)</script>
 </body>
 </html>
