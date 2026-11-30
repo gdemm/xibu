@@ -1,8 +1,8 @@
 // 通缉 + 警察：犯罪会被附近路人或警察看到 → 星级；警车从远处开来追，到了下车开枪；
 // 玩家开车时警车会追着撞；一段时间没被警察看到就甩掉了。
 import * as THREE from 'three';
-import { pushFromCars } from './cars.js?v=9';
-import { NX, NZ, roadX, roadZ, ZMIN, ZMAX, X0, BEACH_ROAD, rayWorld, pushOut, groundY } from './city.js?v=9';
+import { pushFromCars } from './cars.js?v=10';
+import { NX, NZ, roadX, roadZ, ZMIN, ZMAX, X0, BEACH_ROAD, rayWorld, pushOut, groundY } from './city.js?v=10';
 
 const LANE = 3.2;
 export function createWanted(ctx) {

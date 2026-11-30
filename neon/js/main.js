@@ -1,13 +1,13 @@
 // 霓虹湾 NEON BAY —— Three.js 原创开放世界小游戏
 import * as THREE from 'three';
-import { buildCity, updateCity, pushOut, rayWorld, groundY, roadX, roadZ, BLOCK, NX, NZ, ROAD_W, BEACH_ROAD, SEA_X, ZMIN, ZMAX, X0 } from './city.js?v=9';
-import { loadActors, Actor, TARGET_H } from './actor.js?v=9';
-import { spawnTraffic, parkCar, CAR_TYPES, Car, pushFromCars } from './cars.js?v=9';
-import { createWanted } from './wanted.js?v=9';
-import { setupToon, updateToon } from './toon.js?v=9';
-import { HUMANS } from './humans.js?v=9';
-import * as SFX from './sfx.js?v=9';
-import { Input } from './input.js?v=9';
+import { buildCity, updateCity, pushOut, rayWorld, groundY, roadX, roadZ, BLOCK, NX, NZ, ROAD_W, BEACH_ROAD, SEA_X, ZMIN, ZMAX, X0 } from './city.js?v=10';
+import { loadActors, Actor, TARGET_H } from './actor.js?v=10';
+import { spawnTraffic, parkCar, CAR_TYPES, Car, pushFromCars } from './cars.js?v=10';
+import { createWanted } from './wanted.js?v=10';
+import { setupToon, updateToon } from './toon.js?v=10';
+import { HUMANS } from './humans.js?v=10';
+import * as SFX from './sfx.js?v=10';
+import { Input } from './input.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -174,7 +174,7 @@ function toggleCar() {
   }
   P.car = c; c.driver = 'player'; c.speed *= 0.5;
   // 人坐进车里（作为车的子物体）
-  c.mesh.add(P.actor.root); P.actor.root.position.set(c.T.wid * 0.22, 0.1, c.T.cab[2] + 0.1); P.actor.root.rotation.set(0, 0, 0);
+  c.mesh.add(P.actor.root); P.actor.root.position.set(c.T.wid * 0.22, Math.min(0.1, 0.35 + c.T.h + c.T.cab[1] - 1.92), c.T.cab[2] + 0.1);   // 矮车把座位放低，头不顶出车顶（坐姿头顶约高 1.86 m） P.actor.root.rotation.set(0, 0, 0);
   hud();
 }
 
@@ -246,7 +246,7 @@ function footStep(dt, inp) {
   for (const c of cars) { if (c === P.car || Math.abs(c.speed) < 5) continue; if (c.pos.distanceTo(P.pos) < c.T.len * 0.45) { hurtPlayer(Math.abs(c.speed) * 2); P.vel.addScaledVector(c.fwd, c.speed * 0.6); P.vel.y = 4; P.ground = false; } }
   // 朝向：瞄准时朝镜头方向，否则朝移动方向
   const sp = Math.hypot(P.vel.x, P.vel.z);
-  let ty = P.yaw; if (aiming) ty = Math.atan2(f.x, f.z); else if (sp > 0.5) ty = Math.atan2(P.vel.x, P.vel.z);
+  let ty = P.yaw; if (aiming) ty = Math.atan2(f.x, f.z); else if (sp > 0.12) ty = Math.atan2(P.vel.x, P.vel.z);   // 摇杆轻推慢走也要转身，否则像倒着走
   let dy = ty - P.yaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
   P.yaw += dy * Math.min(1, dt * (aiming ? 20 : 12));
   a.yaw = P.yaw; a.aimPitch = aiming ? P.camPitch * 0.9 + 0.04 : 0; a.kick = Math.max(0, a.kick - dt * 8);

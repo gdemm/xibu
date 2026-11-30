@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { buildHuman, HUMAN_PROP as PR } from './humans.js?v=9';
+import { buildHuman, HUMAN_PROP as PR } from './humans.js?v=10';
 
 const A = { base: null, clips: {}, looks: {}, height: 1, gait: {} };
 const UPPER = new Set(['spine', 'chest', 'head', 'upperarml', 'lowerarml', 'wristl', 'handl', 'handslotl', 'upperarmr', 'lowerarmr', 'wristr', 'handr', 'handslotr']);
