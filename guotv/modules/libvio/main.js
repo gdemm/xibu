@@ -18,7 +18,7 @@ function validCategory(category) {
     return true;
   }
   return CATEGORIES.some(function (item) {
-    return item.id === category;
+    return item.id === String(category).split("?")[0];
   });
 }
 
@@ -86,15 +86,54 @@ function lastPage(html) {
   return match ? parseInt(match[1], 10) || 1 : 1;
 }
 
+// 分类 id 形如「2」「2~欧美」，App 选了筛选时再接「?year=2026&by=time」
+function parseCategory(category) {
+  const text = String(category || "1");
+  const bar = text.indexOf("?");
+  const base = bar >= 0 ? text.slice(0, bar) : text;
+  const query = {};
+  if (bar >= 0) {
+    text.slice(bar + 1).split("&").forEach(function (pair) {
+      const eq = pair.indexOf("=");
+      if (eq > 0) {
+        query[decodeURIComponent(pair.slice(0, eq))] = decodeURIComponent(pair.slice(eq + 1));
+      }
+    });
+  }
+  const parts = base.split("~");
+  return { type: parts[0] || "1", cls: parts[1] || "", year: /^\d{4}$/.test(query.year || "") ? query.year : "", by: /^(time|hits|score)$/.test(query.by || "") ? query.by : "" };
+}
+
+// 站点筛选地址：/show/类型-地区-排序-类别-语言-字母-等级-顺序-页码---年份.html
+function showUrl(category, page) {
+  const info = parseCategory(category);
+  const fields = [info.type, "", info.by, info.cls ? encodeURIComponent(info.cls) : "", "", "", "", "", page > 1 ? String(page) : "", "", "", info.year];
+  return BASE + "/show/" + fields.join("-") + ".html";
+}
+
+function yearOptions() {
+  const now = new Date().getFullYear();
+  const options = [{ id: "", name: "全部" }];
+  for (let year = now; year >= now - 15; year--) {
+    options.push({ id: String(year), name: String(year) });
+  }
+  return options;
+}
+
+const FILTERS = [
+  { key: "by", name: "排序", options: [{ id: "time", name: "最新" }, { id: "hits", name: "人气" }, { id: "score", name: "评分" }] },
+];
+
+function categoryList() {
+  const filters = [{ key: "year", name: "年份", options: yearOptions() }].concat(FILTERS);
+  return CATEGORIES.map(function (item) {
+    return { id: item.id, name: item.name, filters: filters };
+  });
+}
+
 function catalogPage(page, category) {
   page = Math.max(1, parseInt(page, 10) || 1);
-  // 分类 id 写成「类型~类别」时按站内类别筛选，如 2~欧美
-  const parts = String(category || "1").split("~");
-  const typeId = parts[0];
-  const pageText = page > 1 ? String(page) : "";
-  const url = parts[1]
-    ? BASE + "/show/" + typeId + "---" + encodeURIComponent(parts[1]) + "-----" + pageText + "---.html"
-    : BASE + "/show/" + typeId + "--------" + pageText + "---.html";
+  const url = showUrl(category, page);
   const html = fetchText(url, BASE + "/");
   const items = parseList(html);
   return { items: items, page: page, hasMore: page < lastPage(html) };
@@ -505,9 +544,7 @@ function resolveMedia(task) {
 
 module.exports = {
   validCategory: validCategory,
-  categories: function () {
-    return CATEGORIES;
-  },
+  categories: categoryList,
   catalogPage: catalogPage,
   search: search,
   detail: detail,

@@ -1,7 +1,7 @@
 {
   "id": "libvio",
   "name": "LIBVIO",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "LIBVIO 影视网页站点（电影、剧集、动漫、综艺）",
   "runtime": "js",
   "api": 1,
