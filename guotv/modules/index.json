@@ -32,21 +32,6 @@
    }
   },
   {
-   "id": "hanxiaoquan",
-   "name": "韩小圈",
-   "version": "1.0.0",
-   "description": "韩小圈韩剧影视网页站点",
-   "api": 1,
-   "adult": false,
-   "repo": "gdemm/xibu",
-   "tag": "main",
-   "path": "guotv/modules/hanxiaoquan",
-   "sha256": {
-    "manifest.json": "3902d86c483dcf1252b848c7876a4659ccbad1ab891e87e10f18a7dcbe0f83d8",
-    "main.js": "64fcb50ae6bc4cdd78aefb32f3d6572efaed6096cacd70091386ba12cac0cf32"
-   }
-  },
-  {
    "id": "libvio",
    "name": "LIBVIO",
    "version": "1.0.0",
