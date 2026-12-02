@@ -34,7 +34,7 @@
   {
    "id": "libvio",
    "name": "LIBVIO",
-   "version": "1.0.0",
+   "version": "1.0.1",
    "description": "LIBVIO 影视网页站点（电影、剧集、动漫、综艺）",
    "api": 1,
    "adult": false,
@@ -42,8 +42,8 @@
    "tag": "main",
    "path": "guotv/modules/libvio",
    "sha256": {
-    "manifest.json": "e344c58e71d22d74f328fa722dc8a98142d938745b8be920e1c1e5689042188a",
-    "main.js": "e0fa774be60a840380f8ee6bef37909204c2bf2893b0d61f147b135651f6fd04"
+    "manifest.json": "43766f436aa152eac43f570e51c69ec6abc3e545d673d0204023da001dcb08d5",
+    "main.js": "c0e6545627a9585a7fad32e7cbb6487624a39e696fa82213b9e2275a5f7d7b9e"
    }
   }
  ]

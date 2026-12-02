@@ -4,6 +4,7 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const CATEGORIES = [
   { id: "1", name: "电影" },
   { id: "2", name: "电视剧" },
+  { id: "2~欧美", name: "欧美剧" },
   { id: "4", name: "动漫" },
   { id: "5", name: "综艺" },
   { id: "3", name: "纪录片" },
@@ -87,8 +88,13 @@ function lastPage(html) {
 
 function catalogPage(page, category) {
   page = Math.max(1, parseInt(page, 10) || 1);
-  const typeId = category || "1";
-  const url = BASE + "/show/" + typeId + "--------" + (page > 1 ? page : "") + "---.html";
+  // 分类 id 写成「类型~类别」时按站内类别筛选，如 2~欧美
+  const parts = String(category || "1").split("~");
+  const typeId = parts[0];
+  const pageText = page > 1 ? String(page) : "";
+  const url = parts[1]
+    ? BASE + "/show/" + typeId + "---" + encodeURIComponent(parts[1]) + "-----" + pageText + "---.html"
+    : BASE + "/show/" + typeId + "--------" + pageText + "---.html";
   const html = fetchText(url, BASE + "/");
   const items = parseList(html);
   return { items: items, page: page, hasMore: page < lastPage(html) };
