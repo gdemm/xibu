@@ -1,0 +1,50 @@
+{
+ "format": 1,
+ "modules": [
+  {
+   "id": "duboku",
+   "name": "独播库",
+   "version": "1.0.0",
+   "description": "独播库影视网页站点",
+   "api": 1,
+   "adult": false,
+   "repo": "gdemm/xibu",
+   "tag": "main",
+   "path": "guotv/modules/duboku",
+   "sha256": {
+    "manifest.json": "3b4bec18cd4169da872a4c2073391de5c9dc5c5bbc24c097d2c1b746692df3b0",
+    "main.js": "29ab90745762590baf699088d4514e76b05a5c232d1c47635a04d305a3bc114c"
+   }
+  },
+  {
+   "id": "ikanbot",
+   "name": "爱看机器人",
+   "version": "1.0.0",
+   "description": "爱看机器人影视聚合站点",
+   "api": 1,
+   "adult": false,
+   "repo": "gdemm/xibu",
+   "tag": "main",
+   "path": "guotv/modules/ikanbot",
+   "sha256": {
+    "manifest.json": "67c1fa6f0cf980db86b7e1a8ae45f26df75793ff48662e88d02e86e2005a1ff0",
+    "main.js": "b11506fb7dad3e91778a99dc6e889ff680c9532001caa6f9c869f18aec768627"
+   }
+  },
+  {
+   "id": "hanxiaoquan",
+   "name": "韩小圈",
+   "version": "1.0.0",
+   "description": "韩小圈韩剧影视网页站点",
+   "api": 1,
+   "adult": false,
+   "repo": "gdemm/xibu",
+   "tag": "main",
+   "path": "guotv/modules/hanxiaoquan",
+   "sha256": {
+    "manifest.json": "3902d86c483dcf1252b848c7876a4659ccbad1ab891e87e10f18a7dcbe0f83d8",
+    "main.js": "64fcb50ae6bc4cdd78aefb32f3d6572efaed6096cacd70091386ba12cac0cf32"
+   }
+  }
+ ]
+}

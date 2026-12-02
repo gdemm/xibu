@@ -1,0 +1,12 @@
+{
+  "id": "hanxiaoquan",
+  "name": "韩小圈",
+  "version": "1.0.0",
+  "description": "韩小圈韩剧影视网页站点",
+  "runtime": "js",
+  "api": 1,
+  "adult": false,
+  "hosts": ["www.jennyhow.com"],
+  "capabilities": ["search"],
+  "baseUrl": "https://www.jennyhow.com"
+}
