@@ -45,6 +45,21 @@
     "manifest.json": "5780ae48f00f0f1adecd7443fe3568a40db95d5541cddfc995bb41cf05621b9f",
     "main.js": "0c4edb378751d4ef7772a0e9075849a4d65ef7aca7fce5019c2b2177369d894b"
    }
+  },
+  {
+   "id": "lunli",
+   "name": "伦理片",
+   "version": "1.0.0",
+   "description": "聚合光速/豪华/极速/魔都采集站的伦理片与里番分类",
+   "api": 1,
+   "adult": true,
+   "repo": "gdemm/xibu",
+   "tag": "main",
+   "path": "guotv/modules/lunli",
+   "sha256": {
+    "manifest.json": "dc9c180ae2274471455f4d24e169d310896135797763b442a8b545994a99cd78",
+    "main.js": "2a5a9f9eff5f51fc4edfc3be4371ff7ca4937505a3aafa926bee9ead31ed0b62"
+   }
   }
  ]
 }
