@@ -4,6 +4,7 @@ import { buildMap, moveEntity } from './map.js';
 import { buildIsland } from './island.js';
 import { buildMiami } from './miami.js';
 import { buildNeonBay } from './neonbay.js';
+import { buildSnow } from './snow.js';
 import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js';
 import { createBotMesh, updateBot, eyeOf } from './bots.js';
 import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js';
@@ -105,9 +106,9 @@ const tracers = [];
 function buildWorld(kind = 'ship') {
   // clear old world
   for (let i = scene.children.length - 1; i >= 0; i--) { const o = scene.children[i]; scene.remove(o); o.traverse?.(c => { c.geometry?.dispose?.(); }); }
-  const mia = kind === 'miami' || kind === 'neon';   // 迈阿密: GTA6-style golden-hour grade (warm sun, magenta/orange sky, teal sea)
+  const mia = kind === 'miami' || kind === 'neon' || kind === 'snow';   // 迈阿密: GTA6-style golden-hour grade (warm sun, magenta/orange sky, teal sea)
   let mk = S.mpal;
-  if (kind === 'neon') mk = 'noon';   // 霓虹湾真实地图: 白天粉彩 (standalone neon/ look), not the Miami night grade
+  if (kind === 'neon' || kind === 'snow') mk = 'noon';   // 霓虹湾真实地图: 白天粉彩 (standalone neon/ look), not the Miami night grade
   if (kind === 'miami' && (mk === 'cycle' || !MIAMI_PALS[mk])) {   // 轮换: each Miami match takes the next sky in turn
     const order = ['dusk', 'noon', 'dawn', 'night']; let i = -1; try { i = +localStorage.getItem('party_mpal_i'); } catch (e) {}
     i = ((Number.isFinite(i) ? i : -1) + 1) % order.length; try { localStorage.setItem('party_mpal_i', i); } catch (e) {}
@@ -116,9 +117,9 @@ function buildWorld(kind = 'ship') {
   const MP = MIAMI_PALS[mk] || MIAMI_PALS.dusk;
   const hemi = mia ? new THREE.HemisphereLight(MP.hs, MP.hg, MP.hi) : new THREE.HemisphereLight(0xeaf6ff, 0x8a7a5a, 1.9); scene.add(hemi);
   const sun = new THREE.DirectionalLight(mia ? MP.sun : 0xfff4dc, mia ? MP.si : 2.0); sun.position.set(-40, mia ? MP.sy : 60, 25); scene.add(sun);
-  G.map = kind === 'island' ? buildIsland(scene, S.quality) : kind === 'miami' ? buildMiami(scene, S.quality, MP.sea) : kind === 'neon' ? buildNeonBay(scene, S.quality, MP.sea) : buildMap(scene, S.quality);
+  G.map = kind === 'island' ? buildIsland(scene, S.quality) : kind === 'miami' ? buildMiami(scene, S.quality, MP.sea) : kind === 'neon' ? buildNeonBay(scene, S.quality, MP.sea) : kind === 'snow' ? buildSnow(scene, S.quality) : buildMap(scene, S.quality);
   builtQuality = null;   // rebuild every match: 迈阿密轮换天色 + 天气 change per match
-  scene.fog = mia && kind !== 'neon' ? new THREE.Fog(MP.fog, 40, { low: 125, mid: 160, high: 230 }[S.quality]) : new THREE.Fog(mia ? MP.fog : 0xbfe6ff, 45, { low: 140, mid: 190, high: 260 }[S.quality]);   // 迈阿密: smaller, denser city -> shorter view, pink haze; 霓虹湾 is bigger (310x264) -> island view distance
+  scene.fog = mia && kind !== 'neon' && kind !== 'snow' ? new THREE.Fog(MP.fog, 40, { low: 125, mid: 160, high: 230 }[S.quality]) : new THREE.Fog(mia ? MP.fog : 0xbfe6ff, 45, { low: 140, mid: 190, high: 260 }[S.quality]);   // 迈阿密: smaller, denser city -> shorter view, pink haze; 霓虹湾 is bigger (310x264) -> island view distance
   camera.far = scene.fog.far + 25; camera.updateProjectionMatrix();     // nothing past the fog is drawn (the bigger island stays cheap)
   G.sky = partyLook(scene, S.quality, mia ? 'island' : kind, mia ? MP.sky : null);
   G.weather = setupWeather(scene, pickWeather(S.wx), { hemi, sun, sky: G.sky, quality: S.quality, isTouch }).kind;   // 天气: per match
@@ -187,7 +188,7 @@ function startMatch(opts) {
   if (G.free) opts = { ...opts, mode: 'br', brMap: 'miami', brSize: 1 };
   document.body.classList.toggle('freeMode', G.free);
   G.opts = opts;
-  const mapKind = opts.mode === 'br' && opts.brMap !== 'ship' ? (opts.brMap === 'miami' ? 'miami' : opts.brMap === 'neon' ? 'neon' : 'island') : 'ship';
+  const mapKind = opts.mode === 'br' && opts.brMap !== 'ship' ? (opts.brMap === 'miami' ? 'miami' : opts.brMap === 'neon' ? 'neon' : opts.brMap === 'snow' ? 'snow' : 'island') : 'ship';
   if (!G.map || builtQuality !== S.quality + mapKind) buildWorld(mapKind);
   const mmEl = $('minimap'); if (mapKind !== 'ship') { mmEl.width = mmEl.height = 300; mmEl.classList.add('sq'); } else { mmEl.width = 400; mmEl.height = 104; mmEl.classList.remove('sq'); }
   document.body.classList.toggle('brIsland', mapKind !== 'ship'); document.body.classList.toggle('miami', mapKind === 'miami');
