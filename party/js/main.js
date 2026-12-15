@@ -4,7 +4,7 @@ import { buildMap, moveEntity } from './map.js';
 import { buildIsland } from './island.js';
 import { buildMiami } from './miami.js';
 import { buildNeonBay } from './neonbay.js';
-import { buildSnow } from './snow.js';
+import { buildSnow } from './snow.js?v=20261215b';
 import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js';
 import { createBotMesh, updateBot, eyeOf } from './bots.js';
 import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js';
@@ -22,7 +22,7 @@ import { lifePhone, lifeRadio } from './freelife.js';
 import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js';
 import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js';
 import { sfx, unlockAudio } from './audio.js';
-import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js';
+import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261215b';
 import * as HUD from './hud.js';
 import { initArrows, clearArrows, shootArrow, updateArrows } from './bow.js';
 import { setupBR, updateBR, brKilled, brResult, brBoardHTML, brGoal, cleanup as brCleanup, GEAR_RED, bagCap, gearName, dropBagItem, brNearby, brPickLoot, LV_COLOR } from './br.js';
@@ -122,7 +122,7 @@ function buildWorld(kind = 'ship') {
   scene.fog = mia && kind !== 'neon' && kind !== 'snow' ? new THREE.Fog(MP.fog, 40, { low: 125, mid: 160, high: 230 }[S.quality]) : new THREE.Fog(mia ? MP.fog : 0xbfe6ff, 45, { low: 140, mid: 190, high: 260 }[S.quality]);   // 迈阿密: smaller, denser city -> shorter view, pink haze; 霓虹湾 is bigger (310x264) -> island view distance
   camera.far = scene.fog.far + 25; camera.updateProjectionMatrix();     // nothing past the fog is drawn (the bigger island stays cheap)
   G.sky = partyLook(scene, S.quality, mia ? 'island' : kind, mia ? MP.sky : null);
-  G.weather = setupWeather(scene, pickWeather(S.wx), { hemi, sun, sky: G.sky, quality: S.quality, isTouch }).kind;   // 天气: per match
+  G.weather = setupWeather(scene, kind === 'snow' ? 'snow' : pickWeather(S.wx), { hemi, sun, sky: G.sky, quality: S.quality, isTouch }).kind;   // 天气: per match; 寒霜原固定下雪, 不轮换
   tracers.length = 0;
   const tm = new THREE.LineBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.9 });
   for (let i = 0; i < 24; i++) {
