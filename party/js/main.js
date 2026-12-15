@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { buildMap, moveEntity } from './map.js';
 import { buildIsland } from './island.js';
 import { buildMiami } from './miami.js';
+import { buildNeonBay } from './neonbay.js';
 import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js';
 import { createBotMesh, updateBot, eyeOf } from './bots.js';
 import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js';
@@ -94,7 +95,7 @@ const G = window.__game = { scene,
 const MIAMI_PALS = {
   dusk:  { name: '黄昏', hs: 0xffe2d2, hg: 0x6a5a8a, hi: 1.8, sun: 0xffc08a, si: 2.3, sy: 38, fog: 0xff9e8c, sea: 0x0fb8c6, sky: { top: 0x3d2c9e, mid: 0xff7a9a, bot: 0xffb46e, cloud: 0xffd2c2, cloudE: 0xff8a7a } },
   noon:  { name: '正午', hs: 0xf2fbff, hg: 0x8a7a5a, hi: 2.0, sun: 0xfff6e0, si: 2.4, sy: 80, fog: 0xa8e6ff, sea: 0x00c8d8, sky: { top: 0x1268ff, mid: 0x6fd0ff, bot: 0xd8f6ff, cloud: 0xffffff, cloudE: 0xbfe4ff } },
-  night: { name: '霓虹夜', hs: 0x8a7aff, hg: 0x2a1a4a, hi: 1.1, sun: 0xff6ad0, si: 0.9, sy: 30, fog: 0x2a1848, sea: 0x10405a, sky: { top: 0x0a0624, mid: 0x3a1460, bot: 0xb02a8a, cloud: 0x6a4aa0, cloudE: 0x401860 } },
+  night: { name: '霓虹夜', hs: 0xb8a8ff, hg: 0x4a3a6a, hi: 1.7, sun: 0xff6ad0, si: 0.9, sy: 30, fog: 0x2a1848, sea: 0x10405a, sky: { top: 0x0a0624, mid: 0x3a1460, bot: 0xb02a8a, cloud: 0x6a4aa0, cloudE: 0x401860 } },
   dawn:  { name: '粉色清晨', hs: 0xffeef6, hg: 0x7a6a9a, hi: 1.9, sun: 0xffd6e6, si: 2.0, sy: 30, fog: 0xffc6dc, sea: 0x40d0d0, sky: { top: 0x7a9cff, mid: 0xffb6d6, bot: 0xffe6c8, cloud: 0xfff0f6, cloudE: 0xffb0d0 } },
 };
 let builtQuality = null;
@@ -104,9 +105,10 @@ const tracers = [];
 function buildWorld(kind = 'ship') {
   // clear old world
   for (let i = scene.children.length - 1; i >= 0; i--) { const o = scene.children[i]; scene.remove(o); o.traverse?.(c => { c.geometry?.dispose?.(); }); }
-  const mia = kind === 'miami';   // 迈阿密: GTA6-style golden-hour grade (warm sun, magenta/orange sky, teal sea)
+  const mia = kind === 'miami' || kind === 'neon';   // 迈阿密: GTA6-style golden-hour grade (warm sun, magenta/orange sky, teal sea)
   let mk = S.mpal;
-  if (mia && (mk === 'cycle' || !MIAMI_PALS[mk])) {   // 轮换: each Miami match takes the next sky in turn
+  if (kind === 'neon') mk = 'night';
+  if (kind === 'miami' && (mk === 'cycle' || !MIAMI_PALS[mk])) {   // 轮换: each Miami match takes the next sky in turn
     const order = ['dusk', 'noon', 'dawn', 'night']; let i = -1; try { i = +localStorage.getItem('party_mpal_i'); } catch (e) {}
     i = ((Number.isFinite(i) ? i : -1) + 1) % order.length; try { localStorage.setItem('party_mpal_i', i); } catch (e) {}
     mk = order[i];
@@ -114,9 +116,9 @@ function buildWorld(kind = 'ship') {
   const MP = MIAMI_PALS[mk] || MIAMI_PALS.dusk;
   const hemi = mia ? new THREE.HemisphereLight(MP.hs, MP.hg, MP.hi) : new THREE.HemisphereLight(0xeaf6ff, 0x8a7a5a, 1.9); scene.add(hemi);
   const sun = new THREE.DirectionalLight(mia ? MP.sun : 0xfff4dc, mia ? MP.si : 2.0); sun.position.set(-40, mia ? MP.sy : 60, 25); scene.add(sun);
-  G.map = kind === 'island' ? buildIsland(scene, S.quality) : kind === 'miami' ? buildMiami(scene, S.quality, MP.sea) : buildMap(scene, S.quality);
+  G.map = kind === 'island' ? buildIsland(scene, S.quality) : kind === 'miami' ? buildMiami(scene, S.quality, MP.sea) : kind === 'neon' ? buildNeonBay(scene, S.quality, MP.sea) : buildMap(scene, S.quality);
   builtQuality = null;   // rebuild every match: 迈阿密轮换天色 + 天气 change per match
-  scene.fog = kind === 'miami' ? new THREE.Fog(MP.fog, 40, { low: 125, mid: 160, high: 230 }[S.quality]) : new THREE.Fog(0xbfe6ff, 45, { low: 140, mid: 190, high: 260 }[S.quality]);   // 迈阿密: smaller, denser city -> shorter view, pink haze
+  scene.fog = mia ? new THREE.Fog(MP.fog, 40, { low: 125, mid: 160, high: 230 }[S.quality]) : new THREE.Fog(0xbfe6ff, 45, { low: 140, mid: 190, high: 260 }[S.quality]);   // 迈阿密: smaller, denser city -> shorter view, pink haze
   camera.far = scene.fog.far + 25; camera.updateProjectionMatrix();     // nothing past the fog is drawn (the bigger island stays cheap)
   G.sky = partyLook(scene, S.quality, mia ? 'island' : kind, mia ? MP.sky : null);
   G.weather = setupWeather(scene, pickWeather(S.wx), { hemi, sun, sky: G.sky, quality: S.quality, isTouch }).kind;   // 天气: per match
@@ -185,7 +187,7 @@ function startMatch(opts) {
   if (G.free) opts = { ...opts, mode: 'br', brMap: 'miami', brSize: 1 };
   document.body.classList.toggle('freeMode', G.free);
   G.opts = opts;
-  const mapKind = opts.mode === 'br' && opts.brMap !== 'ship' ? (opts.brMap === 'miami' ? 'miami' : 'island') : 'ship';
+  const mapKind = opts.mode === 'br' && opts.brMap !== 'ship' ? (opts.brMap === 'miami' ? 'miami' : opts.brMap === 'neon' ? 'neon' : 'island') : 'ship';
   if (!G.map || builtQuality !== S.quality + mapKind) buildWorld(mapKind);
   const mmEl = $('minimap'); if (mapKind !== 'ship') { mmEl.width = mmEl.height = 300; mmEl.classList.add('sq'); } else { mmEl.width = 400; mmEl.height = 104; mmEl.classList.remove('sq'); }
   document.body.classList.toggle('brIsland', mapKind !== 'ship'); document.body.classList.toggle('miami', mapKind === 'miami');
