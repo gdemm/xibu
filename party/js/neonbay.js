@@ -5,10 +5,9 @@
 // 海滨大道 x=140*SC, 海岸线 SEA_X=193*SC (sea east), 6x6 blocks, pastel towers (beach hotels, taller centre),
 // 2 fountain parks (2,3)(4,1), 4 enterable 24H stores STORE_BLOCKS [[1,1],[3,4],[5,2],[0,4]], beach umbrellas /
 // lifeguard towers, palms, street lamps, traffic lights, rooftop billboards, benches / bus stops. Daytime pastel.
-// BR adaptation: every tower's ground floor is enterable (2 exterior door gaps) and subdivided into small
-// rooms filling the whole footprint (~4 m cells, 2..6 per axis by actual building size, partition walls with
-// a doorway gap between every pair of rooms, corner furniture clear of the door lanes, one loot spot per
-// room in map.lootSpots, G_ROOMS per room for bots), capped by a 3.6 m ceiling slab;
+// BR adaptation: every tower's ground floor is enterable (2 exterior door gaps) and subdivided into compact
+// rooms (2x2 .. 3x3, partition walls with a doorway gap between every pair of rooms, furniture per room,
+// one loot spot per room in map.lootSpots, G_ROOMS per room for bots), capped by a 3.6 m ceiling slab;
 // the upper tower keeps the city window texture and is a solid box, roof slab solid on top so parachutes
 // land on roofs instead of falling inside.
 // Same interface as buildIsland()/buildMiami() (kind 'island', variant 'neon').
@@ -87,7 +86,7 @@ export function buildNeonBay(scene, quality, seaCol = 0x2fc6d8) {
   const HALF = 175, GC = { x: 3, z: 0 };
   const big = new Grid(HALF, 4, GC.x, GC.z, 0), leaf = new Grid(HALF, 4, GC.x, GC.z, 0),
     det = new Grid(HALF, 6, GC.x, GC.z, DD), neon = new Grid(HALF, 4, GC.x, GC.z, 0), paint = new Bucket();
-  const IN = new PropSet(24, quality === 'high' ? 50 : 32, 'indoor');   // finer chunks: small-room furniture culls sooner
+  const IN = new PropSet(40, quality === 'high' ? 70 : 45, 'indoor');
   const B = (x, z) => big.at(x, z), D = (x, z) => det.at(x, z), N = (x, z) => neon.at(x, z);
   const solid = (x0, y0, z0, x1, y1, z1, col, mm, bucket) => {
     solids.push(new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1)));
@@ -100,7 +99,7 @@ export function buildNeonBay(scene, quality, seaCol = 0x2fc6d8) {
   const flat = (x, y, z, sx, sz, col) => paint.add(PLANE, mat4(x, y, z, 0, 0, 0, sx, 1, sz), col);
   const blocked = (x0, z0, x1, z1, pad = 0) => solids.some(b => b.max.y > 0.05 && b.min.y < 2 && x1 + pad > b.min.x && x0 - pad < b.max.x && z1 + pad > b.min.z && z0 - pad < b.max.z);
   const props = hasProps();
-  let furniture = 0, partitions = 0, towerRooms = 0, cellMin = 1e9, cellMax = 0;
+  let furniture = 0, partitions = 0;
   const put = (k, x, z, ry, s, solidH) => {
     if (!props) return false;
     const sz = propSize(k), w = sz.x * s, d = sz.z * s, c = Math.abs(Math.cos(ry)), si = Math.abs(Math.sin(ry)), hx = (c * w + si * d) / 2, hz = (si * w + c * d) / 2;
@@ -174,12 +173,8 @@ export function buildNeonBay(scene, quality, seaCol = 0x2fc6d8) {
   // ---------- enterable ground floor: exterior doors + compact room grid (partition doorways, loot per room) ----------
   function groundFloor(cx, cz, w, d, col, doorFaces) {
     const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, t = 0.4, door = 2.4;
-    // small rooms filling the footprint: ~4 m cells by actual size (2..6 per axis; a 21x23 m hall is
-    // 5x6 rooms of ~4 m, a 9x10 m tower 2x3), no leftover open floor; a cell that would exceed 4.8 m
-    // gets one more division instead of leaving a wide room (cells land ~3.2-4.8 m, most 3.5-4.5)
-    const cellsFor = (len) => { let n = Math.max(2, Math.min(6, Math.round(len / 4.0))); if (len / n > 4.8 && n < 6) n++; return n; };
-    const nx = cellsFor(w), nz = cellsFor(d);
-    towerRooms += nx * nz; cellMin = Math.min(cellMin, w / nx, d / nz); cellMax = Math.max(cellMax, w / nx, d / nz);
+    // compact rooms: target ~5.2 m cells, 2..3 per axis (small towers 2x2, big halls 3x3)
+    const nx = Math.max(2, Math.min(3, Math.round(w / 5.2))), nz = Math.max(2, Math.min(3, Math.round(d / 5.2)));
     const colC = Array.from({ length: nx }, (_, i) => x0 + w * (i + 0.5) / nx);
     const rowC = Array.from({ length: nz }, (_, j) => z0 + d * (j + 0.5) / nz);
     const midC = colC[nx >> 1], midR = rowC[nz >> 1];   // exterior doors open into a room, never into a partition
@@ -222,11 +217,10 @@ export function buildNeonBay(scene, quality, seaCol = 0x2fc6d8) {
     const rooms = [];
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const rx0 = x0 + w * i / nx, rx1 = x0 + w * (i + 1) / nx, rz0 = z0 + d * j / nz, rz1 = z0 + d * (j + 1) / nz;
+      rooms.push({ x0: rx0, x1: rx1, z0: rz0, z1: rz1, cx: colC[i], cz: rowC[j] });
       G_ROOMS.push(new THREE.Vector3(colC[i], 0, rowC[j]));
       const sx = (i + j) % 2 ? 1 : -1, sz = (i * 2 + j) % 2 ? 1 : -1;
-      const lx = colC[i] + sx * w / nx * 0.22, lz = rowC[j] + sz * d / nz * 0.22;
-      rooms.push({ x0: rx0, x1: rx1, z0: rz0, z1: rz1, cx: colC[i], cz: rowC[j], loot: [lx, lz] });
-      LOOT_SPOTS.push(new THREE.Vector3(lx, 0, lz));
+      LOOT_SPOTS.push(new THREE.Vector3(colC[i] + sx * w / nx * 0.22, 0, rowC[j] + sz * d / nz * 0.22));
     }
     for (const g of n) G_DOORS.push(new THREE.Vector3(g, 0, z0)); for (const g of s) G_DOORS.push(new THREE.Vector3(g, 0, z1));
     for (const g of we) G_DOORS.push(new THREE.Vector3(x0, 0, g)); for (const g of e) G_DOORS.push(new THREE.Vector3(x1, 0, g));
@@ -431,37 +425,24 @@ export function buildNeonBay(scene, quality, seaCol = 0x2fc6d8) {
     g.position.set(t.x, t.h + 0.6, t.z); g.rotation.y = k % 2 ? Math.PI / 2 : 0; scene.add(g);
   });
 
-  // ---------- indoor furniture: 1-2 pieces per small room, tucked in corners; a piece is only placed if its
-  // footprint stays out of every doorway centre lane into the room (0.9 m wide, 1.6 m deep) and clear of
-  // the room's loot spot, so doors stay walkable and loot stays reachable. Retries fall back to smaller
-  // pieces, so even a 3.6 m room gets dressed without blocking its doors. ----------
-  const FS = 1.25;
+  // ---------- indoor furniture: 1-2 pieces per room, in corners, never blocking doorways or loot ----------
+  const FS = 1.45;
   for (const b of BLD) {
     if (!props || b.shop || !b.rooms) continue;
     const doors = [...b.n.map(x => [x, b.z0]), ...b.s.map(x => [x, b.z1]), ...b.w.map(z => [b.x0, z]), ...b.e.map(z => [b.x1, z]), ...(b.gaps || [])];
-    // weighted toward low-tri pieces (books/bed are the expensive ones) - rooms doubled, keep indoor tris sane
-    const keys = ['f_sofa', 'f_tround', 'f_side', 'f_kcab', 'f_plant', 'f_plant', 'f_side', 'f_kcab', 'f_tround', 'f_sofa', 'f_plant', 'f_side', 'f_kcab', 'f_books'];
+    const nearDoor = (x, z) => doors.some(([dx, dz]) => Math.hypot(x - dx, z - dz) < 1.9);
+    const keys = ['f_sofa', 'f_books', 'f_plant', 'f_side', 'f_tround', 'f_kcab', 'f_bed'];
     for (const r of b.rooms) {
-      const lanes = [];
-      for (const [dx, dz] of doors) {
-        if (Math.abs(dz - r.z0) < 0.01 && dx > r.x0 && dx < r.x1) lanes.push([dx - 0.45, r.z0, dx + 0.45, r.z0 + 1.6]);
-        else if (Math.abs(dz - r.z1) < 0.01 && dx > r.x0 && dx < r.x1) lanes.push([dx - 0.45, r.z1 - 1.6, dx + 0.45, r.z1]);
-        else if (Math.abs(dx - r.x0) < 0.01 && dz > r.z0 && dz < r.z1) lanes.push([r.x0, dz - 0.45, r.x0 + 1.6, dz + 0.45]);
-        else if (Math.abs(dx - r.x1) < 0.01 && dz > r.z0 && dz < r.z1) lanes.push([r.x1 - 1.6, dz - 0.45, r.x1, dz + 0.45]);
-      }
-      const want = frand() < 0.3 ? 2 : 1;
-      for (let k = 0; k < want; k++) {
-        for (let a = 0; a < 12; a++) {
-          const key = fpick(keys), sz = propSize(key), rot = frand() < 0.5;
-          const ww = (rot ? sz.z : sz.x) * FS, dd = (rot ? sz.x : sz.z) * FS;
-          if (ww > (r.x1 - r.x0) - 1.0 || dd > (r.z1 - r.z0) - 1.0) continue;
-          const corner = (frand() * 4) | 0, west = corner % 2 === 0, north = corner < 2;
-          const x0 = west ? r.x0 + 0.28 : r.x1 - 0.28 - ww, z0 = north ? r.z0 + 0.28 : r.z1 - 0.28 - dd;
-          const x1 = x0 + ww, z1 = z0 + dd;
-          if (lanes.some(([lx0, lz0, lx1, lz1]) => x1 > lx0 && x0 < lx1 && z1 > lz0 && z0 < lz1)) continue;
-          if (r.loot && Math.hypot(Math.max(x0 - r.loot[0], 0, r.loot[0] - x1), Math.max(z0 - r.loot[1], 0, r.loot[1] - z1)) < 0.5) continue;
-          if (put(key, (x0 + x1) / 2, (z0 + z1) / 2, rot ? Math.PI / 2 : (north ? 0 : Math.PI), FS, 0.95)) break;
-        }
+      const tries = frand() < 0.65 ? 2 : 1;
+      for (let k = 0; k < tries; k++) {
+        if (frand() < 0.18) continue;
+        const key = fpick(keys), sz = propSize(key), ww = sz.x * FS, dd = sz.z * FS;
+        if (ww > (r.x1 - r.x0) - 1.2 || dd > (r.z1 - r.z0) - 1.2) continue;
+        const north = frand() < 0.5, west = frand() < 0.5;
+        const xx = west ? r.x0 + 0.45 + ww / 2 : r.x1 - 0.45 - ww / 2;
+        const zz = north ? r.z0 + 0.45 + dd / 2 : r.z1 - 0.45 - dd / 2;
+        if (nearDoor(xx, zz) || Math.hypot(xx - r.cx, zz - r.cz) < 1.5) continue;
+        put(key, xx, zz, north ? 0 : Math.PI, FS, 0.95);
       }
     }
   }
@@ -488,8 +469,7 @@ export function buildNeonBay(scene, quality, seaCol = 0x2fc6d8) {
   const decoStats = { bigTris: a.tris, detTris: b.tris, neonTris: c.tris, towerTris,
     calls: lf.calls + a.calls + b.calls + c.calls + ins.calls + 12, indoorTris: ins.tris,
     buildings: TOWERS.length, shops: SHOPS.length, doors: G_DOORS.length, rooms: G_ROOMS.length,
-    partitions, furniture, lootSpots: LOOT_SPOTS.length, towerRooms, cellMin: +cellMin.toFixed(2), cellMax: +cellMax.toFixed(2),
-    palms: PALMS.length, lamps: lampPts.length, solids: solids.length };
+    partitions, furniture, lootSpots: LOOT_SPOTS.length, palms: PALMS.length, lamps: lampPts.length, solids: solids.length };
 
   // traffic-light cycle + surf, city updateCity() timing (t = match seconds)
   function update(t) {
