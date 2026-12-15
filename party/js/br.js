@@ -246,8 +246,12 @@ export function setupBR(G, scene, h) {
   // loot
   G.loot = [];
   const total = LOOT.reduce((s, l) => s + l.w, 0);
-  const lootN = Math.round(n * (G.map.kind === 'island' ? 5 : 2.6));
-  const lootSpots = [...insideSpots.slice().sort(() => Math.random() - 0.5).slice(0, Math.round(lootN * 0.45)), ...deck.slice().sort(() => Math.random() - 0.5)].slice(0, Math.min(deck.length, lootN));
+  // 霓虹湾: dense loot - one item in every room (map.lootSpots) plus outdoor spots, so every room is worth searching
+  const roomSpots = G.map.lootSpots?.length ? G.map.lootSpots : null;
+  const lootN = roomSpots ? roomSpots.length + Math.round(n * 2.5) : Math.round(n * (G.map.kind === 'island' ? 5 : 2.6));
+  const lootSpots = roomSpots
+    ? [...roomSpots.slice().sort(() => Math.random() - 0.5), ...deck.slice().sort(() => Math.random() - 0.5)].slice(0, lootN)
+    : [...insideSpots.slice().sort(() => Math.random() - 0.5).slice(0, Math.round(lootN * 0.45)), ...deck.slice().sort(() => Math.random() - 0.5)].slice(0, Math.min(deck.length, lootN));
   for (const s of lootSpots) {
     let r = Math.random() * total, def = LOOT[0]; for (const l of LOOT) { if ((r -= l.w) < 0) { def = l; break; } }
     spawnLoot(G, scene, def, s.x + rnd(-0.6, 0.6), s.z + rnd(-0.6, 0.6));

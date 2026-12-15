@@ -107,7 +107,7 @@ function buildWorld(kind = 'ship') {
   for (let i = scene.children.length - 1; i >= 0; i--) { const o = scene.children[i]; scene.remove(o); o.traverse?.(c => { c.geometry?.dispose?.(); }); }
   const mia = kind === 'miami' || kind === 'neon';   // 迈阿密: GTA6-style golden-hour grade (warm sun, magenta/orange sky, teal sea)
   let mk = S.mpal;
-  if (kind === 'neon') mk = 'night';
+  if (kind === 'neon') mk = 'noon';   // 霓虹湾真实地图: 白天粉彩 (standalone neon/ look), not the Miami night grade
   if (kind === 'miami' && (mk === 'cycle' || !MIAMI_PALS[mk])) {   // 轮换: each Miami match takes the next sky in turn
     const order = ['dusk', 'noon', 'dawn', 'night']; let i = -1; try { i = +localStorage.getItem('party_mpal_i'); } catch (e) {}
     i = ((Number.isFinite(i) ? i : -1) + 1) % order.length; try { localStorage.setItem('party_mpal_i', i); } catch (e) {}
@@ -118,7 +118,7 @@ function buildWorld(kind = 'ship') {
   const sun = new THREE.DirectionalLight(mia ? MP.sun : 0xfff4dc, mia ? MP.si : 2.0); sun.position.set(-40, mia ? MP.sy : 60, 25); scene.add(sun);
   G.map = kind === 'island' ? buildIsland(scene, S.quality) : kind === 'miami' ? buildMiami(scene, S.quality, MP.sea) : kind === 'neon' ? buildNeonBay(scene, S.quality, MP.sea) : buildMap(scene, S.quality);
   builtQuality = null;   // rebuild every match: 迈阿密轮换天色 + 天气 change per match
-  scene.fog = mia ? new THREE.Fog(MP.fog, 40, { low: 125, mid: 160, high: 230 }[S.quality]) : new THREE.Fog(0xbfe6ff, 45, { low: 140, mid: 190, high: 260 }[S.quality]);   // 迈阿密: smaller, denser city -> shorter view, pink haze
+  scene.fog = mia && kind !== 'neon' ? new THREE.Fog(MP.fog, 40, { low: 125, mid: 160, high: 230 }[S.quality]) : new THREE.Fog(mia ? MP.fog : 0xbfe6ff, 45, { low: 140, mid: 190, high: 260 }[S.quality]);   // 迈阿密: smaller, denser city -> shorter view, pink haze; 霓虹湾 is bigger (310x264) -> island view distance
   camera.far = scene.fog.far + 25; camera.updateProjectionMatrix();     // nothing past the fog is drawn (the bigger island stays cheap)
   G.sky = partyLook(scene, S.quality, mia ? 'island' : kind, mia ? MP.sky : null);
   G.weather = setupWeather(scene, pickWeather(S.wx), { hemi, sun, sky: G.sky, quality: S.quality, isTouch }).kind;   // 天气: per match
