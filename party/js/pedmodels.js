@@ -3,7 +3,7 @@
 // when the character GLBs failed to load. Perf: beyond 60 m a ped is hidden; beyond 24 m it uses the low-detail soldier LOD
 // and its animation runs every 3rd frame.
 import * as THREE from 'three';
-import { createSoldier, animateSoldier, animateDeath, resetSoldier, setSoldierLOD, charsReady } from './critter.js';
+import { createSoldier, animateSoldier, animateDeath, resetSoldier, setSoldierLOD, charsReady } from './critter.js?v=20261216e';
 
 // [char, look] - look '' = the model's own atlas; aloha / beach / street are our pre-baked recolours
 export const PED_LOOKS = [

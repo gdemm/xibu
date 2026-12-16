@@ -6,22 +6,22 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as BEAN from './bean.js';
-import { Builder, M } from './soldier.js';
-import { makeBow } from './bow.js';
-import { STYLE } from './charstyle.js';          // optional procedural look (null = the KayKit models as shipped)
-import { buildStyled, reshapeRig, makeGy } from './charkit.js';
-import { BOT_CHARS, REG, pickedLook, skinTexUrl, skinAcc } from './roster.js';
-export { toonRamp, critterMaterial, BODY_COLORS } from './bean.js';
+import * as BEAN from './bean.js?v=20261216e';
+import { Builder, M } from './soldier.js?v=20261216e';
+import { makeBow } from './bow.js?v=20261216e';
+import { STYLE } from './charstyle.js?v=20261216e';          // optional procedural look (null = the KayKit models as shipped)
+import { buildStyled, reshapeRig, makeGy } from './charkit.js?v=20261216e';
+import { BOT_CHARS, REG, pickedLook, skinTexUrl, skinAcc } from './roster.js?v=20261216e';
+export { toonRamp, critterMaterial, BODY_COLORS } from './bean.js?v=20261216e';
 const { toonRamp, critterMaterial } = BEAN;
 
 const BASE = './assets/chars/';
 export const CHARS = BOT_CHARS.map(c => c.id);          // bot deck; the player's character comes from the 角色仓库 (roster.js)
 const BLASTERS = ['b', 'c', 'd', 'h', 'k'];
 const PLAYER_BLASTER = 'h';
-const SCALE = 0.79;                    // model units -> metres: bare head-top 2.15 u -> 1.70 m (see main.js hitBoxes)
-const GUN_LEN = 0.62;
-const BOW3_S = 1.13, BOW3_TH = 1.9;     // third-person bow: 1.13 x 1.15 m ≈ 1.3 m tall (characters ~1.72 m), limbs 1.9x thicker
+const SCALE = 0.65;                    // model units -> metres: bare head-top 2.15 u -> 1.40 m (shrunk vs buildings 2026-12-16, was 0.79/1.70 m)
+const GUN_LEN = 0.51;
+const BOW3_S = 0.93, BOW3_TH = 1.9;     // third-person bow: ~1.07 m tall (characters ~1.40 m), limbs 1.9x thicker
 const TWIST = STYLE?.twist ?? 0.85;                     // how much of the crossbow stance's sideways twist is squared to the front                   // blaster length, metres
 const ASSETS = STYLE?.assets || null;   // a style that swaps in another KayKit-rig character set (Rig_Medium: same bone names)
 const LOWER = ['idle', 'walk', 'sprint', 'crouch'], UPPER = ASSETS ? ['hold', 'reload', 'hold1', 'reload1', 'sprintGun', 'idleU', 'walkU', 'sprintU'] : ['hold', 'reload'], FULL = ['fall', 'drive', 'die', 'cheer'];
@@ -472,7 +472,7 @@ export const charsReady = () => T.ok;
 
 // ---------- hats (vertex-coloured, shared critter toon material), built in metres, attached to the head bone ----------
 export const HATS = ['cone', 'propeller', 'bow', 'sprout', 'crown', 'cone', 'none'];
-const HAT_SCALE = 1.55;
+const HAT_SCALE = 1.28;
 const HAT_COLORS = [0xff4d6d, 0x2ec4b6, 0xffbe0b, 0x3a86ff, 0x8338ec, 0xfb5607, 0x06d6a0];
 const TEAM_HAT = { blue: 0x3a86ff, red: 0xff4d4d };
 const HATGEO = {};
@@ -517,7 +517,7 @@ function flashGeo() {
 }
 const flashMat = new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 const blobMat = new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.28, depthWrite: false });
-const blobGeo = new THREE.CircleGeometry(0.42, 16); blobGeo.rotateX(-Math.PI / 2);
+const blobGeo = new THREE.CircleGeometry(0.35, 16); blobGeo.rotateX(-Math.PI / 2);
 // team marker: a bright ring around the feet (the tint alone is too subtle at range)
 const ringGeo = new THREE.RingGeometry(0.42, 0.56, 24); ringGeo.rotateX(-Math.PI / 2);
 const RING_MAT = {};

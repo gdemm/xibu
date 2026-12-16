@@ -2,8 +2,8 @@
 // pine forest, small towns; every building enterable, PUBG-style floor plans (living/kitchen/bedrooms/bathroom, stairs to 2F), loot per room.
 // Same interface as buildNeonBay(): kind 'island', variant 'snow'.
 import * as THREE from 'three';
-import { navCore, lodUpdate } from './island.js?v=20261216b';
-import { Bucket, Grid, mat4, BOX, CYL8, CYL10, CONE7, PLANE, ICO } from './islanddeco.js';
+import { navCore, lodUpdate } from './island.js?v=20261216e';
+import { Bucket, Grid, mat4, BOX, CYL8, CYL10, CONE7, PLANE, ICO } from './islanddeco.js?v=20261216e';
 
 export const SNOW = { minX: -160, maxX: 160, minZ: -160, maxZ: 160 };
 let seed = 42;

@@ -1,7 +1,7 @@
 // lobby: a little line-up of the party characters idling on the grass (own small canvas, only renders while the lobby is open)
 import * as THREE from 'three';
-import { createSoldier, animateSoldier, ensureChar } from './critter.js';
-import { pickedLook } from './roster.js';
+import { createSoldier, animateSoldier, ensureChar } from './critter.js?v=20261216e';
+import { pickedLook } from './roster.js?v=20261216e';
 
 export function lobbyChars(lobby) {
   const cv = document.createElement('canvas'); cv.id = 'lobbyChars'; lobby.insertBefore(cv, lobby.children[2] || null);

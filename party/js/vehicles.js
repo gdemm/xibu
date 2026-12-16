@@ -1,6 +1,6 @@
 // 载具: 吉普 / 摩托 / 自行车 / 大巴 / 卡车, parked on the island roads. Player-only driving.
 import * as THREE from 'three';
-import { PROPS, propSize, hasProps } from './props.js';
+import { PROPS, propSize, hasProps } from './props.js?v=20261216e';
 
 // len/wid: footprint half sizes; max: top speed m/s; acc; turn; cam: chase distance; seatY: driver eye height
 export const VTYPES = {

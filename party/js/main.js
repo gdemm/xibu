@@ -1,32 +1,32 @@
 // 派对突击 (party build of 货轮突击) - main: renderer, match flow, player, input, settings
 import * as THREE from 'three';
-import { buildMap, moveEntity } from './map.js';
-import { buildIsland } from './island.js?v=20261216b';
-import { buildNeonBay } from './neonbay.js?v=20261216b';
-import { buildSnow } from './snow.js?v=20261216d';
-import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js';
-import { createBotMesh, updateBot, eyeOf } from './bots.js';
-import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js';
-import { toonRamp, HIT } from './critter.js';
-import { lobbyChars } from './lobbychars.js';
-import { openWardrobe } from './wardrobe.js';
-import { pickedLook, FREE_LEADS, freeLeadIdx, setFreeLead } from './roster.js';
-import { ensureChar } from './critter.js';
-import { PED_LOOKS } from './pedmodels.js';
-import { playerJump, airStep, updateDrop } from './drop.js';
-import { partyLook, toonify } from './party.js';
-import { spawnVehicles, driveVehicle, flyVehicle, poseVehicle, inFootprint, vehicleBox, exitSpot } from './vehicles.js?v=20261216b';
-import { autoDrive, resetAuto, routePath } from './autodrive.js?v=20261216b';
-import { lifePhone, lifeRadio } from './freelife.js?v=20261216b';
-import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js?v=20261216d';
-import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js?v=20261216d';
-import { sfx, unlockAudio } from './audio.js';
-import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261216b';
-import * as HUD from './hud.js?v=20261216d';
-import { initArrows, clearArrows, shootArrow, updateArrows } from './bow.js';
-import { setupBR, updateBR, brKilled, brResult, brBoardHTML, brGoal, cleanup as brCleanup, GEAR_RED, bagCap, gearName, dropBagItem, brNearby, brPickLoot, LV_COLOR } from './br.js?v=20261216d';
+import { buildMap, moveEntity } from './map.js?v=20261216e';
+import { buildIsland } from './island.js?v=20261216e';
+import { buildNeonBay } from './neonbay.js?v=20261216e';
+import { buildSnow } from './snow.js?v=20261216e';
+import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js?v=20261216e';
+import { createBotMesh, updateBot, eyeOf } from './bots.js?v=20261216e';
+import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js?v=20261216e';
+import { toonRamp, HIT } from './critter.js?v=20261216e';
+import { lobbyChars } from './lobbychars.js?v=20261216e';
+import { openWardrobe } from './wardrobe.js?v=20261216e';
+import { pickedLook, FREE_LEADS, freeLeadIdx, setFreeLead } from './roster.js?v=20261216e';
+import { ensureChar } from './critter.js?v=20261216e';
+import { PED_LOOKS } from './pedmodels.js?v=20261216e';
+import { playerJump, airStep, updateDrop } from './drop.js?v=20261216e';
+import { partyLook, toonify } from './party.js?v=20261216e';
+import { spawnVehicles, driveVehicle, flyVehicle, poseVehicle, inFootprint, vehicleBox, exitSpot } from './vehicles.js?v=20261216e';
+import { autoDrive, resetAuto, routePath } from './autodrive.js?v=20261216e';
+import { lifePhone, lifeRadio } from './freelife.js?v=20261216e';
+import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js?v=20261216e';
+import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js?v=20261216e';
+import { sfx, unlockAudio } from './audio.js?v=20261216e';
+import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261216e';
+import * as HUD from './hud.js?v=20261216e';
+import { initArrows, clearArrows, shootArrow, updateArrows } from './bow.js?v=20261216e';
+import { setupBR, updateBR, brKilled, brResult, brBoardHTML, brGoal, cleanup as brCleanup, GEAR_RED, bagCap, gearName, dropBagItem, brNearby, brPickLoot, LV_COLOR } from './br.js?v=20261216e';
 
-import { createLand } from './land.js';
+import { createLand } from './land.js?v=20261216e';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
@@ -440,7 +440,7 @@ function leaveCar(force) {
   }
   v.speed = 0; P.inCar = null; v.driver = null; P.liftUp = P.liftDown = false; if (P.auto) setAuto(false);   // handbrake on exit: car must not roll away
   // free = no wall/prop in the body's height at that spot; support = ground or a roof right under the feet (so you can get out on a rooftop)
-  const fr = (x, z, y = 0) => G.solidsNear({ x, z }).every(b => !(x + 0.5 > b.min.x && x - 0.5 < b.max.x && z + 0.5 > b.min.z && z - 0.5 < b.max.z && b.max.y > y + 0.3 && b.min.y < y + 1.75)) && !inFootprint(v, x, z, 0.5);
+  const fr = (x, z, y = 0) => G.solidsNear({ x, z }).every(b => !(x + 0.5 > b.min.x && x - 0.5 < b.max.x && z + 0.5 > b.min.z && z - 0.5 < b.max.z && b.max.y > y + 0.3 && b.min.y < y + 1.45)) && !inFootprint(v, x, z, 0.5);
   const sup = (x, z, y) => y < 0.1 || G.solidsNear({ x, z }).some(b => x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && Math.abs(b.max.y - y) < 0.35);
   G.player.pos.copy(exitSpot(v, fr, sup)); G.player.vel.set(0, 0, 0); G.player.onGround = true;
 }
@@ -555,7 +555,7 @@ function updateAirButton() {
 
 // ---------------- player ----------------
 const VMB = G.VMB = { rifle: [0.2, -0.21, -0.52, 0.05], sniper: [0.2, -0.2, -0.5, 0.05], pistol: [0.15, -0.16, -0.42, 0.04], knife: [0.2, -0.19, -0.42, 0.12], bow: [0, 0, 0, 0] };
-const P = { firing: false, fireLatch: false, scoped: false, recoil: 0, nextShot: 0, jumpQ: false, lookX: 0, lookY: 0, joyX: 0, joyY: 0, keys: {}, bob: 0, eye: 1.6, kick: 0, switchT: 0, streak: 0, lastShotT: 0, aimAt: null, debugFireUntil: 0, draw: 0, sprint: false, runLock: false };
+const P = { firing: false, fireLatch: false, scoped: false, recoil: 0, nextShot: 0, jumpQ: false, lookX: 0, lookY: 0, joyX: 0, joyY: 0, keys: {}, bob: 0, eye: 1.32, kick: 0, switchT: 0, streak: 0, lastShotT: 0, aimAt: null, debugFireUntil: 0, draw: 0, sprint: false, runLock: false };
 function setWeapon(id, silent) {
   const w = WEAPONS[id]; G.weapon = w; G.reloading = false; P.scoped = false;
   for (const k of ORDER) VM.models[k].visible = k === id;
@@ -703,7 +703,7 @@ function updatePlayer(dt) {
   moveEntity(p, mx, mz, dt, G.solidsNear(p.pos));
   p.moving = l > 0.1;
   // eye / camera
-  const eyeT = p.crouch ? 1.05 : 1.6; P.eye += (eyeT - P.eye) * Math.min(1, dt * 12);
+  const eyeT = p.crouch ? 0.86 : 1.32; P.eye += (eyeT - P.eye) * Math.min(1, dt * 12);
   P.bob += dt * (p.moving && p.onGround ? speed * 1.6 : 0);
   camera.position.set(p.pos.x, p.pos.y + P.eye + Math.sin(P.bob * 2) * 0.03, p.pos.z);
   camera.rotation.set(p.pitch, p.yaw, 0);
@@ -738,15 +738,15 @@ function updatePlayer(dt) {
 
 G.debugAimAndFire = function (hold = 0.5) {
   const p = G.player; if (!p.alive) respawn(p);
-  const eye = new THREE.Vector3(p.pos.x, p.pos.y + 1.6, p.pos.z);
-  let tgt = G.bots.filter(b => b.alive && b.team !== p.team).find(b => G.map.hasLOS(eye, new THREE.Vector3(b.pos.x, b.pos.y + 1.3, b.pos.z)));
+  const eye = new THREE.Vector3(p.pos.x, p.pos.y + 1.32, p.pos.z);
+  let tgt = G.bots.filter(b => b.alive && b.team !== p.team).find(b => G.map.hasLOS(eye, new THREE.Vector3(b.pos.x, b.pos.y + 1.07, b.pos.z)));
   if (!tgt) { // move player to a spot with line of sight to the nearest enemy
     const enemies = G.bots.filter(b => b.alive && b.team !== p.team);
     if (!enemies.length) return null;
     tgt = enemies[0];
-    const th = new THREE.Vector3(tgt.pos.x, tgt.pos.y + 1.3, tgt.pos.z);
+    const th = new THREE.Vector3(tgt.pos.x, tgt.pos.y + 1.07, tgt.pos.z);
     const nodes = G.map.nodes.filter(n => n.deck).map(n => n.p).sort((a, b) => a.distanceTo(tgt.pos) - b.distanceTo(tgt.pos));
-    const spot = nodes.find(n => n.distanceTo(tgt.pos) > 7 && G.map.hasLOS(new THREE.Vector3(n.x, 1.6, n.z), th));
+    const spot = nodes.find(n => n.distanceTo(tgt.pos) > 7 && G.map.hasLOS(new THREE.Vector3(n.x, 1.32, n.z), th));
     if (spot) p.pos.set(spot.x, 0, spot.z);
   }
   P.aimAt = tgt; P.debugFireUntil = G.now + hold;

@@ -5,9 +5,9 @@
 //  - 车内电台: 三个程序生成的原创电台
 //  - 沼泽(海上, 开船能到) + 鳄鱼; 也有鳄鱼溜进城里的沙滩和泳池
 import * as THREE from 'three';
-import { spawnVehicles } from './vehicles.js?v=20261216b';
-import { routePath } from './autodrive.js?v=20261216b';
-import { setupG6, updateG6, cleanupG6, g6Minimap, g6Event, g6PhoneTab, g6PhoneClick, g6StartHeist, g6HeistInfo, g6QuitHeist } from './gta6.js';
+import { spawnVehicles } from './vehicles.js?v=20261216e';
+import { routePath } from './autodrive.js?v=20261216e';
+import { setupG6, updateG6, cleanupG6, g6Minimap, g6Event, g6PhoneTab, g6PhoneClick, g6StartHeist, g6HeistInfo, g6QuitHeist } from './gta6.js?v=20261216e';
 
 const $ = (id) => document.getElementById(id);
 const R = (a, b) => a + Math.random() * (b - a);
@@ -288,7 +288,7 @@ function endJob(G, h, ok) {
   if (L.jobCar && !ok) { /* keep the car in the world */ L.jobCar = null; }
   else if (L.jobCar && ok) { const v = L.jobCar; G.vehicles = G.vehicles.filter(x => x !== v); h.scene.remove(v.mesh); L.jobCar = null; }
   const gp = $('gpsTag'); if (gp) gp.style.display = 'none';
-  import('./wanted.js').then(m => m.refreshWantedHud(G));
+  import('./wanted.js?v=20261216e').then(m => m.refreshWantedHud(G));
 }
 function updateJob(G, dt, h) {
   const L = G.life, J = L.job; if (!J) return;
@@ -299,7 +299,7 @@ function updateJob(G, dt, h) {
     if (J.stage === 0 && d < 3) { J.stage = 1; J.tgt = J.b; J.t = 0; J.stageTxt = '90 秒内送到'; setBeam(G, h, J.b, 0x7dff4a); h.HUD.centerMsg('拿到包裹！90 秒内送到', 1500); }
     else if (J.stage === 1) { const left = 90 - J.t; J.stageTxt = `送到目的地 · 剩 ${Math.ceil(left)} 秒`; if (d < 3.5) return endJob(G, h, true); if (left <= 0) return endJob(G, h, false); }
   } else if (J.def.id === 'jack') {
-    if (J.stage === 0) { const v = L.jobCar; if (v) J.tgt = { x: v.pos.x, z: v.pos.z }; if (car && car === v) { J.stage = 1; J.tgt = J.b; J.stageTxt = '开到船坞车库'; setBeam(G, h, J.b, 0x7dff4a); h.HUD.centerMsg('偷到了！开去船坞车库', 1500); import('./wanted.js').then(m => m.addStars(G, h, 1, '偷车')); } }
+    if (J.stage === 0) { const v = L.jobCar; if (v) J.tgt = { x: v.pos.x, z: v.pos.z }; if (car && car === v) { J.stage = 1; J.tgt = J.b; J.stageTxt = '开到船坞车库'; setBeam(G, h, J.b, 0x7dff4a); h.HUD.centerMsg('偷到了！开去船坞车库', 1500); import('./wanted.js?v=20261216e').then(m => m.addStars(G, h, 1, '偷车')); } }
     else if (d < 6 && car === L.jobCar) return endJob(G, h, true);
   } else {
     if (J.stage === 0) { if (!L.say0) say(L, J.star, '别拍我！', 1); if (d < 6) { J.stage = 1; J.tgt = J.b; J.stageTxt = '把照片送到报社'; setBeam(G, h, J.b, 0x7dff4a); h.HUD.centerMsg('📸 咔嚓！拍到了，送去报社', 1500); say(L, J.star, '谁在拍我？！', 2.5, '#ff8fb4'); } }

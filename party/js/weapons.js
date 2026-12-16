@@ -10,9 +10,9 @@ export const WEAPONS = {
 };
 export const ORDER = ['rifle', 'sniper', 'pistol', 'knife', 'bow'];
 
-import { Builder, M, addGun, between, teamMaterial, MUZZLE } from './soldier.js';
+import { Builder, M, addGun, between, teamMaterial, MUZZLE } from './soldier.js?v=20261216e';
 export { MUZZLE };
-import { buildBowViewmodel } from './bow.js';
+import { buildBowViewmodel } from './bow.js?v=20261216e';
 MUZZLE.bow = -0.6;
 
 // gloved hand + camo sleeve, from wrist point toward elbow point (viewmodel space)

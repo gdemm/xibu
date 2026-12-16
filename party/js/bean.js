@@ -1,7 +1,7 @@
 // 派对突击 - original cute "bean critter" characters (chubby capsule body, big eyes, assorted hats).
 // Same API as soldier.js (createSoldier / animateSoldier / animateDeath / resetSoldier ...), simple group animation.
 import * as THREE from 'three';
-import { Builder, M, between } from './soldier.js';
+import { Builder, M, between } from './soldier.js?v=20261216e';
 
 // 3-step toon ramp shared by every toon material in the game
 let RAMP = null;
@@ -115,7 +115,7 @@ export function createSoldier(skin = 'party', variant) {
   const hat = variant?.hat ?? (skin === 'player' ? 'cone' : pick(HATS));
   const hatColor = variant?.hatColor ?? (skin === 'player' ? 0xff4d6d : pick(HAT_COLORS));
   const mat = critterMaterial();
-  const g = new THREE.Group();
+  const g = new THREE.Group(); g.scale.setScalar(0.82);   // match critter shrink vs buildings
   const root = new THREE.Group(); g.add(root);
   const body = new THREE.Mesh(bodyGeo(color, hat, hatColor), mat); root.add(body);
   const footL = new THREE.Mesh(footGeo(color), mat), footR = new THREE.Mesh(footGeo(color), mat);
