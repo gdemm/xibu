@@ -44,10 +44,10 @@ export function buildSnow(scene, quality) {
 
   // enterable house: walls + 2 doors, small-room partitions, pitched snowy roof, loot/room
   let rooms = 0, houses = 0;
-  function house(cx, cz, w, d, col, roofCol, tall = 3.4) {
+  function house(cx, cz, w, d, col, roofCol, tall = 3.8) {
     houses++;
     const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, t = 0.35, door = 2.0, H = tall;
-    const nx = Math.max(1, Math.min(4, Math.round(w / 4.2))), nz = Math.max(1, Math.min(4, Math.round(d / 4.2)));
+    const nx = Math.max(1, Math.min(5, Math.round(w / 4.4))), nz = Math.max(1, Math.min(5, Math.round(d / 4.4)));
     const colC = Array.from({ length: nx }, (_, i) => x0 + w * (i + 0.5) / nx);
     const rowC = Array.from({ length: nz }, (_, j) => z0 + d * (j + 0.5) / nz);
     const wallX = (z, gaps) => { let x = x0; for (const g of gaps) { if (g - door / 2 > x) solid(x, 0, z - t / 2, g - door / 2, H, z + t / 2, col); solid(g - door / 2, 2.4, z - t / 2, g + door / 2, H, z + t / 2, col); x = g + door / 2; } if (x < x1) solid(x, 0, z - t / 2, x1, H, z + t / 2, col); };
@@ -70,12 +70,24 @@ export function buildSnow(scene, quality) {
       const fx = x0 + w * i / nx + 0.75, fz = z0 + d * j / nz + 0.75;
       solid(fx - 0.45, 0, fz - 0.45, fx + 0.45, 0.9, fz + 0.45, 0x9a7a52);
     }
-    solid(x0, H, z0, x1, H + 0.25, z1, null); // ceiling (parachute-safe)
-    // pitched roof: two slabs + snow cap + chimney
-    const rh = Math.min(2.6, d * 0.32), sl = Math.hypot(d / 2 + 0.7, rh), ang = Math.atan2(rh, d / 2 + 0.7);
-    box(B(cx, cz), cx, H + rh / 2 + 0.1, cz - d / 4 - 0.18, w + 1.2, 0.22, sl, roofCol, 0, 0, ang);
-    box(B(cx, cz), cx, H + rh / 2 + 0.1, cz + d / 4 + 0.18, w + 1.2, 0.22, sl, roofCol, 0, 0, -ang);
-    vb(cx, H + rh + 0.22, cz, w + 1.2, 0.18, 0.8, 0xffffff);
+    solid(x0, H, z0, x1, H + 0.25, z1, col); // ceiling slab (drawn, parachute-safe, seals eaves)
+    // pitched roof: ridge along x at cz, eaves overhang z0/z1. North slab tilts down
+    // toward -z (rx<0), south slab down toward +z (rx>0); signs were inverted before,
+    // making a butterfly/valley roof with the ridge sunk below the eaves.
+    const rh = Math.min(3.2, d * 0.34), half = d / 2 + 0.8, sl = Math.hypot(half, rh), ang = Math.atan2(rh, half);
+    box(B(cx, cz), cx, H + rh / 2 + 0.12, cz - half / 2, w + 1.4, 0.24, sl, roofCol, 0, 0, -ang);
+    box(B(cx, cz), cx, H + rh / 2 + 0.12, cz + half / 2, w + 1.4, 0.24, sl, roofCol, 0, 0, ang);
+    // snow layer hugging each slope (slightly above roof slab)
+    box(B(cx, cz), cx, H + rh / 2 + 0.3, cz - half / 2, w + 1.4, 0.12, sl * 0.78, 0xffffff, 0, 0, -ang);
+    box(B(cx, cz), cx, H + rh / 2 + 0.3, cz + half / 2, w + 1.4, 0.12, sl * 0.78, 0xffffff, 0, 0, ang);
+    // gable ends: stepped wall fill from H up to the ridge at both x ends (no see-through gap)
+    const steps = 5;
+    for (let s = 0; s < steps; s++) {
+      const f = (s + 0.5) / steps, gw = d * (1 - f) + 0.2, gy = H + rh * f;
+      vb(x0 + t / 2, gy, cz, t, rh / steps + 0.05, gw, col);
+      vb(x1 - t / 2, gy, cz, t, rh / steps + 0.05, gw, col);
+    }
+    vb(cx, H + rh + 0.24, cz, w + 1.4, 0.2, 0.9, 0xffffff); // ridge snow cap
     vd(cx + w * 0.28, H + rh * 0.75, cz, 0.7, 1.6, 0.7, 0x8a5a4a);
     // windows warm light
     for (let p = x0 + 1.8; p < x1 - 1; p += 3.2) { if (Math.abs(p - colC[nx >> 1]) < 1.6) continue; vd(p, 1.8, z0, 1.1, 1.1, t + 0.1, 0xffd98a); vd(p, 1.8, z1, 1.1, 1.1, t + 0.1, 0xffd98a); }
@@ -88,18 +100,18 @@ export function buildSnow(scene, quality) {
     for (let i = 0; i < n; i++) {
       const a = i / n * Math.PI * 2 + rnd() * 0.7, r = (0.35 + rnd() * 0.65) * spread;
       const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
-      if (blocked(x, z, 9)) continue;
-      house(x, z, 8 + rnd() * 7, 7 + rnd() * 6, pick(WALLS), pick(ROOFS), rnd() < 0.25 ? 6.4 : 3.4);
+      if (blocked(x, z, 13)) continue;
+      house(x, z, 12 + rnd() * 8, 10 + rnd() * 7, pick(WALLS), pick(ROOFS), rnd() < 0.25 ? 7.2 : 3.8);
     }
   }
-  town(-95, 95, 14, 34);      // 雪松镇 SW
-  town(118, -78, 12, 30);     // 冰湖镇 NE
-  town(-30, -108, 10, 28);    // 矿场镇 N
-  town(38, 118, 9, 26);       // 农场 S
-  town(-118, -28, 8, 24);     // 车站 W
+  town(-95, 95, 14, 42);      // 雪松镇 SW
+  town(118, -78, 12, 38);     // 冰湖镇 NE
+  town(-30, -108, 10, 36);    // 矿场镇 N
+  town(38, 118, 9, 34);       // 农场 S
+  town(-118, -28, 8, 32);     // 车站 W
   // castle NW: keep + 4 towers (enterable keep)
-  house(-108, -108, 26, 20, 0xb8bcc4, 0x4a5a72, 7.5);
-  for (const [tx, tz] of [[-124, -120], [-92, -120], [-124, -96], [-92, -96]]) {
+  house(-108, -108, 34, 26, 0xb8bcc4, 0x4a5a72, 8.5);
+  for (const [tx, tz] of [[-128, -124], [-88, -124], [-128, -92], [-88, -92]]) {
     B(tx, tz).add(CYL10, mat4(tx, 6, tz, 0, 0, 0, 4.2, 12, 4.2), 0xaab0ba);
     B(tx, tz).add(CONE7, mat4(tx, 14.5, tz, 0, 0, 0, 5.2, 5, 5.2), 0x3a4a66);
     solid(tx - 4, 0, tz - 4, tx + 4, 12, tz + 4, null);
@@ -107,8 +119,8 @@ export function buildSnow(scene, quality) {
   }
   // scattered cabins
   for (let i = 0; i < 22; i++) { const x = (rnd() - 0.5) * 290, z = (rnd() - 0.5) * 290;
-    if (blocked(x, z, 8) || Math.hypot((x - 62) / 1.25, z - 18) < 56) continue;
-    house(x, z, 7 + rnd() * 4, 6 + rnd() * 4, pick(WALLS), pick(ROOFS)); }
+    if (blocked(x, z, 11) || Math.hypot((x - 62) / 1.25, z - 18) < 56) continue;
+    house(x, z, 10 + rnd() * 5, 9 + rnd() * 5, pick(WALLS), pick(ROOFS)); }
 
   // pine forest + rocks + snowmen
   let pines = 0;
