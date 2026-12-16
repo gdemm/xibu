@@ -1,10 +1,9 @@
 // 派对突击 (party build of 货轮突击) - main: renderer, match flow, player, input, settings
 import * as THREE from 'three';
 import { buildMap, moveEntity } from './map.js';
-import { buildIsland } from './island.js';
-import { buildMiami } from './miami.js';
-import { buildNeonBay } from './neonbay.js';
-import { buildSnow } from './snow.js?v=20261216a';
+import { buildIsland } from './island.js?v=20261216b';
+import { buildNeonBay } from './neonbay.js?v=20261216b';
+import { buildSnow } from './snow.js?v=20261216b';
 import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js';
 import { createBotMesh, updateBot, eyeOf } from './bots.js';
 import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js';
@@ -16,13 +15,13 @@ import { ensureChar } from './critter.js';
 import { PED_LOOKS } from './pedmodels.js';
 import { playerJump, airStep, updateDrop } from './drop.js';
 import { partyLook, toonify } from './party.js';
-import { spawnVehicles, driveVehicle, flyVehicle, poseVehicle, inFootprint, vehicleBox, exitSpot } from './vehicles.js';
-import { autoDrive, resetAuto, routePath } from './autodrive.js';
-import { lifePhone, lifeRadio } from './freelife.js';
-import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js';
-import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js';
+import { spawnVehicles, driveVehicle, flyVehicle, poseVehicle, inFootprint, vehicleBox, exitSpot } from './vehicles.js?v=20261216b';
+import { autoDrive, resetAuto, routePath } from './autodrive.js?v=20261216b';
+import { lifePhone, lifeRadio } from './freelife.js?v=20261216b';
+import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js?v=20261216b';
+import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js?v=20261216b';
 import { sfx, unlockAudio } from './audio.js';
-import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261216a';
+import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261216b';
 import * as HUD from './hud.js';
 import { initArrows, clearArrows, shootArrow, updateArrows } from './bow.js';
 import { setupBR, updateBR, brKilled, brResult, brBoardHTML, brGoal, cleanup as brCleanup, GEAR_RED, bagCap, gearName, dropBagItem, brNearby, brPickLoot, LV_COLOR } from './br.js';
@@ -106,18 +105,13 @@ const tracers = [];
 function buildWorld(kind = 'ship') {
   // clear old world
   for (let i = scene.children.length - 1; i >= 0; i--) { const o = scene.children[i]; scene.remove(o); o.traverse?.(c => { c.geometry?.dispose?.(); }); }
-  const mia = kind === 'miami' || kind === 'neon' || kind === 'snow';   // 迈阿密: GTA6-style golden-hour grade (warm sun, magenta/orange sky, teal sea)
+  const mia = kind === 'neon' || kind === 'snow';   // 迈阿密: GTA6-style golden-hour grade (warm sun, magenta/orange sky, teal sea)
   let mk = S.mpal;
   if (kind === 'neon' || kind === 'snow') mk = 'noon';   // 霓虹湾真实地图: 白天粉彩 (standalone neon/ look), not the Miami night grade
-  if (kind === 'miami' && (mk === 'cycle' || !MIAMI_PALS[mk])) {   // 轮换: each Miami match takes the next sky in turn
-    const order = ['dusk', 'noon', 'dawn', 'night']; let i = -1; try { i = +localStorage.getItem('party_mpal_i'); } catch (e) {}
-    i = ((Number.isFinite(i) ? i : -1) + 1) % order.length; try { localStorage.setItem('party_mpal_i', i); } catch (e) {}
-    mk = order[i];
-  }
   const MP = MIAMI_PALS[mk] || MIAMI_PALS.dusk;
   const hemi = mia ? new THREE.HemisphereLight(MP.hs, MP.hg, MP.hi) : new THREE.HemisphereLight(0xeaf6ff, 0x8a7a5a, 1.9); scene.add(hemi);
   const sun = new THREE.DirectionalLight(mia ? MP.sun : 0xfff4dc, mia ? MP.si : 2.0); sun.position.set(-40, mia ? MP.sy : 60, 25); scene.add(sun);
-  G.map = kind === 'island' ? buildIsland(scene, S.quality) : kind === 'miami' ? buildMiami(scene, S.quality, MP.sea) : kind === 'neon' ? buildNeonBay(scene, S.quality, MP.sea) : kind === 'snow' ? buildSnow(scene, S.quality) : buildMap(scene, S.quality);
+  G.map = kind === 'island' ? buildIsland(scene, S.quality) : kind === 'neon' ? buildNeonBay(scene, S.quality, MP.sea) : kind === 'snow' ? buildSnow(scene, S.quality) : buildMap(scene, S.quality);
   builtQuality = null;   // rebuild every match: 迈阿密轮换天色 + 天气 change per match
   scene.fog = mia && kind !== 'neon' && kind !== 'snow' ? new THREE.Fog(MP.fog, 40, { low: 125, mid: 160, high: 230 }[S.quality]) : new THREE.Fog(mia ? MP.fog : 0xbfe6ff, 45, { low: 140, mid: 190, high: 260 }[S.quality]);   // 迈阿密: smaller, denser city -> shorter view, pink haze; 霓虹湾 is bigger (310x264) -> island view distance
   camera.far = scene.fog.far + 25; camera.updateProjectionMatrix();     // nothing past the fog is drawn (the bigger island stays cheap)
@@ -185,13 +179,13 @@ function startMatch(opts) {
   opts = { team: 'blue', size: 5, target: 30, diff: 'normal', ...(opts || {}) };
   // 自由模式: the 迈阿密 battle-royale pipeline with no rivals, no zone, no plane (freeroam.js)
   freeCleanup(G, scene); G.free = opts.mode === 'free'; G.freeCrime = G.freeRobStart = G.freeRobStop = null;
-  if (G.free) opts = { ...opts, mode: 'br', brMap: 'miami', brSize: 1 };
+  if (G.free) opts = { ...opts, mode: 'br', brMap: 'neon', brSize: 1 };
   document.body.classList.toggle('freeMode', G.free);
   G.opts = opts;
-  const mapKind = opts.mode === 'br' && opts.brMap !== 'ship' ? (opts.brMap === 'miami' ? 'miami' : opts.brMap === 'neon' ? 'neon' : opts.brMap === 'snow' ? 'snow' : 'island') : 'ship';
+  const mapKind = opts.mode === 'br' && opts.brMap !== 'ship' ? (opts.brMap === 'neon' ? 'neon' : opts.brMap === 'snow' ? 'snow' : 'island') : 'ship';
   if (!G.map || builtQuality !== S.quality + mapKind) buildWorld(mapKind);
   const mmEl = $('minimap'); if (mapKind !== 'ship') { mmEl.width = mmEl.height = 300; mmEl.classList.add('sq'); } else { mmEl.width = 400; mmEl.height = 104; mmEl.classList.remove('sq'); }
-  document.body.classList.toggle('brIsland', mapKind !== 'ship'); document.body.classList.toggle('miami', mapKind === 'miami');
+  document.body.classList.toggle('brIsland', mapKind !== 'ship'); 
   for (const b of G.bots) scene.remove(b.mesh);
   brCleanup(G, scene);
   for (const v of G.vehicles || []) scene.remove(v.mesh);
@@ -444,7 +438,7 @@ function leaveCar(force) {
     v.speed = 0; P.inCar = null; v.driver = null; if (P.auto) setAuto(false);
     G.player.pos.set(lx, 0, lz); G.player.vel.set(0, 0, 0); G.player.onGround = true; return;
   }
-  P.inCar = null; v.driver = null; P.liftUp = P.liftDown = false; if (P.auto) setAuto(false);
+  v.speed = 0; P.inCar = null; v.driver = null; P.liftUp = P.liftDown = false; if (P.auto) setAuto(false);   // handbrake on exit: car must not roll away
   // free = no wall/prop in the body's height at that spot; support = ground or a roof right under the feet (so you can get out on a rooftop)
   const fr = (x, z, y = 0) => G.solidsNear({ x, z }).every(b => !(x + 0.5 > b.min.x && x - 0.5 < b.max.x && z + 0.5 > b.min.z && z - 0.5 < b.max.z && b.max.y > y + 0.3 && b.min.y < y + 1.75)) && !inFootprint(v, x, z, 0.5);
   const sup = (x, z, y) => y < 0.1 || G.solidsNear({ x, z }).some(b => x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && Math.abs(b.max.y - y) < 0.35);
@@ -520,7 +514,7 @@ function updateDriving(dt) {
   poseBody(dt, 0, 0, 0, true);
   $('scope').style.display = 'none'; $('cross').style.display = 'none';
   if (camera.fov !== baseFov) { camera.fov = baseFov; camera.updateProjectionMatrix(); }
-  const kmh = Math.round(Math.abs(v.speed) * 3.6); const sp = $('speedo'); if (sp) sp.textContent = kmh + ' km/h' + (v.T.fly ? ' · 高度 ' + Math.round(v.alt || 0) + ' m' : '');
+  const kmh = Math.round(Math.abs(v.speed) * 3.6); const sp = $('speedo'); if (sp) sp.textContent = (v.speed < -0.3 ? '倒车 ' : '') + kmh + ' km/h' + (v.T.fly ? ' · 高度 ' + Math.round(v.alt || 0) + ' m' : '');
 }
 
 // ---------------- plane / parachute (player) ----------------

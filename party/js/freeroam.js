@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { setupLife, updateLife, lifeCleanup, lifeCrime, lifeShot, lifeMinimap } from './freelife.js';
 import { addStars, addCash, refreshWantedHud } from './wanted.js';
-import { spawnVehicles, driveVehicle, poseVehicle, vehicleBox, inFootprint } from './vehicles.js';
-import { autoDrive, resetAuto } from './autodrive.js';
+import { spawnVehicles, driveVehicle, poseVehicle, vehicleBox, inFootprint } from './vehicles.js?v=20261216b';
+import { autoDrive, resetAuto } from './autodrive.js?v=20261216b';
 import { spawnLootDef } from './br.js';
 import { centerMsg } from './hud.js';
 import { buildFreeDeco, disposeFreeDeco } from './freedeco.js';

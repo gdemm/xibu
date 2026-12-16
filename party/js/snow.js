@@ -2,7 +2,7 @@
 // pine forest, small towns; every building enterable, subdivided into small rooms, loot per room.
 // Same interface as buildNeonBay(): kind 'island', variant 'snow'.
 import * as THREE from 'three';
-import { navCore, lodUpdate } from './island.js';
+import { navCore, lodUpdate } from './island.js?v=20261216b';
 import { Bucket, Grid, mat4, BOX, CYL8, CYL10, CONE7, PLANE, ICO } from './islanddeco.js';
 
 export const SNOW = { minX: -160, maxX: 160, minZ: -160, maxZ: 160 };
@@ -57,11 +57,15 @@ export function buildSnow(scene, quality) {
     flat(cx, 0.06, cz, w - 0.3, d - 0.3, 0xcbb59a);
     // partitions with doorway gaps
     const pc = 0xf3ead9, gap = 1.6;
+    // full partition walls: door gaps only on alternating rooms (+ edge rooms), not every room,
+    // so interiors read as walled rooms; parity guarantees every room keeps an opening.
     for (let i = 1; i < nx; i++) { const x = x0 + w * i / nx; let z = z0;
-      for (const g of rowC) { if (g - gap / 2 > z) solid(x - 0.13, 0, z, x + 0.13, H, g - gap / 2, pc); solid(x - 0.13, 2.3, g - gap / 2, x + 0.13, H, g + gap / 2, pc); z = g + gap / 2; }
+      rowC.forEach((g, j) => { if ((i + j) % 2 !== 0 && j !== 0 && j !== nz - 1) return;
+        if (g - gap / 2 > z) solid(x - 0.13, 0, z, x + 0.13, H, g - gap / 2, pc); solid(x - 0.13, 2.3, g - gap / 2, x + 0.13, H, g + gap / 2, pc); z = g + gap / 2; });
       if (z < z1) solid(x - 0.13, 0, z, x + 0.13, H, z1, pc); }
     for (let j = 1; j < nz; j++) { const z = z0 + d * j / nz; let x = x0;
-      for (const g of colC) { if (g - gap / 2 > x) solid(x, 0, z - 0.13, g - gap / 2, H, z + 0.13, pc); solid(g - gap / 2, 2.3, z - 0.13, g + gap / 2, H, z + 0.13, pc); x = g + gap / 2; }
+      colC.forEach((g, i) => { if ((i + j) % 2 !== 1 && i !== 0 && i !== nx - 1) return;
+        if (g - gap / 2 > x) solid(x, 0, z - 0.13, g - gap / 2, H, z + 0.13, pc); solid(g - gap / 2, 2.3, z - 0.13, g + gap / 2, H, z + 0.13, pc); x = g + gap / 2; });
       if (x < x1) solid(x, 0, z - 0.13, x1, H, z + 0.13, pc); }
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       rooms++; G_ROOMS.push(new THREE.Vector3(colC[i], 0, rowC[j]));
@@ -90,7 +94,7 @@ export function buildSnow(scene, quality) {
     vb(cx, H + rh + 0.24, cz, w + 1.4, 0.2, 0.9, 0xffffff); // ridge snow cap
     vd(cx + w * 0.28, H + rh * 0.75, cz, 0.7, 1.6, 0.7, 0x8a5a4a);
     // windows warm light
-    for (let p = x0 + 1.8; p < x1 - 1; p += 3.2) { if (Math.abs(p - colC[nx >> 1]) < 1.6) continue; vd(p, 1.8, z0, 1.1, 1.1, t + 0.1, 0xffd98a); vd(p, 1.8, z1, 1.1, 1.1, t + 0.1, 0xffd98a); }
+    for (let p = x0 + 2.6; p < x1 - 1.6; p += 6.4) { if (Math.abs(p - colC[nx >> 1]) < 2) continue; vd(p, 1.8, z0, 0.95, 0.95, t + 0.1, 0xffd98a); vd(p + 3.2 < x1 - 1.6 ? p + 3.2 : p, 1.8, z1, 0.95, 0.95, t + 0.1, 0xffd98a); } // sparse windows, not a row of planks
     minimapRects.push({ x0, z0, x1, z1, c: '#b08968' });
     BLD.push({ x0, x1, z0, z1 });
   }
@@ -100,18 +104,21 @@ export function buildSnow(scene, quality) {
     for (let i = 0; i < n; i++) {
       const a = i / n * Math.PI * 2 + rnd() * 0.7, r = (0.35 + rnd() * 0.65) * spread;
       const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
-      if (blocked(x, z, 13)) continue;
-      house(x, z, 12 + rnd() * 8, 10 + rnd() * 7, pick(WALLS), pick(ROOFS), rnd() < 0.25 ? 7.2 : 3.8);
+      const hw = 14 + rnd() * 8, hd = 11 + rnd() * 7;
+      if (blocked(x, z, 15) || Math.abs(x) > 148 || Math.abs(z) > 148) continue;
+      if (ROADS.some(([rx0, rz0, rx1, rz1]) => x + hw / 2 + 2 > rx0 && x - hw / 2 - 2 < rx1 && z + hd / 2 + 2 > rz0 && z - hd / 2 - 2 < rz1)) continue;
+      if (Math.hypot((x - 62) / 1.25, z - 18) < 58) continue; // not on the frozen lake
+      house(x, z, hw, hd, pick(WALLS), pick(ROOFS), rnd() < 0.25 ? 7.2 : 3.8);
     }
   }
-  town(-95, 95, 14, 42);      // 雪松镇 SW
-  town(118, -78, 12, 38);     // 冰湖镇 NE
-  town(-30, -108, 10, 36);    // 矿场镇 N
-  town(38, 118, 9, 34);       // 农场 S
-  town(-118, -28, 8, 32);     // 车站 W
+  town(-95, 95, 24, 54);      // 雪松镇 SW
+  town(118, -78, 20, 48);     // 冰湖镇 NE
+  town(-30, -108, 18, 46);    // 矿场镇 N
+  town(38, 118, 16, 44);       // 农场 S
+  town(-118, -28, 14, 42);     // 车站 W
   // castle NW: keep + 4 towers (enterable keep)
-  house(-108, -108, 34, 26, 0xb8bcc4, 0x4a5a72, 8.5);
-  for (const [tx, tz] of [[-128, -124], [-88, -124], [-128, -92], [-88, -92]]) {
+  house(-133, -108, 34, 26, 0xb8bcc4, 0x4a5a72, 8.5); // west of the road, not on it
+  for (const [tx, tz] of [[-150, -124], [-116, -124], [-150, -92], [-116, -92]]) {
     B(tx, tz).add(CYL10, mat4(tx, 6, tz, 0, 0, 0, 4.2, 12, 4.2), 0xaab0ba);
     B(tx, tz).add(CONE7, mat4(tx, 14.5, tz, 0, 0, 0, 5.2, 5, 5.2), 0x3a4a66);
     solid(tx - 4, 0, tz - 4, tx + 4, 12, tz + 4, null);
@@ -119,8 +126,9 @@ export function buildSnow(scene, quality) {
   }
   // scattered cabins
   for (let i = 0; i < 22; i++) { const x = (rnd() - 0.5) * 290, z = (rnd() - 0.5) * 290;
-    if (blocked(x, z, 11) || Math.hypot((x - 62) / 1.25, z - 18) < 56) continue;
-    house(x, z, 10 + rnd() * 5, 9 + rnd() * 5, pick(WALLS), pick(ROOFS)); }
+    if (blocked(x, z, 13) || Math.hypot((x - 62) / 1.25, z - 18) < 56) continue;
+    if (ROADS.some(([rx0, rz0, rx1, rz1]) => x + 9 > rx0 && x - 9 < rx1 && z + 8 > rz0 && z - 8 < rz1)) continue;
+    house(x, z, 12 + rnd() * 6, 10 + rnd() * 5, pick(WALLS), pick(ROOFS)); }
 
   // pine forest + rocks + snowmen
   let pines = 0;
@@ -137,7 +145,8 @@ export function buildSnow(scene, quality) {
     if (i % 9 === 0) minimapRects.push({ x0: x - 1.4, z0: z - 1.4, x1: x + 1.4, z1: z + 1.4, c: '#7fae94' });
   }
   for (let i = 0; i < 90; i++) { const x = (rnd() - 0.5) * 300, z = (rnd() - 0.5) * 300;
-    if (blocked(x, z, 1.6)) continue; const s = 0.7 + rnd() * 1.8;
+    const s = 0.7 + rnd() * 1.8;
+    if (blocked(x, z, 1.6) || ROADS.some(([x0, z0, x1, z1]) => x > x0 - s - 2 && x < x1 + s + 2 && z > z0 - s - 2 && z < z1 + s + 2)) continue; // rocks never on roads
     D(x, z).add(ICO, mat4(x, s * 0.45, z, rnd(), rnd() * 3, 0, s, s * 0.8, s), 0xb9c6d4);
     solid(x - s * 0.7, 0, z - s * 0.7, x + s * 0.7, s, z + s * 0.7, null); }
   for (const [x, z] of [[-60, 30], [20, -60], [100, 80], [-130, 60]]) {

@@ -85,20 +85,25 @@ export function autoDrive(v, dt, map, vehicles, dest, opt = {}) {
   const Lx = -Math.cos(v.yaw), Lz = Math.sin(v.yaw);                    // left of our heading
   A.bypT = (A.bypT || 0) - dt; A.badT = (A.badT || 0) - dt;
   if (!(A.bypT > 0)) {
-    A.byp = null; let blk = null, bd = 6 + Math.abs(v.speed) * 0.9;
+    A.byp = null; let blk = null, bd = 10 + Math.abs(v.speed) * 0.9;
     for (const o of vehicles) { if (o === v || Math.abs(o.speed || 0) > 2.5 || !o.T) continue;
       if (!opt.eager && o.civ && !((o.stillT || 0) > 2.5)) continue;   // traffic queues behind cars that only paused; it overtakes cars that stay stopped
       const ox = o.pos.x - v.pos.x, oz = o.pos.z - v.pos.z, al = ox * fx + oz * fz, lat = ox * Lx + oz * Lz;
       if (al > 0 && al < bd && Math.abs(lat) < o.T.wid + v.T.wid + 0.7) { bd = al; blk = { o, lat }; } }
     if (blk) {
-      const o = blk.o, clear = o.T.wid + v.T.wid + 1.3, eye = { x: v.pos.x, y: 0.9, z: v.pos.z };
-      const cand = [1, -1].map(sd => { const bx = o.pos.x + Lx * sd * clear + fx * (o.T.len + 3), bz = o.pos.z + Lz * sd * clear + fz * (o.T.len + 3), dx = bx - v.pos.x, dz = bz - v.pos.z, dl = Math.hypot(dx, dz) || 1;
+      const o = blk.o, clear = o.T.wid + v.T.wid + 1.9, eye = { x: v.pos.x, y: 0.9, z: v.pos.z };
+      // near lateral point (not far past it): steep enough angle to actually get beside the blocker
+      const cand = [1, -1].map(sd => { const bx = o.pos.x + Lx * sd * clear + fx * (o.T.len + 0.5), bz = o.pos.z + Lz * sd * clear + fz * (o.T.len + 0.5), dx = bx - v.pos.x, dz = bz - v.pos.z, dl = Math.hypot(dx, dz) || 1;
         const free = map.rayWorld(eye, { x: dx / dl, y: 0, z: dz / dl }, dl) >= dl - 0.5; return { sd, bx, bz, free, pref: (sd > 0 ? 0.5 : 0) - sd * blk.lat - (A.badT > 0 && A.bad === sd ? 6 : 0) }; });
       const pick = cand.filter(c => c.free).sort((a, b) => b.pref - a.pref)[0] || cand.sort((a, b) => b.pref - a.pref)[0];
-      A.byp = { x: pick.bx, z: pick.bz, sd: pick.sd }; A.bypT = 4.5;
+      A.byp = { x: pick.bx, z: pick.bz, sd: pick.sd, ox: o.pos.x, oz: o.pos.z, clear }; A.bypT = 4.5;
     }
   }
-  if (A.byp) { const ax = A.byp.x - v.pos.x, az = A.byp.z - v.pos.z; if (Math.hypot(ax, az) < 3 || ax * fx + az * fz < 0) { A.byp = null; A.bypT = 0.4; } else { wx = A.byp.x; wz = A.byp.z; } }
+  if (A.byp) { const ax = A.byp.x - v.pos.x, az = A.byp.z - v.pos.z; if (Math.hypot(ax, az) < 3 || ax * fx + az * fz < 0) { A.byp = null; A.bypT = 0.4; }
+    else { // until we're actually beside the blocker, aim diagonally (far-point pursuit is too shallow and clips it)
+      const relx = v.pos.x - A.byp.ox, relz = v.pos.z - A.byp.oz, latNow = relx * Lx + relz * Lz;
+      if (Math.abs(latNow) < A.byp.clear - 0.4) { wx = v.pos.x + fx * 3.2 + Lx * A.byp.sd * 3.6; wz = v.pos.z + fz * 3.2 + Lz * A.byp.sd * 3.6; }
+      else { wx = A.byp.x; wz = A.byp.z; } } }
   let want = Math.atan2(-(wx - v.pos.x), -(wz - v.pos.z));
   // next corner: slow down for it
   const nx = P[Math.min(P.length - 1, A.wp + 1)], turnAhead = Math.abs(wrap(Math.atan2(-(nx.x - w.x), -(nx.z - w.z)) - want));
@@ -109,19 +114,93 @@ export function autoDrive(v, dt, map, vehicles, dest, opt = {}) {
     for (const o of vehicles) { if (o === v) continue; const ox = o.pos.x - v.pos.x, oz = o.pos.z - v.pos.z, al = ox * d.x + oz * d.z; if (al > 0 && al < r && Math.abs(ox * -d.z + oz * d.x) < o.T.wid + v.T.wid + 0.4) r = Math.max(0, al - o.T.len); }
     return r; };
   A.pT = (A.pT || 0) - dt;
-  if (A.pT <= 0) { A.pT = 0.1; A.pc = probe(0); A.pl = probe(0.2); A.pr = probe(-0.2); }   // 10 Hz is plenty at these speeds
-  let avoid = 0; if (A.pc < look * 0.95 || A.pl < look * 0.4 || A.pr < look * 0.4) avoid = (A.pl > A.pr ? 1 : -1) * (1 - Math.min(A.pc, A.pl, A.pr) / look);
-  want += avoid * (A.byp ? 0.4 : 0.9);
+  if (A.pT <= 0) { A.pT = 0.1; A.pc = probe(0); A.pl = probe(0.2); A.pr = probe(-0.2); A.pll = probe(0.55); A.prr = probe(-0.55); A.pb = probe(Math.PI); }   // 10 Hz is plenty at these speeds
+  let avoid = 0; if (A.pc < look * 0.95 || A.pl < look * 0.4 || A.pr < look * 0.4) avoid = (A.pl + A.pll * 0.7 > A.pr + A.prr * 0.7 ? 1 : -1) * (1 - Math.min(A.pc, A.pl, A.pr) / look);
+  want += avoid * (A.byp ? 0.15 : 0.9);   // bypass target already picks the side; probes must not fight it
   const err = wrap(want - v.yaw);
   const cruise = opt.cruise ? Math.min(v.T.max * 0.85, opt.cruise) : Math.min(v.T.max * 0.6, 14);
   let tgt = cruise * (1 - Math.min(0.6, Math.abs(err) * 0.6));
   if (dW < 18 && turnAhead > 0.6) tgt = Math.min(tgt, 7);
   if (A.pc < look * 0.6) tgt = Math.min(tgt, A.byp ? Math.max(4, 3 + A.pc * 0.5) : 3 + A.pc * 0.5);
-  if (A.byp) tgt = Math.min(tgt, 7);
+  if (A.byp) tgt = Math.min(tgt, 4.5);
   tgt = Math.min(tgt, 3 + toEnd * 0.6);
-  // stuck: barely moving while we want to go -> back up with the wheel turned for a second
-  if (A.rev > 0) { A.rev -= dt; return { thr: -0.8, st: A.revSd || (err > 0 ? 1 : -1), done: false }; }
-  if (Math.abs(v.speed) < 0.8 && tgt > 2) { A.stuck = (A.stuck || 0) + dt; if (A.stuck > 1.0) { A.stuck = 0; A.rev = 1.1; A.path = null; if (A.byp) { A.bad = A.byp.sd; A.badT = 6; A.revSd = -A.byp.sd; } else A.revSd = 0; A.byp = null; A.bypT = 0; } } else A.stuck = 0;
+
+  // ---- obstacle escape / detour start (2026-12-16): obstacle dead ahead used to mean drive into it,
+  // reverse straight, drive into it again forever. Now: pick the clearer side (wide probes + waypoint
+  // side), reverse with the wheel turned so the nose swings toward that side, then drive to a searched
+  // free detour point beside/past the obstacle, then rejoin the route. Retries go wider / other side.
+  const pointFree = (x, z) => {
+    const list = map.near ? map.near({ x, z }) : map.solids, pad = v.T.wid + 0.5;
+    for (const b of list) { if (b.max.y < 0.6 || b.min.y > 1.6) continue; if (x + pad > b.min.x && x - pad < b.max.x && z + pad > b.min.z && z - pad < b.max.z) return false; }
+    for (const o of vehicles) { if (o !== v && o.T && Math.hypot(o.pos.x - x, o.pos.z - z) < o.T.len + v.T.wid + 1.6) return false; }
+    const B = map.bounds; return !B || (x > B.minX - 4 && x < B.maxX + 4 && z > B.minZ - 4 && z < B.maxZ + 4);
+  };
+  const pickSide = () => {
+    let sl = A.pl + A.pll * 0.7, sr = A.pr + A.prr * 0.7;
+    if (err > 0.15) sl += 2.5; else if (err < -0.15) sr += 2.5;              // waypoint side first
+    if (A.badT > 0) { if (A.bad > 0) sl -= 7; else sr -= 7; }               // side that just failed
+    return sl >= sr ? 1 : -1;                                                // +1 = left
+  };
+  const detourPoint = (sd, tries) => {
+    let best = null, bs = -1e9;
+    for (const s of [sd, -sd]) for (const lat of [4.2, 6, 8, 10.5, 13.5]) for (const fwd of [A.pc + 4, A.pc + 7, 3, 0.5]) {
+      const x = v.pos.x + Lx * s * (lat + tries * 1.6) + fx * fwd, z = v.pos.z + Lz * s * (lat + tries * 1.6) + fz * fwd;
+      if (!pointFree(x, z)) continue;
+      const dx = x - v.pos.x, dz = z - v.pos.z, dl = Math.hypot(dx, dz) || 1;
+      const clear = map.rayWorld(eye, { x: dx / dl, y: 0, z: dz / dl }, dl) >= dl - 0.6;
+      const score = (s === sd ? 6 : 0) + (clear ? 8 : 0) - lat * 0.55 - Math.abs(fwd - (A.pc + 4)) * 0.3;
+      if (score > bs) { bs = score; best = { x, z, sd: s }; }
+    }
+    return best || { x: v.pos.x + Lx * sd * 6, z: v.pos.z + Lz * sd * 6, sd };
+  };
+  const revThr = () => Math.max(-0.85, Math.min(0.6, (-4.5 - v.speed) / 2.5));   // escape reverse capped ~16 km/h
+  const startEscape = () => {
+    const sd = pickSide();
+    A.esc = { sd, phase: ((A.pb > 2.2 && A.pc < v.T.len + 2.2) || ((A.escTries || 0) > 0 && A.pb > 1.6)) ? 'rev' : 'fwd', t: 0, sx: v.pos.x, sz: v.pos.z, tries: A.escTries || 0, tgt: null };
+    if (A.esc.phase === 'fwd') A.esc.tgt = detourPoint(sd, A.esc.tries);
+    A.stuck = 0; A.progT = 0; A.byp = null; A.bypT = 0.4;
+  };
+  A.escCd = Math.max(0, (A.escCd || 0) - dt);
+  if (A.esc) {
+    const E = A.esc; E.t += dt;
+    if (E.phase === 'rev') {
+      const backed = Math.hypot(v.pos.x - E.sx, v.pos.z - E.sz);
+      // reverse until there's room to arc around (or rear closes in / timeout), nose swinging to E.sd:
+      // reversing, steer +E.sd turns the nose toward E.sd (sign flips vs forward).
+      if ((E.t > 0.8 && (A.pc > v.T.len + 4.6 || backed > 5)) || E.t > 2.4 || (E.t > 0.4 && A.pb < 1.4)) {
+        E.phase = 'fwd'; E.t = 0; E.tgt = detourPoint(E.sd, E.tries);
+      } else return { thr: revThr(), st: E.sd, done: false };
+    }
+    if (E.phase === 'fwd') {
+      const dx = E.tgt.x - v.pos.x, dz = E.tgt.z - v.pos.z, dd = Math.hypot(dx, dz);
+      const e2 = wrap(Math.atan2(-dx, -dz) - v.yaw);
+      if (dd < 2.6 || (E.t > 1.2 && dx * fx + dz * fz < -1) || E.t > 7) {
+        A.esc = null; A.escCd = 1.6; A.escTries = 0; A.path = null; A.progT = 0;   // rejoin route fresh
+      } else {
+        if (A.pc < v.T.len + 2.4 && Math.abs(v.speed) < 1 && E.t > 1) {   // detour still blocked: wider / other side
+          A.bad = E.tgt.sd; A.badT = 6; A.escTries = (A.escTries || 0) + 1; A.esc = null; startEscape();
+          return { thr: -0.4, st: 0, done: false };
+        }
+        const t2 = Math.min(6, 2.5 + dd * 0.5) * (1 - Math.min(0.55, Math.abs(e2) * 0.55));
+        return { thr: Math.max(-1, Math.min(1, (t2 - v.speed) / 2.5)), st: Math.max(-1, Math.min(1, -e2 * 2.4)), done: false };
+      }
+    }
+  }
+  // triggers: nose-close obstacle at low speed (don't drive into it in the first place), a plain stuck
+  // timer, and a progress watchdog (collision bounce can keep |speed| up while going nowhere).
+  const noseClose = A.pc < v.T.len + 2.4 && Math.abs(v.speed) < 5 && (!A.byp || A.pc < v.T.len + 0.9);   // vehicle bypass already steering around: let it work
+  if (Math.abs(v.speed) < 0.8 && tgt > 2) A.stuck = (A.stuck || 0) + dt; else A.stuck = 0;
+  A.progT = (A.progT || 0) + dt;
+  if (A.progT > 1.4) { const moved = Math.hypot(v.pos.x - (A.progX ?? v.pos.x), v.pos.z - (A.progZ ?? v.pos.z));
+    A.progX = v.pos.x; A.progZ = v.pos.z; A.progT = 0; A.noProg = (tgt > 2.5 && moved < 0.6 && toEnd > 8) ? (A.noProg || 0) + 1 : 0; }
+  if (!A.escCd && toEnd > 8 && (noseClose || A.stuck > 0.8 || A.noProg >= 2)) {
+    if (A.pb < 2.2 && A.pc > v.T.len + 1 && A.stuck < 2.5 && !A.noProg) return { thr: v.speed > 0.3 ? -1 : 0, st: 0, done: false }; // boxed in: wait, don't ram either way
+    startEscape();
+    const E = A.esc;
+    return E.phase === 'rev' ? { thr: revThr(), st: E.sd, done: false }
+      : { thr: 0.5, st: Math.max(-1, Math.min(1, -wrap(Math.atan2(-(E.tgt.x - v.pos.x), -(E.tgt.z - v.pos.z)) - v.yaw) * 2.4)), done: false };
+  }
+  if (noseClose) tgt = Math.min(tgt, 2.2);   // creep, never charge a close obstacle
   const st = Math.max(-1, Math.min(1, -err * 2.2));
   const thr = Math.max(-1, Math.min(1, (tgt - v.speed) / 3));
   return { thr, st, done: false };

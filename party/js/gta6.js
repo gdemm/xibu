@@ -4,7 +4,7 @@
 //  3. 鳄鱼湾: 打死鳄鱼掉皮, 卖给「老杰克鱼饵铺」; 沼泽萤火虫
 //  4. 买房买店收租: 海景公寓(复活点) / 冰沙铺 / 洗车行 / 霓虹夜店
 import * as THREE from 'three';
-import { spawnVehicles } from './vehicles.js';
+import { spawnVehicles } from './vehicles.js?v=20261216b';
 import { addCash, refreshWantedHud } from './wanted.js';
 import { createSoldier, animateSoldier } from './critter.js';
 import { FREE_LEADS, freeLeadIdx } from './roster.js';

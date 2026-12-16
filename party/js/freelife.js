@@ -5,8 +5,8 @@
 //  - 车内电台: 三个程序生成的原创电台
 //  - 沼泽(海上, 开船能到) + 鳄鱼; 也有鳄鱼溜进城里的沙滩和泳池
 import * as THREE from 'three';
-import { spawnVehicles } from './vehicles.js';
-import { routePath } from './autodrive.js';
+import { spawnVehicles } from './vehicles.js?v=20261216b';
+import { routePath } from './autodrive.js?v=20261216b';
 import { setupG6, updateG6, cleanupG6, g6Minimap, g6Event, g6PhoneTab, g6PhoneClick, g6StartHeist, g6HeistInfo, g6QuitHeist } from './gta6.js';
 
 const $ = (id) => document.getElementById(id);

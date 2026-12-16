@@ -144,7 +144,7 @@ export function buildIsland(scene, quality) {
 
   // ---------- rocks & woods ----------
   const rockGeo = new THREE.DodecahedronGeometry(1, 0);
-  const rockAt = (x, z, s) => { if (blocked(x - s, z - s, x + s, z + s, 1)) return; solid(x - s * 0.8, 0, z - s * 0.8, x + s * 0.8, s * 1.3, z + s * 0.8, null, '#7d7a74'); const g = rockGeo.clone(); g.scale(s, s * 1.4, s); deco(g, MAT.rock, x, s * 0.5, z, rand() * 6); };
+  const rockAt = (x, z, s) => { if (blocked(x - s, z - s, x + s, z + s, 1) || onRoad(x, z, s + 1.5)) return; /* rocks never on roads */ solid(x - s * 0.8, 0, z - s * 0.8, x + s * 0.8, s * 1.3, z + s * 0.8, null, '#7d7a74'); const g = rockGeo.clone(); g.scale(s, s * 1.4, s); deco(g, MAT.rock, x, s * 0.5, z, rand() * 6); };
   for (let i = 0; i < 18; i++) { const cx = rr(-120, 120), cz = rr(-120, 120); if (Math.abs(cx) < 8 || Math.abs(cz) < 8) continue; for (let k = 0; k < 3; k++) rockAt(cx + rr(-5, 5), cz + rr(-5, 5), rr(1.2, 2.6)); }
   const trunkGeo = new THREE.CylinderGeometry(0.25, 0.35, 3, 6);
   const treeAt = (x, z) => { if (blocked(x - 0.5, z - 0.5, x + 0.5, z + 0.5, 1.5) || Math.abs(x) < 6 || Math.abs(z) < 6 || onRoad(x, z, 2.5) || !inIsle(x, z, 6)) return; solid(x - 0.35, 0, z - 0.35, x + 0.35, 6, z + 0.35, null); deco(trunkGeo, MAT.trunk, x, 1.5, z); TREES.push({ x, z, cone: rand() < 0.6 }); /* crowns drawn by islanddeco.js */ minimapRects.push({ x0: x - 1, z0: z - 1, x1: x + 1, z1: z + 1, c: '#2f5a2c' }); };

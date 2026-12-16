@@ -176,9 +176,9 @@ export function isWater(map, x, z) {
 }
 export function driveVehicle(v, dt, throttle, steer, map, others = []) {
   const T = v.T;
-  if (throttle) { const braking = Math.sign(throttle) !== Math.sign(v.speed) && Math.abs(v.speed) > 0.5; v.speed += throttle * (braking ? T.acc * 2 : T.acc) * dt; }
+  if (throttle) { const braking = Math.sign(throttle) !== Math.sign(v.speed) && Math.abs(v.speed) > 0.5; v.speed += throttle * (braking ? T.acc * 2 : T.acc * (throttle < 0 && v.speed <= 0 ? 1.3 : 1)) * dt; }
   else v.speed -= Math.sign(v.speed) * Math.min(Math.abs(v.speed), 5 * dt);
-  v.speed = Math.max(-T.max * 0.3, Math.min(T.max, v.speed));
+  v.speed = Math.max(-Math.max(7, T.max * 0.38), Math.min(T.max, v.speed));   // reverse: usable detour speed, not a crawl
   const sk = Math.max(-1, Math.min(1, v.speed / 5));
   v.yaw -= steer * T.turn * sk * dt;
   v.lean += ((v.type === 'moto' || v.type === 'bike' ? -steer * Math.min(1, Math.abs(v.speed) / 8) * 0.35 : 0) - v.lean) * Math.min(1, dt * 6);
@@ -191,7 +191,14 @@ export function driveVehicle(v, dt, throttle, steer, map, others = []) {
     v.alt = -0.9 + Math.sin(performance.now() / 420 + v.pos.x) * 0.06; v.lean = (v.lean || 0) * 0.9 - steer * Math.min(1, Math.abs(v.speed) / 10) * 0.012;
     return hit;
   }
-  if (collides(v, nx, nz, map, others)) { hit = Math.abs(v.speed); v.speed *= -0.25; }
+  if (collides(v, nx, nz, map, others)) {
+    // wedged INTO an obstacle (nose rotated into a rock corner): every destination still
+    // overlaps, so a plain bounce froze the car forever (0 km/h, reverse did nothing).
+    // If we're already overlapping, allow any move that doesn't deepen the overlap.
+    const cur = overlapScore(v, v.pos.x, v.pos.z, map, others);
+    if (cur > 0 && overlapScore(v, nx, nz, map, others) <= cur + 1e-6) { v.pos.x = nx; v.pos.z = nz; }
+    else { hit = Math.abs(v.speed); v.speed *= -0.25; }
+  }
   else { v.pos.x = nx; v.pos.z = nz; }
   const B = map.bounds; v.pos.x = Math.max(B.minX - 8, Math.min(B.maxX + 8, v.pos.x)); v.pos.z = Math.max(B.minZ - 8, Math.min(B.maxZ + 8, v.pos.z));
   return hit;
@@ -215,6 +222,21 @@ export function flyVehicle(v, dt, throttle, steer, lift, map) {
   const below = blockedAt(v.pos.x, v.pos.z, na); v.alt = below ? Math.max(na, below.max.y) : na;
   const B = map.bounds; v.pos.x = Math.max(B.minX - 8, Math.min(B.maxX + 8, v.pos.x)); v.pos.z = Math.max(B.minZ - 8, Math.min(B.maxZ + 8, v.pos.z));
   return hit;
+}
+// total penetration depth of the footprint sample points into solids/other cars (0 = clear)
+export function overlapScore(v, x, z, map, others) {
+  const T = v.T, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), r = T.wid + 0.05;
+  const pts = []; const n = Math.max(1, Math.ceil(T.len / (r * 1.4)));
+  for (let i = -n; i <= n; i++) { const t = (i / n) * (T.len - r * 0.6); pts.push([x + fx * t, z + fz * t]); }
+  const list = map.near ? map.near({ x, z }) : map.solids; let score = 0;
+  for (const b of list) {
+    if (b.max.y < 0.6 || b.min.y > 1.6) continue;
+    for (const [px, pz] of pts) { const ox = Math.min(px + r, b.max.x) - Math.max(px - r, b.min.x), oz = Math.min(pz + r, b.max.z) - Math.max(pz - r, b.min.z);
+      if (ox > 0 && oz > 0) score += Math.min(ox, oz); }
+  }
+  if (others) for (const o of others) { if (o === v || o.pos.distanceTo(v.pos) > o.T.len + T.len + 2) continue;
+    for (const [px, pz] of pts) if (inFootprint(o, px, pz, r)) score += 0.5; }
+  return score;
 }
 export function collides(v, x, z, map, others) {
   const T = v.T, fx = -Math.sin(v.yaw), fz = -Math.cos(v.yaw), r = T.wid + 0.05;
