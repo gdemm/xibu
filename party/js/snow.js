@@ -55,17 +55,22 @@ export function buildSnow(scene, quality) {
     wallX(z0, [colC[nx >> 1]]); wallX(z1, []); wallZ(x0, []); wallZ(x1, [rowC[nz >> 1]]);
     G_DOORS.push(new THREE.Vector3(colC[nx >> 1], 0, z0), new THREE.Vector3(x1, 0, rowC[nz >> 1]));
     flat(cx, 0.06, cz, w - 0.3, d - 0.3, 0xcbb59a);
-    // partitions with doorway gaps
-    const pc = 0xf3ead9, gap = 1.6;
-    // full partition walls: door gaps only on alternating rooms (+ edge rooms), not every room,
-    // so interiors read as walled rooms; parity guarantees every room keeps an opening.
+    // partitions with doorway gaps: EVERY room pair gets a wide (2.1 m) doorway,
+    // centred on the room so the exterior-door lane runs straight through the house.
+    // (Alternating gaps made interiors read as solid walls with no visible way through.)
+    // Brown door-frame trim (visual only, outside the opening) makes each doorway readable.
+    const pc = 0xf3ead9, gap = 2.1, frame = 0x8a5a3a;
     for (let i = 1; i < nx; i++) { const x = x0 + w * i / nx; let z = z0;
-      rowC.forEach((g, j) => { if ((i + j) % 2 !== 0 && j !== 0 && j !== nz - 1) return;
-        if (g - gap / 2 > z) solid(x - 0.13, 0, z, x + 0.13, H, g - gap / 2, pc); solid(x - 0.13, 2.3, g - gap / 2, x + 0.13, H, g + gap / 2, pc); z = g + gap / 2; });
+      for (const g of rowC) {
+        if (g - gap / 2 > z) solid(x - 0.13, 0, z, x + 0.13, H, g - gap / 2, pc); solid(x - 0.13, 2.3, g - gap / 2, x + 0.13, H, g + gap / 2, pc); z = g + gap / 2;
+        vb(x, 1.15, g - gap / 2 - 0.09, 0.36, 2.3, 0.18, frame); vb(x, 1.15, g + gap / 2 + 0.09, 0.36, 2.3, 0.18, frame);
+        vb(x, 2.39, g, 0.36, 0.18, gap + 0.36, frame); }
       if (z < z1) solid(x - 0.13, 0, z, x + 0.13, H, z1, pc); }
     for (let j = 1; j < nz; j++) { const z = z0 + d * j / nz; let x = x0;
-      colC.forEach((g, i) => { if ((i + j) % 2 !== 1 && i !== 0 && i !== nx - 1) return;
-        if (g - gap / 2 > x) solid(x, 0, z - 0.13, g - gap / 2, H, z + 0.13, pc); solid(g - gap / 2, 2.3, z - 0.13, g + gap / 2, H, z + 0.13, pc); x = g + gap / 2; });
+      for (const g of colC) {
+        if (g - gap / 2 > x) solid(x, 0, z - 0.13, g - gap / 2, H, z + 0.13, pc); solid(g - gap / 2, 2.3, z - 0.13, g + gap / 2, H, z + 0.13, pc); x = g + gap / 2;
+        vb(g - gap / 2 - 0.09, 1.15, z, 0.18, 2.3, 0.36, frame); vb(g + gap / 2 + 0.09, 1.15, z, 0.18, 2.3, 0.36, frame);
+        vb(g, 2.39, z, gap + 0.36, 0.18, 0.36, frame); }
       if (x < x1) solid(x, 0, z - 0.13, x1, H, z + 0.13, pc); }
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       rooms++; G_ROOMS.push(new THREE.Vector3(colC[i], 0, rowC[j]));
@@ -130,11 +135,13 @@ export function buildSnow(scene, quality) {
     if (ROADS.some(([rx0, rz0, rx1, rz1]) => x + 9 > rx0 && x - 9 < rx1 && z + 8 > rz0 && z - 8 < rz1)) continue;
     house(x, z, 12 + rnd() * 6, 10 + rnd() * 5, pick(WALLS), pick(ROOFS)); }
 
-  // pine forest + rocks + snowmen
+  // pine forest + rocks + snowmen (never inside a house: room centres are far enough
+  // from partition solids that blocked() alone let a boulder spawn sealing a room)
+  const inHouse = (x, z, m = 1.2) => BLD.some(b => x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m);
   let pines = 0;
   for (let i = 0; i < 520; i++) {
     const x = (rnd() - 0.5) * 312, z = (rnd() - 0.5) * 312;
-    if (blocked(x, z, 2.2) || Math.hypot((x - 62) / 1.25, z - 18) < 54) continue;
+    if (blocked(x, z, 2.2) || inHouse(x, z) || Math.hypot((x - 62) / 1.25, z - 18) < 54) continue;
     if (ROADS.some(([x0, z0, x1, z1]) => x > x0 - 2 && x < x1 + 2 && z > z0 - 2 && z < z1 + 2)) continue;
     pines++; const s = 0.8 + rnd() * 0.7, bk = B(x, z);
     bk.add(CYL8, mat4(x, 1.1 * s, z, 0, 0, 0, 0.22 * s, 2.2 * s, 0.22 * s), 0x6a4a32);
@@ -146,10 +153,10 @@ export function buildSnow(scene, quality) {
   }
   for (let i = 0; i < 90; i++) { const x = (rnd() - 0.5) * 300, z = (rnd() - 0.5) * 300;
     const s = 0.7 + rnd() * 1.8;
-    if (blocked(x, z, 1.6) || ROADS.some(([x0, z0, x1, z1]) => x > x0 - s - 2 && x < x1 + s + 2 && z > z0 - s - 2 && z < z1 + s + 2)) continue; // rocks never on roads
+    if (blocked(x, z, 1.6) || inHouse(x, z, s + 1) || ROADS.some(([x0, z0, x1, z1]) => x > x0 - s - 2 && x < x1 + s + 2 && z > z0 - s - 2 && z < z1 + s + 2)) continue; // rocks never on roads or in houses
     D(x, z).add(ICO, mat4(x, s * 0.45, z, rnd(), rnd() * 3, 0, s, s * 0.8, s), 0xb9c6d4);
     solid(x - s * 0.7, 0, z - s * 0.7, x + s * 0.7, s, z + s * 0.7, null); }
-  for (const [x, z] of [[-60, 30], [20, -60], [100, 80], [-130, 60]]) {
+  for (const [x, z] of [[-60, 30], [20, -60], [100, 80], [-130, 60]]) { if (inHouse(x, z, 2)) continue;
     const bk = D(x, z);
     bk.add(CYL10, mat4(x, 0.8, z, 0, 0, 0, 0.85, 1.6, 0.85), 0xffffff);
     bk.add(CYL10, mat4(x, 2.0, z, 0, 0, 0, 0.55, 1.1, 0.55), 0xffffff);
@@ -157,7 +164,7 @@ export function buildSnow(scene, quality) {
     LOOT.push(new THREE.Vector3(x + 2.4, 0, z)); }
   // outdoor loot along roads / lake shore
   for (let i = 0; i < 40; i++) { const x = (rnd() - 0.5) * 280, z = (rnd() - 0.5) * 280;
-    if (!blocked(x, z, 1)) LOOT.push(new THREE.Vector3(x, 0, z)); }
+    if (!blocked(x, z, 1) && !inHouse(x, z, 0)) LOOT.push(new THREE.Vector3(x, 0, z)); }
 
   const solidMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const paintMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
