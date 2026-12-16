@@ -7,7 +7,7 @@ import { setupLife, updateLife, lifeCleanup, lifeCrime, lifeShot, lifeMinimap } 
 import { addStars, addCash, refreshWantedHud } from './wanted.js';
 import { spawnVehicles, driveVehicle, poseVehicle, vehicleBox, inFootprint } from './vehicles.js?v=20261216b';
 import { autoDrive, resetAuto } from './autodrive.js?v=20261216b';
-import { spawnLootDef } from './br.js';
+import { spawnLootDef } from './br.js?v=20261216d';
 import { centerMsg } from './hud.js';
 import { buildFreeDeco, disposeFreeDeco } from './freedeco.js';
 import * as PedBox from './peds.js';

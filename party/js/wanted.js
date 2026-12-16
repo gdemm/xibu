@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { spawnVehicles, driveVehicle, poseVehicle, vehicleBox, VTYPES } from './vehicles.js?v=20261216b';
 import { autoDrive, resetAuto } from './autodrive.js?v=20261216b';
-import { spawnLootDef } from './br.js';
+import { spawnLootDef } from './br.js?v=20261216d';
 
 const COPS_FOR = [0, 1, 1, 2, 3, 4, 5], DECAY = 20, DECAY_FREE = 5, ROB_T = 3, ROB_R = 2.4;
 const COP = { name: '警察', team: 'police', cop: true, isPlayer: false, kills: 0, pos: new THREE.Vector3() };

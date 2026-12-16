@@ -104,27 +104,27 @@ function lootRings(G, scene) {
     if (l.taken || l.boxed || !l.m.parent || n >= 1024) continue;
     if (pp) { const dx = l.m.position.x - pp.x, dz = l.m.position.z - pp.z; if (dx * dx + dz * dz > 3600) continue; }   // rings only within 60 m (帧率)
     const s = (l.def.lv >= 3 || l.def.k === 'sniper' ? 1.15 : 1) * pulse;
-    _rm.makeScale(s, 1, s).setPosition(l.m.position.x, 0.04, l.m.position.z); RING.setMatrixAt(n, _rm);
+    _rm.makeScale(s, 1, s).setPosition(l.m.position.x, (l.y || 0) + 0.04, l.m.position.z); RING.setMatrixAt(n, _rm);
     RING.setColorAt(n, _rc.set(l.def.c).lerp(_rw, 0.25)); n++;
   }
   for (const b of G.deathBoxes || []) {   // 死亡盒子: one ring per box (its items have none)
     if (!b.m.visible || n >= 1024) continue;
-    _rm.makeScale(1.25 * pulse, 1, 1.25 * pulse).setPosition(b.m.position.x, 0.04, b.m.position.z); RING.setMatrixAt(n, _rm); RING.setColorAt(n, _rc.set(0xffb347)); n++;
+    _rm.makeScale(1.25 * pulse, 1, 1.25 * pulse).setPosition(b.m.position.x, b.m.position.y + 0.04, b.m.position.z); RING.setMatrixAt(n, _rm); RING.setColorAt(n, _rc.set(0xffb347)); n++;
   }
   RING.count = n; RING.instanceMatrix.needsUpdate = true; if (RING.instanceColor) RING.instanceColor.needsUpdate = true;
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
 let LOOT_ID = 0;
-export function spawnLoot(G, scene, def, x, z, delay = 0) {
+export function spawnLoot(G, scene, def, x, z, delay = 0, yBase = 0) { // yBase: floor height (upstairs loot)
   const m = new THREE.Mesh(lootGeo(def.k), new THREE.MeshLambertMaterial({ color: def.c, emissive: def.c, emissiveIntensity: 0.3, vertexColors: def.k !== 'bow' }));
   const y = def.k === 'helmet' ? 0.15 : def.k === 'bow' ? 0.62 : def.k === 'armor' || def.k === 'bag' ? 0.5 : 0.35;
-  m.position.set(x, y, z); scene.add(m);
+  m.position.set(x, yBase + y, z); scene.add(m);
   if (def.k === 'med') { const cr = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.42), new THREE.MeshBasicMaterial({ color: 0xff3b4d })); cr.position.y = 0.2; m.add(cr); const cr2 = cr.clone(); cr2.rotation.y = Math.PI / 2; m.add(cr2); }
-  const l = { id: ++LOOT_ID, def, m, taken: false, noPick: delay ? G.now + delay : 0 }; G.loot.push(l); return l;
+  const l = { id: ++LOOT_ID, def, m, taken: false, y: yBase, noPick: delay ? G.now + delay : 0 }; G.loot.push(l); return l;
 }
 export function dropBagItem(G, scene, it, x, z) {
   const def = LOOT.find(d => d.k === it.k && (d.lv || 0) === (it.lv || 0)) || { k: it.k, lv: it.lv, name: it.name, c: 0xcfd6dc, w: 1 };
-  const l = spawnLoot(G, scene, def, x, z, 1.5); l.manual = true;   // dropped by the player: never auto-picked by the player (nearby list only)
+  const l = spawnLoot(G, scene, def, x, z, 1.5, Math.max(0, G.player?.pos.y || 0)); l.manual = true;   // dropped by the player: never auto-picked by the player (nearby list only)
   return l;
 }
 // ---------- 死亡掉落 (2026-11): a dead player / bot leaves one crate with everything they carried ----------
@@ -165,8 +165,8 @@ export function deathDrop(G, scene, e) {
   const m = new THREE.Mesh(boxGeo(), BOX_MAT); m.position.set(x, Math.max(0, e.pos.y || 0), z); m.rotation.y = e.yaw || 0; m.name = 'deathbox'; scene.add(m);
   const box = { m, name: e.name, items: [] };
   for (const def of items) {
-    const im = new THREE.Mesh(lootGeo(def.k), HID_MAT); im.position.set(x, 0.35, z);   // never added to the scene: drawn as the crate
-    const l = { id: ++LOOT_ID, def, m: im, taken: false, noPick: G.now + 0.8, boxed: box }; G.loot.push(l); box.items.push(l);
+    const im = new THREE.Mesh(lootGeo(def.k), HID_MAT); im.position.set(x, Math.max(0, e.pos.y || 0) + 0.35, z);   // never added to the scene: drawn as the crate
+    const l = { id: ++LOOT_ID, def, m: im, taken: false, y: Math.max(0, e.pos.y || 0), noPick: G.now + 0.8, boxed: box }; G.loot.push(l); box.items.push(l);
   }
   G.deathBoxes.push(box); return box;
 }
@@ -203,7 +203,7 @@ export function brNearby(G) {
   for (const l of G.loot) {
     if (l.taken || (l.noPick && G.now < l.noPick)) continue;
     const dx = p.pos.x - l.m.position.x, dz = p.pos.z - l.m.position.z, d = dx * dx + dz * dz;
-    if (d <= NEAR_R2 && Math.abs(p.pos.y) <= 1.8) out.push({ l, d });
+    if (d <= NEAR_R2 && Math.abs(p.pos.y - (l.y || 0)) <= 1.8) out.push({ l, d });
   }
   return out.sort((a, b) => a.d - b.d).map(o => o.l);
 }
@@ -254,7 +254,7 @@ export function setupBR(G, scene, h) {
     : [...insideSpots.slice().sort(() => Math.random() - 0.5).slice(0, Math.round(lootN * 0.45)), ...deck.slice().sort(() => Math.random() - 0.5)].slice(0, Math.min(deck.length, lootN));
   for (const s of lootSpots) {
     let r = Math.random() * total, def = LOOT[0]; for (const l of LOOT) { if ((r -= l.w) < 0) { def = l; break; } }
-    spawnLoot(G, scene, def, s.x + rnd(-0.6, 0.6), s.z + rnd(-0.6, 0.6));
+    spawnLoot(G, scene, def, s.x + rnd(-0.6, 0.6), s.z + rnd(-0.6, 0.6), 0, s.y || 0);
   }
   // zone
   const zg = new THREE.CylinderGeometry(1, 1, 24, 64, 1, true);
@@ -337,7 +337,7 @@ export function updateBR(G, dt, h) {
     for (const e of G.entities) {
       if (!e.alive || e.air) continue;
       const dx = e.pos.x - l.m.position.x, dz = e.pos.z - l.m.position.z;
-      if (dx * dx + dz * dz > PICK_R2 || Math.abs(e.pos.y - 0) > 1.5) continue;
+      if (dx * dx + dz * dz > PICK_R2 || Math.abs(e.pos.y - (l.y || 0)) > 1.5) continue;
       if (e.isPlayer) {                                     // auto-pickup rules (everything else waits in the nearby list)
         const w = autoWant(G, e, l, h);
         if (w === 'full') { if (!l.fullMsg) { l.fullMsg = true; bagFull(G, h); } continue; }

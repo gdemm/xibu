@@ -1,5 +1,5 @@
 // 寒霜原: Vikendi-style snow BR map (original layout/names). Snowfields, frozen lake, castle,
-// pine forest, small towns; every building enterable, subdivided into small rooms, loot per room.
+// pine forest, small towns; every building enterable, PUBG-style floor plans (living/kitchen/bedrooms/bathroom, stairs to 2F), loot per room.
 // Same interface as buildNeonBay(): kind 'island', variant 'snow'.
 import * as THREE from 'three';
 import { navCore, lodUpdate } from './island.js?v=20261216b';
@@ -42,54 +42,178 @@ export function buildSnow(scene, quality) {
   solid(-162, 0, -162, 162, 1.2, -158, null); solid(-162, 0, 158, 162, 1.2, 162, null);
   solid(-162, 0, -160, -158, 1.2, 160, null); solid(158, 0, -160, 162, 1.2, 160, null);
 
-  // enterable house: walls + 2 doors, small-room partitions, pitched snowy roof, loot/room
+  // PUBG-mobile-style house: ground floor = living room (west, full depth) + kitchen (NE)
+  // + bedroom (SE); upstairs = landing + master bedroom (SW, balcony) + 2nd bedroom (SE)
+  // + bathroom (NE). Normal 1.0-1.1 m doorways (not wide gaps), staircase along the west
+  // wall of the living room rising south->north to the landing. 1-storey variant keeps
+  // the same ground-floor plan without stairs. Furniture marks each room's function.
   let rooms = 0, houses = 0;
-  function house(cx, cz, w, d, col, roofCol, tall = 3.8) {
+  function house(cx, cz, w, d, col, roofCol, floors = 2, floorH = 3.15) {
     houses++;
-    const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, t = 0.35, door = 2.0, H = tall;
-    const nx = Math.max(1, Math.min(5, Math.round(w / 4.4))), nz = Math.max(1, Math.min(5, Math.round(d / 4.4)));
-    const colC = Array.from({ length: nx }, (_, i) => x0 + w * (i + 0.5) / nx);
-    const rowC = Array.from({ length: nz }, (_, j) => z0 + d * (j + 0.5) / nz);
-    const wallX = (z, gaps) => { let x = x0; for (const g of gaps) { if (g - door / 2 > x) solid(x, 0, z - t / 2, g - door / 2, H, z + t / 2, col); solid(g - door / 2, 2.4, z - t / 2, g + door / 2, H, z + t / 2, col); x = g + door / 2; } if (x < x1) solid(x, 0, z - t / 2, x1, H, z + t / 2, col); };
-    const wallZ = (x, gaps) => { let z = z0; for (const g of gaps) { if (g - door / 2 > z) solid(x - t / 2, 0, z, x + t / 2, H, g - door / 2, col); solid(x - t / 2, 2.4, g - door / 2, x + t / 2, H, g + door / 2, col); z = g + door / 2; } if (z < z1) solid(x - t / 2, 0, z, x + t / 2, H, z1, col); };
-    wallX(z0, [colC[nx >> 1]]); wallX(z1, []); wallZ(x0, []); wallZ(x1, [rowC[nz >> 1]]);
-    G_DOORS.push(new THREE.Vector3(colC[nx >> 1], 0, z0), new THREE.Vector3(x1, 0, rowC[nz >> 1]));
-    flat(cx, 0.06, cz, w - 0.3, d - 0.3, 0xcbb59a);
-    // partitions with doorway gaps: EVERY room pair gets a wide (2.1 m) doorway,
-    // centred on the room so the exterior-door lane runs straight through the house.
-    // (Alternating gaps made interiors read as solid walls with no visible way through.)
-    // Brown door-frame trim (visual only, outside the opening) makes each doorway readable.
-    const pc = 0xf3ead9, gap = 2.1, frame = 0x8a5a3a;
-    for (let i = 1; i < nx; i++) { const x = x0 + w * i / nx; let z = z0;
-      for (const g of rowC) {
-        if (g - gap / 2 > z) solid(x - 0.13, 0, z, x + 0.13, H, g - gap / 2, pc); solid(x - 0.13, 2.3, g - gap / 2, x + 0.13, H, g + gap / 2, pc); z = g + gap / 2;
-        vb(x, 1.15, g - gap / 2 - 0.09, 0.36, 2.3, 0.18, frame); vb(x, 1.15, g + gap / 2 + 0.09, 0.36, 2.3, 0.18, frame);
-        vb(x, 2.39, g, 0.36, 0.18, gap + 0.36, frame); }
-      if (z < z1) solid(x - 0.13, 0, z, x + 0.13, H, z1, pc); }
-    for (let j = 1; j < nz; j++) { const z = z0 + d * j / nz; let x = x0;
-      for (const g of colC) {
-        if (g - gap / 2 > x) solid(x, 0, z - 0.13, g - gap / 2, H, z + 0.13, pc); solid(g - gap / 2, 2.3, z - 0.13, g + gap / 2, H, z + 0.13, pc); x = g + gap / 2;
-        vb(g - gap / 2 - 0.09, 1.15, z, 0.18, 2.3, 0.36, frame); vb(g + gap / 2 + 0.09, 1.15, z, 0.18, 2.3, 0.36, frame);
-        vb(g, 2.39, z, gap + 0.36, 0.18, 0.36, frame); }
-      if (x < x1) solid(x, 0, z - 0.13, x1, H, z + 0.13, pc); }
-    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-      rooms++; G_ROOMS.push(new THREE.Vector3(colC[i], 0, rowC[j]));
-      LOOT.push(new THREE.Vector3(colC[i] + (w / nx) * 0.22, 0, rowC[j] + (d / nz) * 0.22));
-      // corner furniture: crate + table (solid, clear of door lanes centre)
-      const fx = x0 + w * i / nx + 0.75, fz = z0 + d * j / nz + 0.75;
-      solid(fx - 0.45, 0, fz - 0.45, fx + 0.45, 0.9, fz + 0.45, 0x9a7a52);
+    const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, t = 0.35;
+    const H = floors * floorH + 0.25, FY = floorH + 0.12; // FY = upstairs floor surface
+    const px = x0 + w * 0.56, pz = z0 + d * 0.48, mz = z0 + d * 0.40; // partition lines
+    const frontX = x0 + w * 0.30, sideZ = z0 + d * 0.74;
+    const sx0 = x0 + 0.2, sx1 = x0 + 1.65; // stair strip along west wall
+    const pc = 0xf3ead9, frame = 0x8a5a3a, leafC = 0xa9744f;
+    // wall along x at fixed z, from xa..xb, yBase..yTop, with door/window gaps {c,w,y0,y1}
+    const wallX = (xa, xb, z, yBase, yTop, gaps, c, th) => {
+      let x = xa;
+      for (const g of gaps.slice().sort((a, b) => a.c - b.c)) {
+        if (g.c - g.w / 2 > x) solid(x, yBase, z - th / 2, g.c - g.w / 2, yTop, z + th / 2, c);
+        if (g.y0 > yBase) solid(g.c - g.w / 2, yBase, z - th / 2, g.c + g.w / 2, g.y0, z + th / 2, c);
+        if (g.y1 < yTop) solid(g.c - g.w / 2, g.y1, z - th / 2, g.c + g.w / 2, yTop, z + th / 2, c);
+        x = g.c + g.w / 2;
+      }
+      if (x < xb) solid(x, yBase, z - th / 2, xb, yTop, z + th / 2, c);
+    };
+    const wallZ = (za, zb, x, yBase, yTop, gaps, c, th) => {
+      let z = za;
+      for (const g of gaps.slice().sort((a, b) => a.c - b.c)) {
+        if (g.c - g.w / 2 > z) solid(x - th / 2, yBase, z, x + th / 2, yTop, g.c - g.w / 2, c);
+        if (g.y0 > yBase) solid(x - th / 2, yBase, g.c - g.w / 2, x + th / 2, g.y0, g.c + g.w / 2, c);
+        if (g.y1 < yTop) solid(x - th / 2, g.y1, g.c - g.w / 2, x + th / 2, yTop, g.c + g.w / 2, c);
+        z = g.c + g.w / 2;
+      }
+      if (z < zb) solid(x - th / 2, yBase, z, x + th / 2, yTop, zb, c);
+    };
+    const door = (c, yBase = 0, wdt = 1.0) => ({ c, w: wdt, y0: yBase, y1: yBase + 2.15 });
+    // door frame trim + open leaf flat against the wall (visual only, opening stays clear)
+    const frameX = (x, z, yBase) => { vb(x - 0.56, yBase + 1.07, z, 0.12, 2.15, 0.44, frame); vb(x + 0.56, yBase + 1.07, z, 0.12, 2.15, 0.44, frame); vb(x, yBase + 2.2, z, 1.24, 0.12, 0.44, frame); };
+    const frameZ = (z, x, yBase) => { vb(x, yBase + 1.07, z - 0.56, 0.44, 2.15, 0.12, frame); vb(x, yBase + 1.07, z + 0.56, 0.44, 2.15, 0.12, frame); vb(x, yBase + 2.2, z, 0.44, 0.12, 1.24, frame); };
+    // ---- exterior walls: front door N into living, side door E into bedroom, balcony door S upstairs
+    wallX(x0, x1, z0, 0, H, [door(frontX, 0, 1.1)], col, t);
+    wallX(x0, x1, z1, 0, H, floors > 1 ? [door(frontX, FY, 1.0)] : [], col, t);
+    wallZ(z0, z1, x0, 0, H, [], col, t);
+    wallZ(z0, z1, x1, 0, H, [door(sideZ, 0, 1.1)], col, t);
+    frameX(frontX, z0, 0); frameZ(sideZ, x1, 0);
+    vb(frontX - 1.05, 1.05, z0 + 0.32, 1.0, 2.1, 0.07, leafC); // open front leaf
+    vb(x1 - 0.32, 1.05, sideZ - 1.05, 0.07, 2.1, 1.0, leafC); // open side leaf
+    if (floors > 1) { frameX(frontX, z1, FY); vb(frontX + 1.0, FY + 1.05, z1 - 0.32, 0.95, 2.1, 0.07, leafC); }
+    G_DOORS.push(new THREE.Vector3(frontX, 0, z0), new THREE.Vector3(x1, 0, sideZ));
+    // porch step + awning at the front door
+    solid(frontX - 1.1, 0, z0 - 1.15, frontX + 1.1, 0.18, z0 - 0.1, 0xb9c6d4);
+    box(B(cx, cz), frontX, 2.55, z0 - 0.55, 2.6, 0.12, 1.3, roofCol, 0, 0, -0.32);
+    flat(cx, 0.05, cz, w + 0.7, d + 0.7, 0xd7e2ee); // foundation apron in the snow
+    // ---- ground-floor partitions (living | kitchen/bedroom), normal doors
+    const gTop = floors > 1 ? floorH : H;
+    wallZ(z0, z1, px, 0, gTop, [door(z0 + d * 0.24), door(z0 + d * 0.74)], pc, 0.22);
+    wallX(px, x1, pz, 0, gTop, [door(x0 + w * 0.78)], pc, 0.22);
+    frameZ(z0 + d * 0.24, px, 0); frameZ(z0 + d * 0.74, px, 0); frameX(x0 + w * 0.78, pz, 0);
+    vb(px - 0.3, 1.05, z0 + d * 0.24 - 1.0, 0.07, 2.1, 0.95, leafC);
+    vb(px - 0.3, 1.05, z0 + d * 0.74 + 1.0, 0.07, 2.1, 0.95, leafC);
+    G_DOORS.push(new THREE.Vector3(px, 0, z0 + d * 0.24), new THREE.Vector3(px, 0, z0 + d * 0.74), new THREE.Vector3(x0 + w * 0.78, 0, pz));
+    // room floors (colour-coded by function)
+    flat((x0 + px) / 2, 0.065, cz, px - x0 - 0.3, d - 0.3, 0xc9a87c);                    // living wood
+    flat((px + x1) / 2, 0.065, (z0 + pz) / 2, x1 - px - 0.3, pz - z0 - 0.3, 0xd8dee2);   // kitchen tile
+    flat((px + x1) / 2, 0.065, (pz + z1) / 2, x1 - px - 0.3, z1 - pz - 0.3, 0xb7c3cf);   // bedroom carpet
+    // ---- furniture helpers (solid, against walls, clear of door lanes)
+    const F = (xa, ya, za, xb, yb, zb, c) => solid(xa, ya, za, xb, yb, zb, c);
+    const bedZ = (bx, bz, y, blanket) => { // bed head at bz, extends +z 2.2, width 1.6
+      F(bx, y, bz, bx + 1.6, y + 0.45, bz + 2.2, 0x8a6a4a);
+      F(bx + 0.06, y + 0.45, bz + 0.06, bx + 1.54, y + 0.62, bz + 2.14, 0xf2ede2);
+      F(bx + 0.06, y + 0.62, bz + 0.75, bx + 1.54, y + 0.74, bz + 2.14, blanket);
+      vb(bx + 0.45, y + 0.7, bz + 0.35, 0.62, 0.16, 0.42, 0xffffff); vb(bx + 1.15, y + 0.7, bz + 0.35, 0.62, 0.16, 0.42, 0xffffff);
+      vb(bx + 0.8, y + 0.75, bz - 0.05, 1.7, 1.1, 0.12, 0x74563c);
+    };
+    const wardrobe = (bx, bz, y, alongX) => { if (alongX) { F(bx, y, bz, bx + 1.8, y + 2.1, bz + 0.6, 0x9a7a56); vb(bx + 0.9, y + 1.05, bz + 0.62, 0.06, 1.9, 0.04, 0x74563c); } else { F(bx, y, bz, bx + 0.6, y + 2.1, bz + 1.8, 0x9a7a56); vb(bx + 0.62, y + 1.05, bz + 0.9, 0.04, 1.9, 0.06, 0x74563c); } };
+    const desk = (bx, bz, y) => { F(bx, y + 0.72, bz, bx + 1.4, y + 0.8, bz + 0.65, 0xa8845e); F(bx, y, bz, bx + 0.08, y + 0.72, bz + 0.65, 0x8a6a4a); F(bx + 1.32, y, bz, bx + 1.4, y + 0.72, bz + 0.65, 0x8a6a4a); vb(bx + 0.7, y + 1.05, bz + 0.18, 0.62, 0.42, 0.05, 0x2b3440); };
+    const crate = (bx, bz, y) => F(bx, y, bz, bx + 0.85, y + 0.85, bz + 0.85, 0x9a7a52);
+    // living room: sofa facing the TV on the partition, coffee table, rug
+    const sofaZ = z0 + d * 0.58;
+    F(x0 + 2.65, 0, sofaZ - 1.15, x0 + 3.6, 0.55, sofaZ + 1.15, 0x5a7a8c);
+    F(x0 + 2.65, 0.55, sofaZ - 1.15, x0 + 3.0, 1.05, sofaZ + 1.15, 0x4d6a7a);
+    F(x0 + 2.65, 0.55, sofaZ - 1.15, x0 + 3.6, 0.85, sofaZ - 0.88, 0x4d6a7a);
+    F(x0 + 2.65, 0.55, sofaZ + 0.88, x0 + 3.6, 0.85, sofaZ + 1.15, 0x4d6a7a);
+    F(x0 + 4.1, 0, sofaZ - 0.75, x0 + 4.9, 0.42, sofaZ + 0.75, 0x8a6a4a); // coffee table
+    F(px - 0.55, 0, sofaZ - 1.0, px - 0.15, 0.5, sofaZ + 1.0, 0x74563c);   // TV stand
+    vb(px - 0.32, 1.15, sofaZ, 0.09, 1.05, 1.8, 0x222a33);                  // TV
+    flat(x0 + 3.8, 0.075, sofaZ, 2.6, 3.1, 0xa85a52);                       // rug
+    crate(x0 + 0.45, z0 + 0.45, 0);
+    // kitchen: counters along N+E walls, fridge, dining table
+    F(px + 0.25, 0, z0 + 0.25, x1 - 0.25, 0.92, z0 + 0.95, 0xe4e8ea);
+    F(x1 - 0.95, 0, z0 + 0.95, x1 - 0.25, 0.92, pz - 0.7, 0xe4e8ea);
+    vb(px + 0.9, 0.95, z0 + 0.6, 0.85, 0.06, 0.6, 0x3a424c);                 // stove top
+    F(px + 0.25, 0, pz - 1.15, px + 1.05, 1.95, pz - 0.3, 0xc8d2da);        // fridge
+    F(x0 + w * 0.70, 0.72, z0 + d * 0.28, x0 + w * 0.70 + 1.5, 0.8, z0 + d * 0.28 + 0.95, 0xa8845e); // dining table
+    F(x0 + w * 0.70 + 0.05, 0, z0 + d * 0.28 + 0.05, x0 + w * 0.70 + 0.13, 0.72, z0 + d * 0.28 + 0.9, 0x8a6a4a);
+    F(x0 + w * 0.70 + 1.37, 0, z0 + d * 0.28 + 0.05, x0 + w * 0.70 + 1.45, 0.72, z0 + d * 0.28 + 0.9, 0x8a6a4a);
+    // ground bedroom: bed against S wall, wardrobe, nightstand
+    bedZ(x1 - 2.05, z1 - 2.55, 0, 0x6a8caf);
+    wardrobe(px + 0.25, pz + 0.3, 0, false);
+    F(x1 - 2.75, 0, z1 - 2.5, x1 - 2.2, 0.55, z1 - 1.95, 0x8a6a4a);
+    const room = (gx, gz, y, spots, nav) => {
+      rooms++;
+      if (nav) G_ROOMS.push(new THREE.Vector3(gx, 0, gz));
+      for (const [lx, lz] of spots) LOOT.push(new THREE.Vector3(lx, y, lz));
+    };
+    room((sx1 + px) / 2, cz, 0, [[x0 + w * 0.36, z0 + d * 0.30], [x0 + w * 0.36, z0 + d * 0.82]], true);       // living
+    room((px + x1) / 2, (z0 + pz) / 2, 0, [[x0 + w * 0.68, z0 + d * 0.30], [x0 + w * 0.84, z0 + d * 0.40]], true); // kitchen
+    room((px + x1) / 2, (pz + z1) / 2, 0, [[x0 + w * 0.68, z0 + d * 0.66], [x0 + w * 0.66, z0 + d * 0.88]], true); // bedroom
+    if (floors > 1) {
+      // ---- staircase along west wall, bottom S -> top N, solid steps (step-up physics)
+      const zTop = z0 + 1.6, zBot = Math.min(z1 - 1.2, zTop + 9.5), N = 11;
+      const tread = (zBot - zTop) / N, rise = FY / N;
+      for (let i = 0; i < N; i++) {
+        const za = zBot - (i + 1) * tread, zb = zBot - i * tread;
+        F(sx0, 0, za, sx1, (i + 1) * rise, zb, i % 2 ? 0xb08c62 : 0xa37f57);
+      }
+      // sloped handrail on the open side
+      const railLen = Math.hypot(zBot - zTop, FY), railAng = Math.atan2(FY, zBot - zTop);
+      box(B(cx, cz), sx1 + 0.05, FY / 2 + 0.95, (zTop + zBot) / 2, 0.09, 0.09, railLen, frame, 0, 0, railAng);
+      // ---- upstairs floor slab with stairwell opening over the stair strip
+      F(sx1, FY - 0.24, z0, x1, FY, z1, 0xe6d9c2);
+      F(x0, FY - 0.24, z0, sx1, FY, zTop, 0xe6d9c2);          // landing head
+      if (zBot < z1) F(x0, FY - 0.24, zBot, sx1, FY, z1, 0xe6d9c2); // master SW corner
+      // stairwell railing (gap at the north landing exit)
+      F(sx1, FY, zTop + 1.5, sx1 + 0.14, FY + 0.85, zBot, 0x9a7a56);
+      vb(sx1 + 0.07, FY + 0.9, (zTop + 1.5 + zBot) / 2, 0.2, 0.09, zBot - zTop - 1.5, frame);
+      if (zBot < z1) F(x0, FY, zBot - 0.14, sx1, FY + 0.85, zBot, 0x9a7a56);
+      // ---- upstairs partitions: landing/master | bathroom/bedroom2
+      wallZ(z0, z1, px, FY, H, [door(z0 + d * 0.24, FY), door(z0 + d * 0.74, FY)], pc, 0.22);
+      wallX(px, x1, pz, FY, H, [door(x0 + w * 0.78, FY)], pc, 0.22);
+      wallX(sx1, px, mz, FY, H, [door(x0 + w * 0.36, FY)], pc, 0.22);
+      frameZ(z0 + d * 0.24, px, FY); frameZ(z0 + d * 0.74, px, FY);
+      frameX(x0 + w * 0.78, pz, FY); frameX(x0 + w * 0.36, mz, FY);
+      vb(px - 0.3, FY + 1.05, z0 + d * 0.24 - 1.0, 0.07, 2.1, 0.95, leafC);
+      vb(x0 + w * 0.36 - 1.0, FY + 1.05, mz + 0.3, 0.95, 2.1, 0.07, leafC);
+      // upstairs room floors
+      flat((sx1 + px) / 2, FY + 0.02, (z0 + mz) / 2, px - sx1 - 0.3, mz - z0 - 0.3, 0xc9a87c);              // landing
+      flat((sx1 + px) / 2, FY + 0.02, (mz + z1) / 2, px - sx1 - 0.3, z1 - mz - 0.3, 0xc4b2a0);              // master
+      flat((px + x1) / 2, FY + 0.02, (z0 + pz) / 2, x1 - px - 0.3, pz - z0 - 0.3, 0xcfe0e8);                // bathroom tile
+      flat((px + x1) / 2, FY + 0.02, (pz + z1) / 2, x1 - px - 0.3, z1 - pz - 0.3, 0xb7c3cf);                // bedroom2
+      // bathroom: tub along N wall, toilet + sink on E wall
+      F(px + 0.3, FY, z0 + 0.3, px + 2.3, FY + 0.62, z0 + 1.25, 0xf4f8fa);
+      F(px + 0.45, FY + 0.5, z0 + 0.45, px + 2.15, FY + 0.66, z0 + 1.1, 0x9fd4ee);
+      F(x1 - 0.85, FY, z0 + 1.7, x1 - 0.25, FY + 0.45, z0 + 2.35, 0xf4f8fa);
+      vb(x1 - 0.55, FY + 0.75, z0 + 1.85, 0.6, 0.65, 0.28, 0xe8f0f4);
+      F(x1 - 1.0, FY, pz - 1.25, x1 - 0.25, FY + 0.88, pz - 0.3, 0xe4e8ea);
+      // master bedroom: double bed S, wardrobe on partition, desk E
+      bedZ(px - 1.95, mz + 0.4, FY, 0xb45a52);
+      wardrobe(sx1 + 0.35, mz + 0.3, FY, true);
+      desk(px - 1.65, z1 - 1.15, FY);
+      // bedroom2: bed E, desk S, shelf
+      bedZ(x1 - 2.05, pz + 0.45, FY, 0x7a9a6a);
+      desk(px + 0.3, z1 - 1.15, FY);
+      F(px + 0.25, FY, pz + 0.3, px + 0.85, FY + 1.9, pz + 1.7, 0x9a7a56);
+      crate(x0 + w * 0.44, z0 + 0.45, FY); // landing crate
+      // balcony off the master (S): slab + railing, loot spot
+      F(frontX - 1.7, FY - 0.27, z1, frontX + 1.7, FY, z1 + 1.7, 0xb9c6d4);
+      F(frontX - 1.7, FY, z1 + 1.56, frontX + 1.7, FY + 0.85, z1 + 1.7, 0x8a97a5);
+      F(frontX - 1.7, FY, z1, frontX - 1.56, FY + 0.85, z1 + 1.7, 0x8a97a5);
+      F(frontX + 1.56, FY, z1, frontX + 1.7, FY + 0.85, z1 + 1.7, 0x8a97a5);
+      room((sx1 + px) / 2, (z0 + mz) / 2, FY, [[x0 + w * 0.38, z0 + d * 0.20]], false);                        // landing
+      room((px + x1) / 2, (z0 + pz) / 2, FY, [[x0 + w * 0.72, z0 + d * 0.32]], false);                         // bathroom
+      room((sx1 + px) / 2, (mz + z1) / 2, FY, [[x0 + w * 0.34, z0 + d * 0.62], [frontX, z1 + 0.85]], false);   // master + balcony
+      room((px + x1) / 2, (pz + z1) / 2, FY, [[x0 + w * 0.68, z0 + d * 0.68], [x0 + w * 0.84, z0 + d * 0.88]], false); // bedroom2
     }
     solid(x0, H, z0, x1, H + 0.25, z1, col); // ceiling slab (drawn, parachute-safe, seals eaves)
-    // pitched roof: ridge along x at cz, eaves overhang z0/z1. North slab tilts down
-    // toward -z (rx<0), south slab down toward +z (rx>0); signs were inverted before,
-    // making a butterfly/valley roof with the ridge sunk below the eaves.
+    // pitched roof: ridge along x at cz, eaves overhang z0/z1 (signs verified: ridge high)
     const rh = Math.min(3.2, d * 0.34), half = d / 2 + 0.8, sl = Math.hypot(half, rh), ang = Math.atan2(rh, half);
     box(B(cx, cz), cx, H + rh / 2 + 0.12, cz - half / 2, w + 1.4, 0.24, sl, roofCol, 0, 0, -ang);
     box(B(cx, cz), cx, H + rh / 2 + 0.12, cz + half / 2, w + 1.4, 0.24, sl, roofCol, 0, 0, ang);
-    // snow layer hugging each slope (slightly above roof slab)
     box(B(cx, cz), cx, H + rh / 2 + 0.3, cz - half / 2, w + 1.4, 0.12, sl * 0.78, 0xffffff, 0, 0, -ang);
     box(B(cx, cz), cx, H + rh / 2 + 0.3, cz + half / 2, w + 1.4, 0.12, sl * 0.78, 0xffffff, 0, 0, ang);
-    // gable ends: stepped wall fill from H up to the ridge at both x ends (no see-through gap)
     const steps = 5;
     for (let s = 0; s < steps; s++) {
       const f = (s + 0.5) / steps, gw = d * (1 - f) + 0.2, gy = H + rh * f;
@@ -98,8 +222,18 @@ export function buildSnow(scene, quality) {
     }
     vb(cx, H + rh + 0.24, cz, w + 1.4, 0.2, 0.9, 0xffffff); // ridge snow cap
     vd(cx + w * 0.28, H + rh * 0.75, cz, 0.7, 1.6, 0.7, 0x8a5a4a);
-    // windows warm light
-    for (let p = x0 + 2.6; p < x1 - 1.6; p += 6.4) { if (Math.abs(p - colC[nx >> 1]) < 2) continue; vd(p, 1.8, z0, 0.95, 0.95, t + 0.1, 0xffd98a); vd(p + 3.2 < x1 - 1.6 ? p + 3.2 : p, 1.8, z1, 0.95, 0.95, t + 0.1, 0xffd98a); } // sparse windows, not a row of planks
+    // windows: framed glass panes, sparse, one row per floor (not a row of planks)
+    const winX = (x, z, y) => { vd(x, y, z, 1.05, 1.15, t + 0.12, 0xf6f2e8); vd(x, y, z, 0.88, 0.98, t + 0.16, 0xa8c8e0); vd(x, y, z, 0.07, 0.98, t + 0.2, 0xf6f2e8); vd(x, y, z, 0.88, 0.07, t + 0.2, 0xf6f2e8); vd(x, y - 0.64, z, 1.2, 0.1, t + 0.3, 0xf6f2e8); };
+    const winZ = (z, x, y) => { vd(x, y, z, t + 0.12, 1.15, 1.05, 0xf6f2e8); vd(x, y, z, t + 0.16, 0.98, 0.88, 0xa8c8e0); vd(x, y, z, t + 0.2, 0.98, 0.07, 0xf6f2e8); vd(x, y, z, t + 0.2, 0.07, 0.88, 0xf6f2e8); vd(x, y - 0.64, z, t + 0.3, 0.1, 1.2, 0xf6f2e8); };
+    winX(x0 + w * 0.47, z0, 1.75); winX(x0 + w * 0.78, z0, 1.75);
+    winX(x0 + w * 0.14, z1, 1.75); winX(x0 + w * 0.78, z1, 1.75);
+    winZ(z0 + d * 0.26, x1, 1.75); winZ(cz, x0, 1.75);
+    if (floors > 1) {
+      winX(x0 + w * 0.30, z0, FY + 1.65); winX(x0 + w * 0.78, z0, FY + 1.65);
+      winX(x0 + w * 0.47, z1, FY + 1.65); winX(x0 + w * 0.78, z1, FY + 1.65);
+      winZ(z0 + d * 0.26, x1, FY + 1.65); winZ(z0 + d * 0.74, x1, FY + 1.65);
+      winZ(z0 + d * 0.20, x0, FY + 1.65); winZ(z0 + d * 0.70, x0, FY + 1.65);
+    }
     minimapRects.push({ x0, z0, x1, z1, c: '#b08968' });
     BLD.push({ x0, x1, z0, z1 });
   }
@@ -113,7 +247,7 @@ export function buildSnow(scene, quality) {
       if (blocked(x, z, 15) || Math.abs(x) > 148 || Math.abs(z) > 148) continue;
       if (ROADS.some(([rx0, rz0, rx1, rz1]) => x + hw / 2 + 2 > rx0 && x - hw / 2 - 2 < rx1 && z + hd / 2 + 2 > rz0 && z - hd / 2 - 2 < rz1)) continue;
       if (Math.hypot((x - 62) / 1.25, z - 18) < 58) continue; // not on the frozen lake
-      house(x, z, hw, hd, pick(WALLS), pick(ROOFS), rnd() < 0.25 ? 7.2 : 3.8);
+      house(x, z, hw, hd, pick(WALLS), pick(ROOFS), rnd() < 0.78 ? 2 : 1);
     }
   }
   town(-95, 95, 24, 54);      // 雪松镇 SW
@@ -122,7 +256,7 @@ export function buildSnow(scene, quality) {
   town(38, 118, 16, 44);       // 农场 S
   town(-118, -28, 14, 42);     // 车站 W
   // castle NW: keep + 4 towers (enterable keep)
-  house(-133, -108, 34, 26, 0xb8bcc4, 0x4a5a72, 8.5); // west of the road, not on it
+  house(-133, -108, 34, 26, 0xb8bcc4, 0x4a5a72, 2, 3.6); // west of the road, not on it
   for (const [tx, tz] of [[-150, -124], [-116, -124], [-150, -92], [-116, -92]]) {
     B(tx, tz).add(CYL10, mat4(tx, 6, tz, 0, 0, 0, 4.2, 12, 4.2), 0xaab0ba);
     B(tx, tz).add(CONE7, mat4(tx, 14.5, tz, 0, 0, 0, 5.2, 5, 5.2), 0x3a4a66);
@@ -133,7 +267,7 @@ export function buildSnow(scene, quality) {
   for (let i = 0; i < 22; i++) { const x = (rnd() - 0.5) * 290, z = (rnd() - 0.5) * 290;
     if (blocked(x, z, 13) || Math.hypot((x - 62) / 1.25, z - 18) < 56) continue;
     if (ROADS.some(([rx0, rz0, rx1, rz1]) => x + 9 > rx0 && x - 9 < rx1 && z + 8 > rz0 && z - 8 < rz1)) continue;
-    house(x, z, 12 + rnd() * 6, 10 + rnd() * 5, pick(WALLS), pick(ROOFS)); }
+    house(x, z, 12 + rnd() * 6, 10 + rnd() * 5, pick(WALLS), pick(ROOFS), rnd() < 0.45 ? 2 : 1); }
 
   // pine forest + rocks + snowmen (never inside a house: room centres are far enough
   // from partition solids that blocked() alone let a boulder spawn sealing a room)
