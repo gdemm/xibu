@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { buildMap, moveEntity } from './map.js';
 import { buildIsland } from './island.js?v=20261216b';
 import { buildNeonBay } from './neonbay.js?v=20261216b';
-import { buildSnow } from './snow.js?v=20261216b';
+import { buildSnow } from './snow.js?v=20261216c';
 import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js';
 import { createBotMesh, updateBot, eyeOf } from './bots.js';
 import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js';
