@@ -16,6 +16,19 @@
 #bubble{position:fixed;z-index:6;pointer-events:none;background:#fffdf8;color:#6b4423;border-radius:12px;padding:4px 10px;font-size:13px;transform:translate(-50%,-100%);box-shadow:0 3px 10px rgba(90,50,20,.18);opacity:0;transition:opacity .25s;white-space:nowrap}
 #bubble:after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fffdf8;border-bottom:0}
 input[type=range]{accent-color:#ff9e57;width:64px}
+#nuts{font-weight:700;color:#8a5a1e}
+#idlePanel{position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,92vw);max-height:86vh;overflow:auto;background:rgba(255,251,244,.96);border:1px solid rgba(150,100,60,.3);border-radius:20px;padding:18px;color:#6b4423;box-shadow:0 12px 40px rgba(90,50,20,.3);display:none}
+#idlePanel.open{display:block}
+#idlePanel h2{margin:0 0 4px;font-size:19px}#idlePanel .sub{font-size:12px;opacity:.75;margin-bottom:10px}
+#idlePanel .lvbar{height:8px;background:#ead9c4;border-radius:99px;overflow:hidden;margin:6px 0 14px}
+#idlePanel .lvbar em{display:block;height:100%;background:linear-gradient(90deg,#ffb86b,#ff8fab);border-radius:99px}
+.upg{display:flex;gap:10px;align-items:center;background:#fff8ec;border:1px solid rgba(150,100,60,.18);border-radius:14px;padding:10px 12px;margin-bottom:9px}
+.upg .ic{font-size:26px}.upg .tx{flex:1}.upg b{font-size:14px}.upg small{display:block;font-size:11px;opacity:.72;margin-top:2px}
+.upg button{background:#ffb86b;color:#fff;border:0;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.upg button:disabled{background:#d8c6ac;cursor:default}
+#idleClose{float:right;background:none;border:0;font-size:20px;cursor:pointer;color:#6b4423}
+.floatNut{position:fixed;z-index:8;pointer-events:none;font-weight:800;color:#b5761e;text-shadow:0 1px 0 #fff;transform:translate(-50%,-50%);animation:floatUp 1.15s ease-out forwards;font-size:16px}
+@keyframes floatUp{to{transform:translate(-50%,-190%);opacity:0}}
 @media(max-width:640px){#title{display:none}#card{bottom:104px;min-width:140px;padding:8px 11px}.bar button{padding:6px 10px;font-size:13px}}
 
 #gate{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:radial-gradient(120% 90% at 50% 25%,rgba(255,246,228,.92),rgba(238,214,178,.94) 70%,rgba(216,186,146,.96));transition:opacity .45s}
@@ -38,7 +51,7 @@ input[type=range]{accent-color:#ff9e57;width:64px}
 <div class="bar" id="top">
  <span class="pill hamOnly">仓鼠 <b id="cnt">5</b> 只 <input id="num" type="range" min="1" max="20" value="5"></span>
  <button class="hamOnly" id="feed">撒瓜子</button><button class="hamOnly" id="call">呼叫</button><button class="hamOnly" id="pet">摸摸</button>
- <button class="hamOnly" id="follow">跟随</button><button id="parrotBtn">鹦鹉小屋</button><button id="gateBtn">动物园入口</button><button id="lamp">关灯</button><button id="speed">1×</button>
+ <button class="hamOnly" id="follow">跟随</button><button class="parrotOnly" id="parrotFeed" style="display:none">🌾 喂食</button><button class="parrotOnly" id="parrotSound" style="display:none">🔊 叫声</button><button id="parrotBtn">鹦鹉小屋</button><button id="gateBtn">动物园入口</button><button id="lamp">关灯</button><button id="speed">1×</button><span class="pill" id="nuts">🌰 0</span><button id="idleBtn">🛒 升级</button>
 </div>
 <div id="card"><b id="cname">团团</b><div class="sub" id="csub"></div>
  <div class="meter">饱腹<i><em id="mfood"></em></i></div>
@@ -46,14 +59,23 @@ input[type=range]{accent-color:#ff9e57;width:64px}
  <div class="meter">心情<i><em id="mmood"></em></i></div></div>
 <div class="bar" id="bottom"><span class="pill" id="status">欢迎来到动物园，先选一间小屋</span></div>
 <div id="bubble"></div>
+<div id="idlePanel">
+ <button id="idleClose">✕</button>
+ <h2>动物园放置经营</h2>
+ <div class="sub" id="idleSub">动物们自己活动就能赚坚果，离线也会攒。</div>
+ <b id="idleLv">Lv.1 动物园</b> <span class="sub" id="idleRate"></span>
+ <div class="lvbar"><em id="idleLvBar" style="width:0%"></em></div>
+ <div id="idleUpgs"></div>
+ <div class="sub">点仓鼠/鹦鹉 +1🌰 · 喂食 +5🌰 · 下蛋 +10🌰 · 破壳 +50🌰 · 进度自动保存</div>
+</div>
 <div id="gate">
  <h1>动物园</h1>
- <p>两个独立空间，选一间进去看看</p>
+ <p>放置经营 · 两个独立空间，动物自己赚坚果，离线也攒</p>
  <div class="cards">
   <button class="card" id="enterHamster"><span class="ico">🐹</span><b>仓鼠小屋</b>
    <span>5 只仓鼠 · 跑轮、瓜子、小屋、隧道<br>点仓鼠选中，点地面让它跑过去</span><em>进入仓鼠小屋</em></button>
   <button class="card parrot" id="enterParrot"><span class="ico">🦜</span><b>鹦鹉小屋</b>
-   <span>3 只鹦鹉 · 栖架、秋千、繁殖小屋<br>会在栖架之间飞来飞去</span><em>进入鹦鹉小屋</em></button>
+   <span>3 只鹦鹉 · 栖架、秋千、繁殖小屋<br>点「喂食」啄谷粒 · 还会下蛋孵小鹦鹉</span><em>进入鹦鹉小屋</em></button>
  </div>
 </div>
 
@@ -185,10 +207,10 @@ function obstacle(x,z,r){obstacles.push({x,z,r})}
 // 跑轮（右后）
 const wheel=new THREE.Group();wheel.position.set(4.7,0,-2.8);scene.add(wheel);
 const wheelSpin=new THREE.Group();wheelSpin.position.set(0,1.15,0);wheel.add(wheelSpin);
-(function(){const rim=mesh(new THREE.TorusGeometry(1.05,.09,12,40),M(0xff9e7a,.5),0,0,0,wheelSpin);
- const track=mesh(new THREE.CylinderGeometry(1.02,1.02,.34,40,1,true),new THREE.MeshStandardMaterial({color:0xe8a37c,roughness:.55,side:THREE.DoubleSide}),0,0,-.02,wheelSpin);track.rotation.x=Math.PI/2;
- const disc=mesh(new THREE.CircleGeometry(1.02,36),new THREE.MeshStandardMaterial({color:0xffd9c2,transparent:true,opacity:.45,side:THREE.DoubleSide,roughness:.4}),0,0,-.16,wheelSpin);
- for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const bar=mesh(new THREE.BoxGeometry(.07,.16,.3),M(0xffb08a,.5),Math.cos(a)*.98,Math.sin(a)*.98,-.02,wheelSpin);bar.rotation.z=a}
+(function(){for(const rz of[-.48,.48])mesh(new THREE.TorusGeometry(1.05,.08,12,40),M(0xff9e7a,.5),0,0,rz,wheelSpin);
+ const track=mesh(new THREE.CylinderGeometry(1.02,1.02,.96,40,1,true),new THREE.MeshStandardMaterial({color:0xe8a37c,roughness:.55,side:THREE.DoubleSide}),0,0,0,wheelSpin);track.rotation.x=Math.PI/2;
+ const disc=mesh(new THREE.CircleGeometry(1.02,36),new THREE.MeshStandardMaterial({color:0xffd9c2,transparent:true,opacity:.45,side:THREE.DoubleSide,roughness:.4}),0,0,-.48,wheelSpin);
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const bar=mesh(new THREE.BoxGeometry(.07,.16,.9),M(0xffb08a,.5),Math.cos(a)*.98,Math.sin(a)*.98,0,wheelSpin);bar.rotation.z=a}
  mesh(new THREE.SphereGeometry(.16,16,12),M(0xe07a4e),0,0,.05,wheelSpin);
  const legL=mesh(new THREE.CylinderGeometry(.06,.06,1.35),M(0x9a9aa2,.4),-.55,.55,-.3,wheel);legL.rotation.z=.35;
  const legR=mesh(new THREE.CylinderGeometry(.06,.06,1.35),M(0x9a9aa2,.4),.55,.55,-.3,wheel);legR.rotation.z=-.35;
@@ -200,7 +222,7 @@ const bowlPos=new THREE.Vector3(3.1,0,2.3);
  for(let i=0;i<26;i++){const s=mesh(new THREE.SphereGeometry(.075,10,8),M(pick([0x8a6a42,0xd9c9a8,0x6e5232])),bowlPos.x+R(-.4,.4),.36,bowlPos.z+R(-.4,.4));s.scale.set(1.5,.7,.9);s.rotation.y=R(0,3)}
  obstacle(bowlPos.x,bowlPos.z,.8);})();
 // 水壶（食盆右边，落地支架，不挂玻璃）
-const bottlePos=new THREE.Vector3(4.55,0,2.55);
+const bottlePos=new THREE.Vector3(5.3,0,3.2);
 (function(){mesh(new THREE.CylinderGeometry(.3,.36,.1,18),M(0x9a9aa2,.4),bottlePos.x,.05,bottlePos.z);
  mesh(new THREE.CylinderGeometry(.045,.045,1.25),M(0x9a9aa2,.4),bottlePos.x+.22,.65,bottlePos.z);
  const bot=mesh(new THREE.CylinderGeometry(.21,.21,.85,18),new THREE.MeshPhysicalMaterial({color:0xa8d8f0,transparent:true,opacity:.65,roughness:.15}),bottlePos.x,.92,bottlePos.z);
@@ -209,9 +231,9 @@ const bottlePos=new THREE.Vector3(4.55,0,2.55);
  mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshPhysicalMaterial({color:0x9fd4f5,transparent:true,opacity:.8}),bottlePos.x-.2,.24,bottlePos.z);
  obstacle(bottlePos.x,bottlePos.z,.55);})();
 // 隧道（中后，横放）
-(function(){const tube=mesh(new THREE.CylinderGeometry(.52,.52,2.6,22,1,true),new THREE.MeshStandardMaterial({color:0xa8d8a8,roughness:.6,side:THREE.DoubleSide}),-.4,.52,-3.2);
+(function(){const tube=mesh(new THREE.CylinderGeometry(.66,.66,2.6,26,1,true),new THREE.MeshStandardMaterial({color:0xa8d8a8,roughness:.6,side:THREE.DoubleSide}),-.4,.66,-3.2);
  tube.rotation.z=Math.PI/2;
- for(const dx of[-1.3,1.3]){const ring=mesh(new THREE.TorusGeometry(.52,.06,10,26),M(0x7fbf7f,.5),-.4+dx,.52,-3.2);ring.rotation.y=Math.PI/2}
+ for(const dx of[-1.3,1.3]){const ring=mesh(new THREE.TorusGeometry(.66,.06,10,30),M(0x7fbf7f,.5),-.4+dx,.66,-3.2);ring.rotation.y=Math.PI/2}
  obstacle(-.4,-3.2,1.0);})();
 // 平台 + 台阶（左墙）
 const platPos=new THREE.Vector3(-5.35,1.25,.9);
@@ -223,8 +245,8 @@ const platPos=new THREE.Vector3(-5.35,1.25,.9);
  obstacle(platPos.x,platPos.z,1.15);})();
 // 棉花窝（左前）
 const nestPos=new THREE.Vector3(-3.4,0,2.6);
-(function(){const ring=mesh(new THREE.TorusGeometry(.75,.3,14,28),M(0xdfae82,1),nestPos.x,.26,nestPos.z);ring.rotation.x=Math.PI/2;ring.scale.set(1,1,.75);
- for(let i=0;i<9;i++){const c=mesh(new THREE.SphereGeometry(R(.18,.3),12,10),M(0xf0ddc2,1),nestPos.x+R(-.45,.45),.3,nestPos.z+R(-.45,.45));c.scale.y=.6}
+(function(){const ring=mesh(new THREE.TorusGeometry(.78,.24,14,28),M(0xdfae82,1),nestPos.x,.2,nestPos.z);ring.rotation.x=Math.PI/2;ring.scale.set(1,1,.7);
+ for(let i=0;i<9;i++){const c=mesh(new THREE.SphereGeometry(R(.18,.28),12,10),M(0xf0ddc2,1),nestPos.x+R(-.45,.45),.16,nestPos.z+R(-.45,.45));c.scale.y=.45}
  obstacle(nestPos.x,nestPos.z,.95);})();
 // 磨牙棒 + 小球 + 散落瓜子
 for(let i=0;i<4;i++){const st=mesh(new THREE.CylinderGeometry(.06,.06,.8),M(0xb08954),R(-2,2),.07,R(.5,3));st.rotation.set(Math.PI/2,0,R(0,3))}
@@ -250,7 +272,7 @@ for(const gx of[-3.4,1.8]){const streak=new THREE.Mesh(new THREE.PlaneGeometry(.
   new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.1,depthWrite:false}));
  streak.position.set(gx,.58,4.59);streak.rotation.z=.45;scene.add(streak)}
 // 隧道波纹环
-for(let i=0;i<11;i++){const ring=mesh(new THREE.TorusGeometry(.53,.022,8,26),M(0x8fbf8f,.55),-1.55+i*.23,.52,-3.2);ring.rotation.y=Math.PI/2}
+for(let i=0;i<11;i++){const ring=mesh(new THREE.TorusGeometry(.67,.022,8,30),M(0x8fbf8f,.55),-1.55+i*.23,.66,-3.2);ring.rotation.y=Math.PI/2}
 // 窝纤维
 for(let i=0;i<46;i++){const a=R(0,6.28),rr=R(.45,.85);
  const f=mesh(new THREE.CylinderGeometry(.014,.02,R(.3,.6),5),M(pick([0xffe2cc,0xf7cfae,0xfff0e0]),1),
@@ -258,7 +280,7 @@ for(let i=0;i<46;i++){const a=R(0,6.28),rr=R(.45,.85);
 
 /* ---------- 仓鼠模型（原创） ---------- */
 const NAMES=["团团","糯米","瓜子","奶茶","布丁","芝麻","花生","汤圆","可可","雪球","栗子","豆豆","年糕","芋圆","麻薯","核桃","奶酪","丸子","小麦","棉花"];
-const COATS=[[0xc98f56,0xf2e2c4],[0xe9dfca,0xdccbb0],[0x7d5c3a,0xd6bfa0],[0xc47a3e,0xf0dcba],[0x9b968e,0xe2dcd2],[0x54402c,0xc2a37c],[0xdca96c,0xf6e8cc],[0xb57f5e,0xeed6bc]];
+const COATS=[[0xc98f56,0xf2e2c4],[0xe9dfca,0xdccbb0],[0x7d5c3a,0xd6bfa0],[0xc47a3e,0xf0dcba],[0x2b2622,0x55483c],[0x9b968e,0xe2dcd2],[0x54402c,0xc2a37c],[0xdca96c,0xf6e8cc],[0xb57f5e,0xeed6bc]];
 const PERSON=["吃货","夜猫子","好奇宝宝","爱睡觉","运动健将","粘人精","囤货狂","胆小鬼"];
 function blobGeo(w,h,l,rearWide=.16,flatBottom=.22){
  const geo=new THREE.SphereGeometry(1,38,26),pos=geo.attributes.position,v=new THREE.Vector3();
@@ -341,7 +363,7 @@ function buildHamster(coat){
   const inner=mesh(innerGeo,new THREE.MeshPhysicalMaterial({color:0xc08d8a,roughness:.65,clearcoat:.2}),0,.07,.045,ear);
   inner.castShadow=false;ears.push(ear)}
  // 胡须
- const whiskers=new THREE.Group();head.add(whiskers);
+ const whiskers=new THREE.Group();whiskers.userData.noBBox=true;head.add(whiskers);
  const whiskerMat=new THREE.MeshBasicMaterial({color:0xf5efe4,transparent:true,opacity:.42});
  for(const sd of[-1,1])for(let i=0;i<5;i++){
   const y0=-.05+i*.026,spread=.36+i*.07;
@@ -390,7 +412,14 @@ const PARROT_SPOTS=[
  {x:6.85,y:2.98,z:-1.55,face:.5},{x:11.75,y:2.98,z:-1.55,face:-.5},
  {x:7.0,y:1.78,z:.75,face:.35},{x:11.6,y:1.78,z:.75,face:-.35},
  {x:9.3,y:3.62,z:-3.55,face:0},{x:12.2,y:1.15,z:2.75,face:-.7},
+ {x:6.6,y:1.78,z:.75,face:.3},{x:7.95,y:1.78,z:.75,face:.15},{x:9.3,y:1.78,z:.75,face:0},
+ {x:10.65,y:1.78,z:.75,face:-.15},{x:12.0,y:1.78,z:.75,face:-.3},
 ];
+const PARROT_FEED_SPOTS=[6,7,8,9,10],PARROT_BOWL={x:9.3,y:1.52,z:1.38};
+const PARROT_NEST={x:9.3,y:3.18,z:-3.28};
+let parrotFeedSeed=null,parrotFeedHit=null;const parrotFallingSeeds=[];
+const parrotEggs=[],parrotBabies=[],parrotShells=[];
+let parrotEggTimer=30,parrotMotherIdx=0; // 首蛋约30秒，之后50-80秒一颗
 function featherMat(c){return new THREE.MeshPhysicalMaterial({color:c,roughness:.82,sheen:.8,sheenRoughness:.5,sheenColor:new THREE.Color(0xffffff)})}
 function buildParrot(cfg){
  const g=new THREE.Group(),body=new THREE.Group();g.add(body);
@@ -524,6 +553,20 @@ function buildParrot(cfg){
  mesh(new THREE.TorusGeometry(.24,.035,8,24),perchM,0,.08,.45,nest);
  const peg=mesh(new THREE.CylinderGeometry(.04,.04,.55),perchM,0,-.28,.62,nest);peg.rotation.x=Math.PI/2;
  for(const sd of[-1,1])mesh(new THREE.CylinderGeometry(.025,.025,.5),barM,sd*.4,.82,-.3,nest);
+ // 开放鸟窝（繁殖小屋下方，蛋和小鹦鹉看得见；支架连到小屋不悬空）
+ {
+  const nestG=new THREE.Group();nestG.position.set(PARROT_NEST.x,PARROT_NEST.y-.14,PARROT_NEST.z);scene.add(nestG);
+  for(const sd of[-1,1]){const br=mesh(new THREE.CylinderGeometry(.035,.035,.95),perchM,sd*.34,.28,-.34,nestG);
+   br.rotation.x=.85}
+  const bowlN=mesh(new THREE.SphereGeometry(.62,20,14),M(0xb08a56,.95),0,0,0,nestG);
+  bowlN.scale.set(1,.42,1);
+  const ringN=mesh(new THREE.TorusGeometry(.55,.11,10,26),M(0xc9a86a,1),0,.16,0,nestG);
+  ringN.rotation.x=Math.PI/2;ringN.scale.z=.55;
+  for(let i=0;i<26;i++){const a=R(0,6.28);
+   const straw=mesh(new THREE.CylinderGeometry(.014,.014,R(.3,.55)),M(pick([0xd9bc7e,0xbfa05e,0xe6d29a])),
+    Math.cos(a)*R(.3,.55),.18+R(0,.06),Math.sin(a)*R(.3,.55),nestG);
+   straw.rotation.set(R(-.6,.6),R(0,3),Math.PI/2+R(-.5,.5));straw.castShadow=false}
+ }
  // 秋千（吊绳 + 栖木，轻晃）
  parrotSwing=new THREE.Group();parrotSwing.position.set(CX-2.8,4.95,2.9);scene.add(parrotSwing);
  for(const sd of[-1,1])mesh(new THREE.CylinderGeometry(.016,.016,1.7),M(0xc9b18c,.9),sd*.42,-.85,0,parrotSwing);
@@ -546,6 +589,27 @@ function buildParrot(cfg){
  // 地面散落羽毛/谷粒
  for(let i=0;i<22;i++){const f=mesh(new THREE.SphereGeometry(.09,10,8),M(pick([0xa8d8a8,0xa8c8e8,0xf2e2a0,0xffffff]),1),CX+R(-3.9,3.9),.24,R(-4,4));f.scale.set(.5,.16,1.5);f.rotation.y=R(0,3);f.castShadow=false}
 
+ // 喂食台：落地支架 + 食盆（在下栖木正前方，点「喂食」时鹦鹉飞到下栖木啄食）
+ {
+  const feedG=new THREE.Group();feedG.position.set(PARROT_BOWL.x,0,PARROT_BOWL.z);scene.add(feedG);parrotFeedHit=feedG;
+  mesh(new THREE.CylinderGeometry(.42,.5,.1,20),woodP,0,.06,0,feedG);
+  mesh(new THREE.CylinderGeometry(.055,.07,1.28,12),perchM,0,.72,0,feedG);
+  mesh(new THREE.CylinderGeometry(.2,.13,.12,16),perchM,0,1.3,0,feedG);
+  const bowl=mesh(new THREE.CylinderGeometry(.58,.36,.3,24),new THREE.MeshPhysicalMaterial({color:0xffc98a,roughness:.35,clearcoat:.6}),0,1.42,0,feedG);
+  const rim=mesh(new THREE.TorusGeometry(.58,.045,10,28),new THREE.MeshPhysicalMaterial({color:0xf2a65a,roughness:.35,clearcoat:.6}),0,1.57,0,feedG);
+  rim.rotation.x=Math.PI/2;
+  parrotFeedSeed=new THREE.Group();parrotFeedSeed.position.set(0,1.56,0);feedG.add(parrotFeedSeed);
+  const mound=mesh(new THREE.SphereGeometry(.5,20,14),M(0xe3c078,.95),0,0,0,parrotFeedSeed);
+  mound.scale.set(1,.34,1);mound.castShadow=false;
+  for(let i=0;i<42;i++){const a=R(0,6.28),rr=R(0,.42);
+   const gr=mesh(new THREE.SphereGeometry(.045,8,6),M(pick([0xd9b96a,0xc4a24e,0xe8dcc4,0xa8c686])),Math.cos(a)*rr,.1+Math.max(0,.14-rr*.22)+R(0,.03),Math.sin(a)*rr,parrotFeedSeed);
+   gr.scale.set(1.5,.65,.9);gr.rotation.y=R(0,3);gr.castShadow=false}
+  // 谷穗斜插在盆边
+  for(let i=0;i<12;i++){const gr=mesh(new THREE.SphereGeometry(.05,8,6),M(0xe0bd72),.34+i*.012,1.62+i*.07,-.18-i*.008,feedG);
+   gr.scale.y=1.6;gr.rotation.z=-.35;gr.castShadow=false}
+  const stalk=mesh(new THREE.CylinderGeometry(.016,.02,.95),M(0xc9b18c,.9),.38,1.95,-.2,feedG);stalk.rotation.z=-.35;
+  parrotFeedSeed.scale.setScalar(.55);
+ }
  // 两屋门牌
  function houseSign(text,x,y,z,bg,parent=parrotScene){
   const tex=canvasTex(512,128,(c,w,h)=>{c.fillStyle=bg;c.fillRect(0,0,w,h);
@@ -567,13 +631,187 @@ function buildParrot(cfg){
   const model=buildParrot(cfg),spot=PARROT_SPOTS[cfg.spot];
   model.group.position.set(spot.x,spot.y,spot.z);model.group.rotation.y=spot.face;
   model.group.scale.setScalar(R(.95,1.05));scene.add(model.group);
-  parrots.push({...model,spot:cfg.spot,face:spot.face,timer:R(3,8),fly:null,phase:R(0,9),blinkT:R(1,4),preen:0,hop:0});
+  model.group.traverse(o=>o.userData.parrotName=cfg.name);
+  parrots.push({...model,spot:cfg.spot,face:spot.face,timer:R(3,8),fly:null,phase:R(0,9),blinkT:R(1,4),preen:0,hop:0,eatT:0,feedPending:false,incubateT:0,callT:R(5,16)});
  }
 })();
 scene=hamsterScene;
+function flyParrotTo(p,si,dur){
+ const spot=PARROT_SPOTS[si],from=p.group.position.clone();
+ p.fly={t:0,dur:dur||R(1.1,1.6),from,to:new THREE.Vector3(spot.x,spot.y,spot.z),
+  face:Math.atan2(spot.x-from.x,spot.z-from.z),spot:si};
+ p.spot=si;p.preen=0;
+}
+function sayParrot(p,text,sec=2.2){const el=$("bubble");el.textContent=p.name+"："+text;
+ el.style.opacity=1;bubbleTimer=sec;el._h=p}
+/* 鹦鹉叫声：WebAudio 合成（共振峰滤波+泛音+气声），无外部音频文件 */
+let parrotAudio=null,parrotMaster=null,parrotSoundOn=true;
+function ensureParrotAudio(){
+ if(!parrotAudio){
+  try{parrotAudio=new (window.AudioContext||window.webkitAudioContext)();
+   parrotMaster=parrotAudio.createGain();parrotMaster.gain.value=.5;
+   const comp=parrotAudio.createDynamicsCompressor();
+   parrotMaster.connect(comp);comp.connect(parrotAudio.destination)}catch(e){parrotAudio=null}
+ }
+ if(parrotAudio&&parrotAudio.state==="suspended")parrotAudio.resume();
+ return parrotAudio;
+}
+function parrotVoice(f0,f1,dur,vol=.16,rough=.5){
+ if(!parrotSoundOn||!parrotAudio||parrotAudio.state!=="running")return;
+ const ac=parrotAudio,t0=ac.currentTime+.01;
+ const out=ac.createGain();out.gain.setValueAtTime(0,t0);
+ out.gain.linearRampToValueAtTime(vol,t0+.018);
+ out.gain.setValueAtTime(vol,t0+dur*.55);
+ out.gain.exponentialRampToValueAtTime(.0008,t0+dur);
+ // 双共振峰，模拟鸟鸣腔体
+ const bp1=ac.createBiquadFilter();bp1.type="bandpass";bp1.frequency.value=2100;bp1.Q.value=1.1;
+ const bp2=ac.createBiquadFilter();bp2.type="peaking";bp2.frequency.value=3400;bp2.Q.value=2;bp2.gain.value=7;
+ bp1.connect(bp2);bp2.connect(out);out.connect(parrotMaster);
+ for(const [mul,g,wave] of [[1,1,"sawtooth"],[2,.38,"triangle"],[3,.14,"sine"]]){
+  const o=ac.createOscillator();o.type=wave;
+  o.frequency.setValueAtTime(f0*mul,t0);
+  o.frequency.exponentialRampToValueAtTime(Math.max(120,f1*mul),t0+dur);
+  // 颤音
+  const vib=ac.createOscillator();vib.frequency.value=28+R(0,14);
+  const vibG=ac.createGain();vibG.gain.value=f0*.035;
+  vib.connect(vibG);vibG.connect(o.frequency);vib.start(t0);vib.stop(t0+dur);
+  const og=ac.createGain();og.gain.value=g*(mul===1?rough:1);
+  o.connect(og);og.connect(bp1);o.start(t0);o.stop(t0+dur+.02);
+ }
+ // 气声噪声
+ const nb=ac.createBuffer(1,ac.sampleRate*dur,ac.sampleRate),nd=nb.getChannelData(0);
+ for(let i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*(1-i/nd.length);
+ const ns=ac.createBufferSource();ns.buffer=nb;
+ const nf=ac.createBiquadFilter();nf.type="bandpass";nf.frequency.value=3000;nf.Q.value=.8;
+ const ng=ac.createGain();ng.gain.value=vol*.16;
+ ns.connect(nf);nf.connect(ng);ng.connect(parrotMaster);ns.start(t0);
+}
+function parrotCall(kind="contact",p=null){
+ if(!parrotSoundOn)return;
+ const base=p&&p.name==="葵葵"?2500:p&&p.name==="蓝蓝"?3000:2750;
+ if(kind==="contact"){parrotVoice(base,base*1.28,.14,.13,.35);
+  setTimeout(()=>parrotVoice(base*1.15,base*.92,.16,.12,.35),170)}
+ else if(kind==="happy"){for(let i=0;i<5;i++)
+  setTimeout(()=>parrotVoice(base*R(1.05,1.3),base*R(1.25,1.5),.09,.13,.3),i*95)}
+ else if(kind==="squawk"){parrotVoice(base*1.05,base*.55,.34,.2,.85);
+  setTimeout(()=>parrotVoice(base*.95,base*.6,.26,.16,.8),300)}
+ else if(kind==="cluck"){parrotVoice(980,620,.16,.14,.6);
+  setTimeout(()=>parrotVoice(900,580,.14,.12,.6),190)}
+ else if(kind==="peep"){for(let i=0;i<3;i++)
+  setTimeout(()=>parrotVoice(4300,3600,.1,.1,.18),i*150)}
+ if(p)p.hop=Math.max(p.hop||0,.3);
+}
+function feedParrots(){
+ ensureParrotAudio();earnNuts(5,new THREE.Vector3(PARROT_BOWL.x,PARROT_BOWL.y,PARROT_BOWL.z));
+ setStatus("谷粒撒进食盆啦，鹦鹉们飞来吃！");
+ for(let i=0;i<30;i++){const sd=mesh(new THREE.SphereGeometry(.055,8,6),
+   M(pick([0xd9b96a,0xc4a24e,0xe8dcc4,0xa8c686])),
+   PARROT_BOWL.x+R(-.42,.42),R(3.4,4.6),PARROT_BOWL.z+R(-.42,.42),parrotScene);
+  sd.scale.set(1.5,.65,.9);sd.castShadow=false;parrotFallingSeeds.push({m:sd,vy:0})}
+ if(parrotFeedSeed)parrotFeedSeed.scale.setScalar(1.12);
+ const slot0=Math.max(0,Math.floor((PARROT_FEED_SPOTS.length-parrots.length)/2));
+ parrots.forEach((p,i)=>setTimeout(()=>{
+   const si=PARROT_FEED_SPOTS[Math.min(PARROT_FEED_SPOTS.length-1,slot0+i)];
+   if(p.fly||p.spot!==si)flyParrotTo(p,si,R(1.0,1.45));
+   p.feedPending=true;p.incubateT=0;
+   if(!p.fly){p.eatT=7;p.timer=9}
+   sayParrot(p,pick(["吃饭啦！","谷粒谷粒","我先吃！","啾啾~"]),1.8);parrotCall("happy",p);
+ },i*260));
+}
+const CHICK_CFG={
+ "青青":{name:"小青",main:0x8fd49a,chest:0xf7e08a,wing:0x58b368,tail:0x58b8b0,head:0xa8e0a0,beak:0xe8a878},
+ "蓝蓝":{name:"小蓝",main:0x8fc0e8,chest:0xf4f8fc,wing:0x5a9bd8,tail:0x5a8fd0,head:0xa8d0f0,beak:0xe0c8a0},
+ "葵葵":{name:"小葵",main:0xc0bab0,chest:0xd8d2c8,wing:0x9a948c,tail:0xa8a29a,head:0xf7e08a,cheek:0xf5a55c,crest:0xf7e08a,beak:0xd8bca0}};
+function layParrotEgg(){
+ if(parrotEggs.length>=3||parrots.length+parrotBabies.length>=5)return null;
+ const mother=parrots[parrotMotherIdx++%parrots.length];
+ const slot=parrotEggs.length+parrotBabies.length;
+ const off=[[-.24,0],[.24,.06],[0,-.26],[.05,.28]][slot%4];
+ const g=new THREE.Group();
+ g.position.set(PARROT_NEST.x+off[0],PARROT_NEST.y+.12,PARROT_NEST.z+off[1]);
+ parrotScene.add(g);
+ const shell=mesh(new THREE.SphereGeometry(.17,18,14),
+  new THREE.MeshPhysicalMaterial({color:0xfdf6e8,roughness:.35,clearcoat:.5}),0,0,0,g);
+ shell.scale.set(.85,1.18,.85);
+ const cracks=new THREE.Group();cracks.visible=false;g.add(cracks);
+ for(let i=0;i<4;i++){const cr=mesh(new THREE.BoxGeometry(.1,.014,.014),M(0x8a7a66),R(-.07,.07),R(.02,.13),.135,cracks);
+  cr.rotation.z=R(-.9,.9);cr.castShadow=false}
+ const egg={group:g,cracks,age:0,hatchAge:R(42,55),mother:mother.name,off};
+ parrotEggs.push(egg);
+ if(currentHouse==="parrot"){setStatus(mother.name+" 下了一颗蛋！在鸟窝里孵化中…");sayParrot(mother,"下蛋啦！",2.2);parrotCall("cluck",mother)}
+ spawnHearts(g.position.clone(),6,parrotScene);earnNuts(10,g.position.clone());
+ if(!mother.feedPending&&mother.eatT<=0&&
+    !parrots.some(o=>o!==mother&&(o.spot===4||(o.fly&&o.fly.spot===4)))){
+  flyParrotTo(mother,4,R(1.0,1.4));mother.incubateT=16}
+ return egg;
+}
+function hatchParrotEgg(egg){
+ const i=parrotEggs.indexOf(egg);if(i<0)return null;
+ parrotEggs.splice(i,1);
+ const cfg=CHICK_CFG[egg.mother]||CHICK_CFG["青青"];
+ const model=buildParrot(cfg);
+ model.group.position.copy(egg.group.position).y+=.02;
+ model.group.scale.setScalar(.38);model.group.rotation.y=R(-.3,.3);
+ parrotScene.add(model.group);
+ const baby={...model,age:0,growAge:50,phase:R(0,9),blinkT:R(1,3),mother:egg.mother};
+ parrotBabies.push(baby);
+ // 蛋壳两半留在窝边，慢慢消失
+ for(const sd of[-1,1]){
+  const half=mesh(new THREE.SphereGeometry(.17,16,10,0,Math.PI*2,0,Math.PI*.55),
+   new THREE.MeshPhysicalMaterial({color:0xfdf6e8,roughness:.4,side:THREE.DoubleSide,transparent:true}),
+   egg.group.position.x+sd*.2,egg.group.position.y-.02,egg.group.position.z+.12,parrotScene);
+  half.scale.set(.85,1.1,.85);half.rotation.z=sd*1.9;half.castShadow=false;
+  parrotShells.push({m:half,t:0})}
+ parrotScene.remove(egg.group);
+ if(currentHouse==="parrot"){setStatus("破壳啦！"+cfg.name+" 出生了，在窝里等喂食长大");sayParrot(baby,"啾啾啾！",2.4);parrotCall("peep");setTimeout(()=>parrotCall("contact",parrots.find(x=>x.name===egg.mother)),520)}
+ spawnHearts(model.group.position.clone(),9,parrotScene);earnNuts(50,model.group.position.clone());
+ return baby;
+}
+function updateParrotEggs(dt,t){
+ parrotEggTimer-=dt*(1+idleLvls.incubator*.35);
+ if(parrotEggTimer<=0){parrotEggTimer=R(50,80);layParrotEgg()}
+ for(const egg of parrotEggs.slice()){
+  egg.age+=dt*(1+idleLvls.incubator*.4);
+  const near=egg.hatchAge-egg.age;
+  egg.cracks.visible=near<10;
+  egg.group.rotation.z=near<10?Math.sin(t*9+egg.off[0]*9)*.14:Math.sin(t*1.4+egg.off[0]*9)*.03;
+  if(egg.age>=egg.hatchAge)hatchParrotEgg(egg);
+ }
+ for(let i=parrotShells.length-1;i>=0;i--){const sh=parrotShells[i];sh.t+=dt;
+  if(sh.t>7){sh.m.material.opacity=Math.max(0,1-(sh.t-7)/3);
+   if(sh.t>10){parrotScene.remove(sh.m);parrotShells.splice(i,1)}}}
+ for(const baby of parrotBabies.slice()){
+  baby.age+=dt;
+  const sc=.38+Math.min(1,baby.age/baby.growAge)*.26;
+  baby.group.scale.setScalar(sc);
+  baby.body.position.y=Math.abs(Math.sin(t*5+baby.phase))*.05;
+  baby.head.rotation.x=Math.sin(t*6+baby.phase)*.28-.1;
+  baby.head.rotation.y=Math.sin(t*1.7+baby.phase)*.5;
+  const flap=Math.max(0,Math.sin(t*2.4+baby.phase))>.82?Math.sin(t*22+baby.phase)*.7:0;
+  baby.wings[0].rotation.z=-.14-flap;baby.wings[1].rotation.z=.14+flap;
+  baby.blinkT-=dt;if(baby.blinkT<-.12)baby.blinkT=R(1.6,4);
+  baby.eyes.forEach(e=>e.scale.y=baby.blinkT<0?.12:1);
+  if(baby.age>=baby.growAge){
+   const taken=new Set(parrots.map(o=>o.fly?o.fly.spot:o.spot));
+   const free=[0,1,2,3,4,5].filter(x=>!taken.has(x));
+   if(free.length){
+    parrotBabies.splice(parrotBabies.indexOf(baby),1);
+    const grown={...baby,spot:free[0],face:0,timer:R(4,9),fly:null,preen:0,hop:.35,
+     eatT:0,feedPending:false,incubateT:0,growScale:.8};
+    parrots.push(grown);
+    flyParrotTo(grown,pick(free),R(1.1,1.5));
+    if(currentHouse==="parrot"){setStatus(baby.name+" 长大啦，飞出鸟窝加入鹦鹉小屋！");sayParrot(grown,"我会飞啦！",2.2);parrotCall("squawk",grown)}
+    spawnHearts(grown.group.position.clone(),8,parrotScene);
+   }
+  }
+ }
+}
 function updateParrots(dt,t){
  if(parrotSwing)parrotSwing.rotation.x=Math.sin(t*.9)*.09;
  for(const p of parrots){
+  p.callT-=dt;
+  if(p.callT<=0){p.callT=R(7,20);
+   if(!p.fly&&Math.random()<.75)parrotCall(Math.random()<.18?"squawk":"contact",p)}
   p.blinkT-=dt;if(p.blinkT<-.12)p.blinkT=R(1.8,4.5);
   const eyeOpen=p.blinkT<0?.12:1;p.eyes.forEach(e=>e.scale.y=eyeOpen);
   if(p.fly){
@@ -585,30 +823,36 @@ function updateParrots(dt,t){
    p.wings[0].rotation.z=-.25-flap;p.wings[1].rotation.z=.25+flap;
    p.body.rotation.x=.55;p.tail.rotation.x=-.25;
    p.head.rotation.x=-.3;
-   if(k>=1){p.fly=null;p.timer=R(4,10);p.hop=.35}
+   if(k>=1){p.fly=null;p.hop=.35;if(p.feedPending){p.feedPending=false;p.eatT=7;p.timer=9;spawnHearts(p.group.position.clone().add(new THREE.Vector3(0,.5,0)),5,parrotScene);sayParrot(p,pick(["咔嚓咔嚓","好吃！","再来一点"]),1.8)}else p.timer=R(4,10)}
   }else{
-   p.timer-=dt;
-   if(p.timer<=0){
+   if(p.eatT>0){p.eatT-=dt;p.timer=Math.max(p.timer,2.5);
+    if(p.eatT<=0&&parrotFeedSeed&&!parrots.some(o=>o.eatT>0||o.feedPending))parrotFeedSeed.scale.setScalar(.55)}
+   else if(p.incubateT>0){p.incubateT-=dt;p.timer=Math.max(p.timer,2.5)}
+   else p.timer-=dt;
+   if(p.timer<=0&&p.eatT<=0&&p.incubateT<=0){
     const taken=new Set(parrots.filter(o=>o!==p).map(o=>o.fly?o.fly.spot:o.spot));
-    const free=PARROT_SPOTS.map((_,i)=>i).filter(i=>i!==p.spot&&!taken.has(i));
+    const free=PARROT_SPOTS.map((_,i)=>i).filter(i=>i<6&&i!==p.spot&&!taken.has(i));
     if(free.length&&Math.random()<.75){
-     const si=pick(free),spot=PARROT_SPOTS[si],cur=PARROT_SPOTS[p.spot];
-     p.fly={t:0,dur:R(1.1,1.6),from:new THREE.Vector3(cur.x,cur.y,cur.z),
-      to:new THREE.Vector3(spot.x,spot.y,spot.z),face:Math.atan2(spot.x-cur.x,spot.z-cur.z),spot:si};
-     p.spot=si;
+     flyParrotTo(p,pick(free));
     }else{p.timer=R(2.5,6);p.preen=R(1.2,2.2);if(Math.random()<.5)p.hop=.35}
    }
    // 栖息动画：呼吸、点头、歪头、理毛、尾巴轻摆、偶尔小跳
    const bob=Math.sin(t*2.2+p.phase)*.015;
    p.hop=Math.max(0,p.hop-dt);
    const hopY=p.hop>0?Math.sin((.35-p.hop)/.35*Math.PI)*.14:0;
-   p.body.position.y=bob+hopY;
-   p.body.rotation.x=Math.sin(t*1.6+p.phase)*.04;
-   p.wings[0].rotation.z+=(-.14-p.wings[0].rotation.z)*Math.min(1,dt*6);
-   p.wings[1].rotation.z+=(.14-p.wings[1].rotation.z)*Math.min(1,dt*6);
+   const eating=p.eatT>0,peck=eating?Math.max(0,Math.sin(t*6.5+p.phase*2)):0;
+   const incubating=p.incubateT>0&&!eating;
+   p.body.position.y=bob+hopY+(incubating?-.13:0);
+   p.body.rotation.x=eating?.16+peck*.15:incubating?.18:Math.sin(t*1.6+p.phase)*.04;
+   if(p.growScale)p.group.scale.setScalar(p.group.scale.x+(p.growScale-p.group.scale.x)*Math.min(1,dt*1.2));
+   p.wings[0].rotation.z+=(((incubating?-.42:-.14))-p.wings[0].rotation.z)*Math.min(1,dt*6);
+   p.wings[1].rotation.z+=(((incubating?.42:.14))-p.wings[1].rotation.z)*Math.min(1,dt*6);
    p.tail.rotation.x=Math.sin(t*2.6+p.phase)*.09;
    p.preen=Math.max(0,p.preen-dt);
-   if(p.preen>0){p.head.rotation.y=Math.sin(t*7+p.phase)*.5+1.9;p.head.rotation.x=.75}
+   if(incubating){p.head.rotation.y=Math.sin(t*.9+p.phase)*.3;p.head.rotation.x=.42+Math.sin(t*2.2+p.phase)*.06;p.head.rotation.z=0}
+   else if(eating){p.head.rotation.y=Math.sin(t*2.2+p.phase)*.12;p.head.rotation.x=.18+peck*.52;p.head.rotation.z=0;
+    if(Math.random()<dt*.35)spawnHearts(p.group.position.clone().add(new THREE.Vector3(0,.6,0)),2,parrotScene)}
+   else if(p.preen>0){p.head.rotation.y=Math.sin(t*7+p.phase)*.5+1.9;p.head.rotation.x=.75}
    else{
     p.head.rotation.y=Math.sin(t*.8+p.phase)*.55;
     p.head.rotation.x=Math.sin(t*3.4+p.phase)*.1+(Math.sin(t*.53+p.phase)>0.86?.35:0);
@@ -623,24 +867,65 @@ function updateParrots(dt,t){
 }
 
 /* ---------- 行为 ---------- */
-const hamsters=[];let selected=null,speedMul=1,night=false,bubbleTimer=0;
+const hamsters=[];let selected=null,speedMul=1,night=false,bubbleTimer=0,idleOfflineGain=0;
+const COLLIDERS=[
+ {kind:"rect",x1:-5.65,x2:-3.35,z1:-3.65,z2:-1.75,exempt:[]},              // 小屋
+ {kind:"circle",x:4.7,z:-2.8,r:1.08,exempt:["wheel"],exemptNext:["wheel"]},                    // 跑轮
+ {kind:"circle",x:bowlPos.x,z:bowlPos.z,r:.55,exempt:["eat","drink"]},            // 食盆
+ {kind:"circle",x:bottlePos.x,z:bottlePos.z,r:.4,exempt:["drink","eat"]},       // 水壶
+ {kind:"rect",x1:-1.72,x2:.92,z1:-3.86,z2:-2.54,exempt:["tunnel"]}, // 隧道
+ {kind:"rect",x1:-6.3,x2:-4.4,z1:-.2,z2:2.0,exempt:[]},                   // 平台
+ {kind:"rect",x1:-4.58,x2:-3.72,z1:1.2,z2:2.9,exempt:[]},                 // 台阶
+ {kind:"circle",x:nestPos.x,z:nestPos.z,r:.82,exempt:["nest","sleep"],exemptNext:["nest","sleep"]},   // 棉花窝
+ {kind:"circle",x:.8,z:1.2,r:.3,exempt:[]},                               // 小球
+];
+function pointBlocked(x,z,pad=.34){
+ return COLLIDERS.some(c=>c.kind==="circle"
+  ?Math.hypot(x-c.x,z-c.z)<c.r+pad
+  :(x>c.x1-pad&&x<c.x2+pad&&z>c.z1-pad&&z<c.z2+pad))}
+function resolveColliders(h){
+ const pos=h.group.position,rad=.34;
+ for(const c of COLLIDERS){
+  if(c.exempt.includes(h.state)||(c.exemptNext||[]).includes(h.next))continue;
+  if(c.kind==="circle"){
+   let dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz),min=c.r+rad;
+   if(d<min){if(d<.001){dx=-1;dz=0;d=1}pos.x=c.x+dx/d*min;pos.z=c.z+dz/d*min}
+  }else{
+   const nx=clamp(pos.x,c.x1,c.x2),nz=clamp(pos.z,c.z1,c.z2);
+   let dx=pos.x-nx,dz=pos.z-nz,d=Math.hypot(dx,dz);
+   if(d<rad){
+    if(d>.001){pos.x=nx+dx/d*rad;pos.z=nz+dz/d*rad}
+    else{const pl=pos.x-c.x1,pr=c.x2-pos.x,pb=pos.z-c.z1,pf=c.z2-pos.z,m=Math.min(pl,pr,pb,pf);
+     if(m===pl)pos.x=c.x1-rad;else if(m===pr)pos.x=c.x2+rad;
+     else if(m===pb)pos.z=c.z1-rad;else pos.z=c.z2+rad}
+   }
+  }
+ }
+}
+function busyWith(h,states){return hamsters.some(o=>o!==h&&(states.includes(o.state)||states.includes(o.next)))}
+function eatSpot(h){
+ const slots=[[-1.02,0],[-.88,-.58],[-.88,.58],[-.38,-.98],[-.38,.98]];
+ const [dx,dz]=slots[h.i%slots.length];
+ return {x:bowlPos.x+dx,z:bowlPos.z+dz,face:Math.atan2(-dx,-dz),
+  via:[{x:bowlPos.x+dx*1.75,z:bowlPos.z+dz*1.75}]};
+}
 const SPOTS={
- bowl:{x:bowlPos.x-.95,z:bowlPos.z+.15,face:Math.PI/2},
- bottle:{x:bottlePos.x-.55,z:bottlePos.z,face:Math.PI/2},
+ bowl:{x:bowlPos.x-1.02,z:bowlPos.z,face:Math.PI/2},
+ bottle:{x:bottlePos.x-.95,z:bottlePos.z,face:Math.PI/2},
  wheel:{x:4.7,z:-1.55,face:Math.PI},
  nest:{x:nestPos.x,z:nestPos.z,face:R(0,6)},
  house:{x:-4.5,z:-1.15,face:Math.PI},
  tunnelL:{x:-2.15,z:-3.2,face:Math.PI/2},tunnelR:{x:1.35,z:-3.2,face:-Math.PI/2},
 };
 function freeSpot(){for(let i=0;i<30;i++){const x=R(-5.7,5.7),z=R(-3.7,3.8);
- if(obstacles.every(o=>Math.hypot(x-o.x,z-o.z)>o.r+.35))return{x,z}}return{x:0,z:0}}
+ if(!pointBlocked(x,z,.42))return{x,z}}return{x:0,z:0}}
 function say(h,text,sec=2.2){if(h!==selected&&Math.random()<.6)return;
  const el=$("bubble");el.textContent=h.name+"："+text;el.style.opacity=1;bubbleTimer=sec;el._h=h}
 function setStatus(t){$("status").textContent=t}
 function addHamster(i){
  const coat=COATS[i%COATS.length],model=buildHamster(coat);
  const p=freeSpot();model.group.position.set(p.x,0,p.z);model.group.scale.setScalar(R(.94,1.14));hamsterScene.add(model.group);
- const h={...model,name:NAMES[i%NAMES.length],person:pick(PERSON),i,
+ const h={...model,name:coat[0]===0x2b2622?"煤球":NAMES[i%NAMES.length],person:pick(PERSON),i,
   state:"idle",timer:R(.5,2),target:null,face:R(0,6.28),speed:R(.72,1.05),
   hunger:R(35,85),energy:R(45,95),mood:R(55,95),cheeks:0,phase:R(0,9),partner:null,baseY:0,actT:0,gait:R(0,6),blinkT:R(1,4),earT:R(1,5),lean:0,pose:{pitch:0,roll:0,y:0,headPitch:0,headYaw:0,earFlat:0,curl:0,sit:0}};
  model.group.traverse(o=>o.userData.h=h);hamsters.push(h);return h;
@@ -651,12 +936,18 @@ function select(h){selected=h;if(!h)return;
  $("cname").textContent=h.name;$("csub").textContent=h.person+" · "+stateText(h);
  say(h,pick(["吱！","看我看我","有瓜子吗","摸摸头"]),1.8)}
 function stateText(h){return {idle:"发呆中",walk:"散步中",eat:"吃瓜子",drink:"喝水",wheel:"跑轮健身",sleep:"睡觉",groom:"洗脸梳理",social:"和朋友玩",dig:"刨木屑",stand:"站起来侦查",tunnel:"钻隧道",nest:"窝里打滚",pet:"被摸摸"}[h.state]||h.state}
-function goTo(h,x,z,next,face){h.target={x:clamp(x,-5.9,5.9),z:clamp(z,-3.9,3.95)};h.next=next;h.nextFace=face;h.state="walk"}
+function goTo(h,x,z,next,face,via){h.queue=(via||[]).map(v=>({x:clamp(v.x,-5.9,5.9),z:clamp(v.z,-3.9,3.95)}));
+ h.target=h.queue.length?h.queue.shift():{x:clamp(x,-5.9,5.9),z:clamp(z,-3.9,3.95)};
+ h.finalTarget={x:clamp(x,-5.9,5.9),z:clamp(z,-3.9,3.95)};h.next=next;h.nextFace=face;h.state="walk";h.walkT=0}
 function decide(h){
  const r=Math.random();
  const hungry=h.hunger<45,tired=h.energy<35;
- if(tired&&r<.75){const s=Math.random()<.6?SPOTS.nest:SPOTS.house;goTo(h,s.x+R(-.2,.2),s.z+R(-.15,.15),"sleep",R(0,6));return}
- if(hungry&&r<.7){goTo(h,SPOTS.bowl.x+R(-.25,.25),SPOTS.bowl.z+R(-.4,.4),"eat",SPOTS.bowl.face);return}
+ if(tired&&r<.75){
+  if(Math.random()<.6&&!busyWith(h,["nest","sleep"]))
+   goTo(h,SPOTS.nest.x,SPOTS.nest.z,"sleep",R(0,6),[{x:nestPos.x,z:3.95}]);
+  else goTo(h,SPOTS.house.x,SPOTS.house.z,"sleep",R(0,6),[{x:-4.5,z:-.65}]);
+  return}
+ if(hungry&&r<.7){const e=eatSpot(h);goTo(h,e.x,e.z,"eat",e.face,e.via);return}
  const acts=["wander","wander","wheel","drink","groom","dig","stand","social","tunnel","nest","eat"];
  if(h.person==="运动健将")acts.push("wheel","wheel");
  if(h.person==="吃货"||h.person==="囤货狂")acts.push("eat","eat");
@@ -664,31 +955,37 @@ function decide(h){
  if(h.person==="粘人精")acts.push("social","social");
  const a=pick(acts);
  if(a==="wander"){const p=freeSpot();goTo(h,p.x,p.z,"idle")}
- else if(a==="wheel"){if(hamsters.some(o=>o!==h&&(o.state==="wheel"||o.next==="wheel"))){const p=freeSpot();goTo(h,p.x,p.z,"idle")}
-  else goTo(h,SPOTS.wheel.x,SPOTS.wheel.z,"wheel",Math.PI)}
- else if(a==="drink")goTo(h,SPOTS.bottle.x,SPOTS.bottle.z,"drink",SPOTS.bottle.face);
- else if(a==="eat")goTo(h,SPOTS.bowl.x+R(-.25,.25),SPOTS.bowl.z+R(-.4,.4),"eat",SPOTS.bowl.face);
- else if(a==="nest")goTo(h,SPOTS.nest.x+R(-.3,.3),SPOTS.nest.z+R(-.3,.3),"nest",R(0,6));
- else if(a==="tunnel"){const fromL=Math.random()<.5;goTo(h,fromL?SPOTS.tunnelL.x:SPOTS.tunnelR.x,-3.2,fromL?"tunnelR":"tunnelL",fromL?Math.PI/2:-Math.PI/2)}
+ else if(a==="wheel"){if(busyWith(h,["wheel"])){const p=freeSpot();goTo(h,p.x,p.z,"idle")}
+  else goTo(h,SPOTS.wheel.x,SPOTS.wheel.z,"wheel",Math.PI,[{x:4.7,z:-1.25}])}
+ else if(a==="drink"){if(busyWith(h,["drink"])){const p=freeSpot();goTo(h,p.x,p.z,"idle")}
+  else goTo(h,SPOTS.bottle.x,SPOTS.bottle.z,"drink",SPOTS.bottle.face,[{x:3.9,z:bottlePos.z}])}
+ else if(a==="eat"){const e=eatSpot(h);goTo(h,e.x,e.z,"eat",e.face,e.via)}
+ else if(a==="nest"){if(busyWith(h,["nest","sleep"])){h.state="groom";h.timer=R(2,4)}
+  else goTo(h,SPOTS.nest.x,SPOTS.nest.z,"nest",R(0,6),[{x:nestPos.x,z:3.95}])}
+ else if(a==="tunnel"){if(busyWith(h,["tunnel","tunnelL","tunnelR"])){const p=freeSpot();goTo(h,p.x,p.z,"idle")}
+  else{const fromL=Math.random()<.5;
+   goTo(h,fromL?SPOTS.tunnelL.x:SPOTS.tunnelR.x,-3.2,fromL?"tunnelR":"tunnelL",
+    fromL?Math.PI/2:-Math.PI/2,[{x:fromL?-2.75:2.35,z:-3.2}])}}
  else if(a==="social"&&hamsters.length>1){const o=pick(hamsters.filter(x=>x!==h));h.partner=o;
   goTo(h,o.group.position.x+R(-.7,.7),o.group.position.z+R(-.7,.7),"social")}
  else{h.state=a;h.timer=R(2,4.5)}
 }
 const hearts=[];
-function spawnHearts(pos,n=6){for(let i=0;i<n;i++){const m=mesh(new THREE.SphereGeometry(.07,10,8),
- new THREE.MeshBasicMaterial({color:0xff8fab,transparent:true}),pos.x+R(-.3,.3),pos.y+.8,pos.z+R(-.3,.3),hamsterScene);
+function spawnHearts(pos,n=6,sc=hamsterScene){for(let i=0;i<n;i++){const m=mesh(new THREE.SphereGeometry(.07,10,8),
+ new THREE.MeshBasicMaterial({color:0xff8fab,transparent:true}),pos.x+R(-.3,.3),pos.y+.8,pos.z+R(-.3,.3),sc);
  m.scale.set(1,1,.5);m.castShadow=false;hearts.push({m,t:0,vy:R(.5,.9)})}}
 const fallingSeeds=[];
 function scatterSeeds(){for(let i=0;i<22;i++){const s=mesh(new THREE.SphereGeometry(.07,10,8),M(pick([0x8a6a42,0xd9c9a8])),bowlPos.x+R(-.9,.9),R(2.4,3.6),bowlPos.z+R(-.9,.9),seedGroup);
  s.scale.set(1.5,.7,.9);fallingSeeds.push({m:s,vy:0})}
  setStatus("瓜子撒下啦，仓鼠们冲向食盆！");
- hamsters.forEach((h,i)=>{if(h.state!=="sleep"||Math.random()<.4)setTimeout(()=>{if(hamsters.includes(h))goTo(h,SPOTS.bowl.x+R(-.5,.3),SPOTS.bowl.z+R(-1,1),"eat",SPOTS.bowl.face)},i*180)});
+ earnNuts(3,new THREE.Vector3(bowlPos.x,.4,bowlPos.z));
+ hamsters.forEach((h,i)=>{if(h.state!=="sleep"||Math.random()<.4)setTimeout(()=>{if(hamsters.includes(h)){const e=eatSpot(h);goTo(h,e.x,e.z,"eat",e.face,e.via)}},i*180)});
  if(selected)say(selected,"瓜子！！",2)}
 
 function updateHamster(h,dt,t){
  h.hunger=clamp(h.hunger-dt*(night?.55:.4),0,100);
- h.energy=clamp(h.energy-dt*(h.state==="sleep"?-4.5:.45),0,100);
- h.mood=clamp(h.mood+dt*.25,0,100);
+ h.energy=clamp(h.energy-dt*(h.state==="sleep"?-(4.5+idleLvls.nest*1.2):.45),0,100);
+ h.mood=clamp(h.mood+dt*(.25+idleLvls.nest*.15),0,100);
  const pos=h.group.position;let moving=false,run=false;
  if(h.state==="walk"&&h.target){
   const dx=h.target.x-pos.x,dz=h.target.z-pos.z,d=Math.hypot(dx,dz);
@@ -696,7 +993,11 @@ function updateHamster(h,dt,t){
   while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;
   h.face+=clamp(diff,-dt*6,dt*6);h.lean=clamp(diff,-1,1);
   const sp=h.speed*(night?1.35:1)*(h.next==="eat"&&h.hunger<40?1.5:1.05);
-  if(d<.14){h.state=h.next||"idle";h.timer=R(2.5,6);h.actT=0;
+  h.walkT=(h.walkT||0)+dt;
+  if(h.walkT>14){h.queue=[];h.state="idle";h.timer=R(.5,1.5)}
+  else if(d<.16&&h.queue&&h.queue.length){h.target=h.queue.shift();moving=true}
+  else if(d<.16&&h.finalTarget&&(h.target.x!==h.finalTarget.x||h.target.z!==h.finalTarget.z)){h.target=h.finalTarget;moving=true}
+  else if(d<.16){h.state=h.next||"idle";h.timer=R(2.5,6);h.actT=0;
    if(h.nextFace!==undefined)h.face=h.nextFace;
    if(h.state==="tunnelR"||h.state==="tunnelL"){h.state="tunnel";h.timer=2.2;h.tunnelDir=h.state==="tunnelR"?1:-1;h.tunnelFrom=pos.x}
    if(h.state==="social"&&h.partner){h.face=Math.atan2(h.partner.group.position.x-pos.x,h.partner.group.position.z-pos.z);
@@ -713,7 +1014,7 @@ function updateHamster(h,dt,t){
   if(h.state==="tunnel"){pos.x+=h.tunnelDir*dt*1.7;pos.z=-3.2;h.face=h.tunnelDir>0?Math.PI/2:-Math.PI/2;moving=true;
    if(Math.abs(pos.x-h.tunnelFrom)>3.6){h.state="idle";h.timer=R(.5,1.5)}}
   if(h.state==="dig"&&Math.random()<dt*6){const c=mesh(new THREE.BoxGeometry(.14,.03,.06),M(0xf2ddae),pos.x+R(-.4,.4),.06,pos.z+R(-.4,.4));c.rotation.y=R(0,3);setTimeout(()=>hamsterScene.remove(c),900)}
-  if(h.timer<=0&&h.state!=="tunnel"){if(h.state==="eat"&&h.cheeks>.6&&Math.random()<.6){goTo(h,SPOTS.house.x,SPOTS.house.z,"idle",Math.PI);say(h,"藏起来慢慢吃",1.8);h.cheeks=.2}
+  if(h.timer<=0&&h.state!=="tunnel"){if(h.state==="eat"&&h.cheeks>.6&&Math.random()<.6){goTo(h,SPOTS.house.x,SPOTS.house.z,"idle",Math.PI,[{x:-4.5,z:-.65}]);say(h,"藏起来慢慢吃",1.8);h.cheeks=.2}
    else decide(h)}
  }
  // 动画（姿态平滑过渡 + 真实步态）
@@ -723,12 +1024,12 @@ function updateHamster(h,dt,t){
  const P=h.pose,L=(k,target,rate=7)=>{P[k]+=(target-P[k])*Math.min(1,dt*rate)};
  const st=h.state;
  L("sit",(st==="eat"||st==="groom"||st==="pet")?1:st==="stand"?1.6:0,5);
- L("curl",sleep?1:0,3.5);
- L("pitch",st==="stand"?-.72:st==="eat"||st==="groom"||st==="pet"?-.42:st==="dig"?.34:st==="drink"?.3:sleep?.18:0,5.5);
- L("y",st==="stand"?.2:st==="eat"||st==="groom"?.1:sleep?-.07:0,5.5);
- L("earFlat",st==="pet"?.9:sleep?.55:st==="stand"?.15:0,6);
+ L("curl",sleep?1:st==="tunnel"?.3:0,3.5);
+ L("pitch",st==="stand"?-.72:st==="eat"||st==="groom"||st==="pet"?-.42:st==="dig"?.34:st==="drink"?.3:st==="tunnel"?.14:sleep?.18:0,5.5);
+ L("y",st==="stand"?.2:st==="eat"||st==="groom"?.1:st==="nest"?.24:st==="sleep"&&Math.hypot(pos.x-nestPos.x,pos.z-nestPos.z)<1?.24:sleep?-.07:st==="tunnel"?-.05:0,5.5);
+ L("earFlat",st==="pet"?.9:sleep?.55:st==="tunnel"?.6:st==="stand"?.15:0,6);
  const sniff=(st==="idle"||st==="social"||st==="stand")?Math.max(0,Math.sin(t*1.9+h.phase*3))*.14:0;
- L("headPitch",st==="stand"?-.5:st==="groom"?.55:st==="drink"?.42:st==="eat"?.3:st==="dig"?.4:sleep?.5:sniff,6);
+ L("headPitch",st==="stand"?-.5:st==="groom"?.55:st==="drink"?.42:st==="eat"?.3:st==="dig"?.4:st==="tunnel"?.22:sleep?.5:sniff,6);
  const lookYaw=(st==="idle"||st==="stand")?Math.sin(t*.7+h.phase)*.38+Math.sin(t*1.7+h.phase*2)*.14:0;
  L("headYaw",sleep?.55:lookYaw,4);
  const breatheRate=sleep?1.7:3.1,breatheAmp=sleep?.045:.018;
@@ -756,6 +1057,8 @@ function updateHamster(h,dt,t){
   h.tongue.scale.set(.8,.35,.6+lick*1.15);h.tongue.position.z=.15+lick*.07}
  h.nose.scale.set(1.25,.8,.7).multiplyScalar(1+Math.max(0,Math.sin(t*11+h.phase))*(sniff>.05?.22:.07));
  h.whiskers.rotation.x=sniff*.7+(st==="eat"?Math.sin(t*13+h.phase)*.05:0);
+ h.whiskers.scale.x+=(((st==="tunnel")?.5:1)-h.whiskers.scale.x)*Math.min(1,dt*6);
+ h.contact.scale.set(st==="tunnel"?.72:1,st==="tunnel"?.78:1,1);
  h.whiskers.rotation.y=Math.sin(t*2.2+h.phase)*.04;
  // 眨眼 + 耳抖
  h.blinkT-=dt;if(h.blinkT<-.14)h.blinkT=R(1.6,4.6);
@@ -798,6 +1101,7 @@ function updateHamster(h,dt,t){
  // 轻微避让
  for(const o of hamsters){if(o===h)continue;const dx=pos.x-o.group.position.x,dz=pos.z-o.group.position.z,d=Math.hypot(dx,dz);
   if(d>0&&d<.62){pos.x+=dx/d*dt*.7;pos.z+=dz/d*dt*.7}}
+ if(h.state!=="tunnel"&&h.state!=="wheel")resolveColliders(h);
  pos.x=clamp(pos.x,-6,6);pos.z=clamp(pos.z,-4,4.05);
 }
 
@@ -808,6 +1112,10 @@ $("num").addEventListener("input",e=>{const n=+e.target.value;$("cnt").textConte
  while(hamsters.length>n)removeHamster(hamsters[hamsters.length-1]);
  setStatus("现在有 "+n+" 只仓鼠")});
 $("feed").onclick=scatterSeeds;
+$("parrotFeed").onclick=feedParrots;
+$("parrotSound").onclick=e=>{parrotSoundOn=!parrotSoundOn;ensureParrotAudio();
+ e.target.textContent=parrotSoundOn?"🔊 叫声":"🔇 静音";e.target.classList.toggle("on",!parrotSoundOn);
+ setStatus(parrotSoundOn?"鹦鹉叫声开":"鹦鹉叫声关");if(parrotSoundOn)parrotCall("contact",parrots[0])};
 $("call").onclick=()=>{setStatus("呼叫仓鼠们过来…");hamsters.forEach((h,i)=>setTimeout(()=>{if(hamsters.includes(h)&&h.state!=="sleep")goTo(h,R(-2.4,2.4),R(2.6,3.5),"stand",0)},i*140));
  if(selected)say(selected,"来啦来啦",1.6)};
 $("pet").onclick=()=>{if(!selected)return;selected.state="pet";selected.timer=2.4;selected.mood=clamp(selected.mood+18,0,100);
@@ -817,7 +1125,8 @@ $("lamp").onclick=e=>{night=!night;e.target.classList.toggle("on",night);e.targe
  setStatus(night?"关灯啦，仓鼠的夜生活开始！":"开灯啦");
  if(selected)say(selected,night?"夜里最精神！":"好亮…",1.8)};
 $("parrotBtn").onclick=()=>enterHouse(currentHouse==="parrot"?"hamster":"parrot");
-function setHamUI(show){document.querySelectorAll(".hamOnly").forEach(e=>e.style.display=show?"":"none")}
+function setHamUI(show){document.querySelectorAll(".hamOnly").forEach(e=>e.style.display=show?"":"none");
+ document.querySelectorAll(".parrotOnly").forEach(e=>e.style.display=show?"none":"")}
 function enterHouse(which){
  $("gate").classList.add("hide");
  currentHouse=which==="parrot"?"parrot":"hamster";
@@ -829,11 +1138,11 @@ function enterHouse(which){
   pitch=innerWidth<innerHeight?.42:.5;
   $("parrotBtn").textContent="仓鼠小屋";$("parrotBtn").classList.add("on");
   dist=innerWidth<innerHeight?18.5:15.8;
-  setStatus("鹦鹉小屋（独立空间）：青青、蓝蓝、葵葵")}
+  setStatus(idleOfflineGain>0?"离线收益 +"+idleOfflineGain+" 🌰 已入账！点「喂食」喂鹦鹉":"鹦鹉小屋（独立空间）：点「喂食」喂食，鹦鹉还会下蛋孵化")}
  else{parrotFocus=false;hamsterFocus=true;camTarget.set(0,.6,0);$("card").style.display="";setHamUI(true);
   pitch=innerWidth<innerHeight?.55:.57;
   $("parrotBtn").textContent="鹦鹉小屋";$("parrotBtn").classList.remove("on");
-  dist=innerWidth<innerHeight?19:14.6;setStatus("仓鼠小屋（独立空间）：仓鼠们在屋里活动…")}}
+  dist=innerWidth<innerHeight?19:14.6;setStatus(idleOfflineGain>0?"离线收益 +"+idleOfflineGain+" 🌰 已入账！仓鼠们在赚坚果":"仓鼠小屋（独立空间）：仓鼠们活动赚坚果，点它们 +1🌰")}}
 $("enterHamster").onclick=()=>enterHouse("hamster");
 $("enterParrot").onclick=()=>enterHouse("parrot");
 $("gateBtn").onclick=()=>{$("gate").classList.remove("hide");setStatus("动物园入口：选一间小屋")};
@@ -843,14 +1152,26 @@ $("speed").onclick=e=>{speedMul=speedMul===1?2:speedMul===2?.5:1;e.target.textCo
 
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let drag=null,moved=0,pinchD=0;
 const el=renderer.domElement;el.style.touchAction="none";
-el.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};moved=0});
+el.addEventListener("pointerdown",e=>{ensureParrotAudio();drag={x:e.clientX,y:e.clientY};moved=0});
 el.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.005;pitch=clamp(pitch+dy*.004,.18,1.25);drag={x:e.clientX,y:e.clientY}});
 el.addEventListener("pointerup",e=>{drag=null;if(moved>7)return;
+ if(currentHouse==="parrot"){
+  ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);
+  const targets=parrots.map(p=>p.group);if(parrotFeedHit)targets.push(parrotFeedHit);
+  const hits=ray.intersectObjects(targets,true);
+  if(hits.length){let o=hits[0].object,name=null;
+   while(o&&!name){name=o.userData.parrotName;o=o.parent}
+   if(name){const p=parrots.find(x=>x.name===name);
+    spawnHearts(p.group.position.clone().add(new THREE.Vector3(0,.5,0)),6,parrotScene);
+    p.hop=.35;sayParrot(p,pick(["啾！","想吃谷粒","你好呀","摸摸头"]),1.8);
+    parrotCall("contact",p);const now=performance.now();if(now-(p.clickCd||0)>2500){p.clickCd=now;earnNuts(1,p.group.position.clone())}setStatus("选中了 "+name+"，点「喂食」喂它")}
+   else feedParrots()}
+  return}
  if(currentHouse!=="hamster")return;
  ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);
  const hits=ray.intersectObjects(hamsters.map(h=>h.group),true);
- if(hits.length){let o=hits[0].object;while(o&&!o.userData.h)o=o.parent;if(o){select(o.userData.h);setStatus("选中了 "+selected.name+"（"+selected.person+"）");return}}
+ if(hits.length){let o=hits[0].object;while(o&&!o.userData.h)o=o.parent;if(o){select(o.userData.h);const now=performance.now();if(now-(selected.clickCd||0)>2500){selected.clickCd=now;earnNuts(1,selected.group.position.clone())}setStatus("选中了 "+selected.name+"（"+selected.person+"）");return}}
  const fh=ray.intersectObject(floor);
  if(fh.length&&selected){const p=fh[0].point;goTo(selected,p.x,p.z,"stand",Math.atan2(p.x-selected.group.position.x,p.z-selected.group.position.z));
   setStatus(selected.name+" 跑过去啦")}});
@@ -860,16 +1181,84 @@ el.addEventListener("touchmove",e=>{if(e.touches.length===2){const d=Math.hypot(
 el.addEventListener("touchend",()=>pinchD=0);
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?70:46;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
+/* ---------- 放置经营（仓鼠+鹦鹉都产出，离线收益，升级） ---------- */
+const IDLE_UPGS=[
+ {id:"food",ic:"🍽️",name:"丰盛食盆",desc:"全体坚果产出 +50%/级",base:50,grow:1.8},
+ {id:"feeder",ic:"🤖",name:"自动喂食器",desc:"定时自动撒瓜子+喂鹦鹉（间隔随等级变短）",base:150,grow:2.2},
+ {id:"nest",ic:"🛏️",name:"舒适小窝",desc:"产出 +30%/级，仓鼠心情精力恢复更快",base:80,grow:1.9},
+ {id:"incubator",ic:"💡",name:"孵化保温灯",desc:"鹦鹉下蛋与孵化加速 +35%/级",base:120,grow:2.0},
+];
+let idleNuts=0,idleTotal=0;
+const idleLvls={food:0,feeder:0,nest:0,incubator:0};
+try{const sv=JSON.parse(localStorage.getItem("zooIdleV1")||"null");
+ if(sv){idleNuts=sv.nuts||0;idleTotal=sv.total||0;Object.assign(idleLvls,sv.lvls||{});
+  const away=Math.min(8*3600,Math.max(0,(Date.now()-(sv.last||Date.now()))/1000));
+  idleOfflineGain=Math.floor(away*0.09*(1+idleLvls.food*.5)*(1+idleLvls.nest*.3));
+  if(idleOfflineGain>0){idleNuts+=idleOfflineGain;idleTotal+=idleOfflineGain}}
+}catch(e){}
+function idleRate(){return (hamsters.length*.03+parrots.length*.05+parrotBabies.length*.02)
+ *(1+idleLvls.food*.5)*(1+idleLvls.nest*.3)}
+function idleLevel(){return Math.floor(Math.sqrt(idleTotal/200))+1}
+function saveIdle(){try{localStorage.setItem("zooIdleV1",JSON.stringify(
+ {nuts:idleNuts,total:idleTotal,lvls:idleLvls,last:Date.now()}))}catch(e){}}
+function floatText(text,pos){
+ if(!pos)return;const v=pos.clone();v.y+=1.3;v.project(camera);
+ if(v.z>1)return;const el=document.createElement("div");el.className="floatNut";
+ el.textContent=text;el.style.left=((v.x*.5+.5)*innerWidth)+"px";
+ el.style.top=((-v.y*.5+.5)*innerHeight)+"px";document.body.appendChild(el);
+ setTimeout(()=>el.remove(),1200);
+}
+function earnNuts(n,pos){idleNuts+=n;idleTotal+=n;
+ if(pos)floatText("+"+n+" 🌰",pos);updateIdleUI()}
+function upgCost(u){return Math.ceil(u.base*Math.pow(u.grow,idleLvls[u.id]))}
+function updateIdleUI(){
+ $("nuts").textContent="🌰 "+Math.floor(idleNuts);
+ const lv=idleLevel(),cur=(lv-1)*(lv-1)*200,next=lv*lv*200;
+ $("idleLv").textContent="Lv."+lv+" 动物园";
+ $("idleRate").textContent="产出 "+(idleRate()*60).toFixed(0)+" 🌰/分钟 · 累计 "+Math.floor(idleTotal)+" 🌰";
+ $("idleLvBar").style.width=Math.min(100,(idleTotal-cur)/(next-cur)*100)+"%";
+ $("idleSub").textContent=idleOfflineGain>0
+  ?"离线期间动物们攒了 "+idleOfflineGain+" 🌰，已入账！"
+  :"动物们自己活动就能赚坚果，离线也会攒。";
+ $("idleUpgs").innerHTML=IDLE_UPGS.map(u=>{
+  const c=upgCost(u),afford=idleNuts>=c;
+  return `<div class="upg"><span class="ic">${u.ic}</span><span class="tx"><b>${u.name} Lv.${idleLvls[u.id]}</b><small>${u.desc}</small></span><button data-upg="${u.id}" ${afford?"":"disabled"}>🌰 ${c}</button></div>`}).join("");
+ document.querySelectorAll("[data-upg]").forEach(b=>b.onclick=()=>{
+  const u=IDLE_UPGS.find(x=>x.id===b.dataset.upg),c=upgCost(u);
+  if(idleNuts<c)return;idleNuts-=c;idleLvls[u.id]++;saveIdle();updateIdleUI();
+  setStatus(u.name+" 升到 Lv."+idleLvls[u.id]+"！");
+  if(u.id==="feeder")autoFeedT=Math.min(autoFeedT,5);
+ });
+}
+$("idleBtn").onclick=()=>{updateIdleUI();$("idlePanel").classList.add("open")};
+$("idleClose").onclick=()=>$("idlePanel").classList.remove("open");
+let idleTickT=0,autoFeedT=45,saveT=0;
+function updateIdle(dt){
+ idleTickT+=dt;saveT+=dt;
+ if(idleTickT>=1){const gain=idleRate()*idleTickT;idleTickT=0;
+  idleNuts+=gain;idleTotal+=gain;updateIdleUI()}
+ if(saveT>=5){saveT=0;saveIdle()}
+ if(idleLvls.feeder>0){autoFeedT-=dt;
+  if(autoFeedT<=0){autoFeedT=Math.max(22,65-idleLvls.feeder*11);
+   scatterSeeds();feedParrots();
+   setStatus("自动喂食器投喂啦！")}}
+}
+updateIdleUI();saveIdle();
+
 /* ---------- 主循环 ---------- */
 const clock=new THREE.Clock();let uiT=0;
 function animate(){requestAnimationFrame(animate);
  const rawDt=Math.min(clock.getDelta(),.05),dt=rawDt*speedMul,t=clock.elapsedTime;
  if(currentHouse==="hamster"){hamsters.slice().forEach(h=>updateHamster(h,dt,t));ball.rotation.x+=dt*.2}
  else updateParrots(dt,t);
+ updateParrotEggs(dt,t);
+ updateIdle(dt);
  for(let i=hearts.length-1;i>=0;i--){const h=hearts[i];h.t+=rawDt;h.m.position.y+=h.vy*rawDt;h.m.material.opacity=1-h.t/1.4;
-  if(h.t>1.4){hamsterScene.remove(h.m);hearts.splice(i,1)}}
+  if(h.t>1.4){if(h.m.parent)h.m.parent.remove(h.m);hearts.splice(i,1)}}
  for(let i=fallingSeeds.length-1;i>=0;i--){const s=fallingSeeds[i];s.vy+=dt*7;s.m.position.y-=s.vy*dt;s.m.rotation.x+=dt*5;
   if(s.m.position.y<.1){s.m.position.y=.08;fallingSeeds.splice(i,1)}}
+ for(let i=parrotFallingSeeds.length-1;i>=0;i--){const s=parrotFallingSeeds[i];s.vy+=dt*7;s.m.position.y-=s.vy*dt;s.m.rotation.x+=dt*5;
+  if(s.m.position.y<PARROT_BOWL.y+.12){parrotScene.remove(s.m);parrotFallingSeeds.splice(i,1)}}
  // 昼夜过渡
  const targetBg=new THREE.Color(night?0x2c3550:0xf6e3cb);
  for(const sc of[hamsterScene,parrotScene]){sc.background.lerp(targetBg,rawDt*2.5);sc.fog.color.copy(sc.background)}
@@ -891,8 +1280,8 @@ function animate(){requestAnimationFrame(animate);
  camera.position.set(camTarget.x+Math.sin(yaw)*Math.cos(pitch)*d,camTarget.y+Math.sin(pitch)*d,camTarget.z+Math.cos(yaw)*Math.cos(pitch)*d);
  camera.lookAt(camTarget);
  // 气泡跟随
- if(bubbleTimer>0&&currentHouse==="hamster"){bubbleTimer-=rawDt;const h=$("bubble")._h;
-  if(h){const v=h.group.position.clone();v.y+=1.25;v.project(camera);
+ if(bubbleTimer>0){bubbleTimer-=rawDt;const h=$("bubble")._h;
+  if(h){const v=h.group.position.clone();v.y+=currentHouse==="parrot"?1.45:1.25;v.project(camera);
    $("bubble").style.left=((v.x*.5+.5)*innerWidth)+"px";$("bubble").style.top=((-v.y*.5+.5)*innerHeight)+"px"}
   if(bubbleTimer<=0)$("bubble").style.opacity=0}
  uiT+=rawDt;
@@ -905,6 +1294,6 @@ if(location.search.includes("close")){follow=true;dist=5.4;pitch=.4;yaw=.5;
  const h0=hamsters[0];h0.group.position.set(0,0,1.2);h0.face=.5;
  h0.state=location.search.includes("eat")?"eat":location.search.includes("groom")?"groom":"stand";h0.timer=60;select(h0)}
 if(location.search.includes("night")){night=true;$("lamp").textContent="开灯";$("lamp").classList.add("on")}
-window.__hamsterSim={hamsters,parrots,select,scatterSeeds,enterHouse,hamsterScene,parrotScene,get selected(){return selected},get currentHouse(){return currentHouse},get activeScene(){return activeScene}};
+window.__hamsterSim={hamsters,parrots,select,scatterSeeds,feedParrots,parrotCall,ensureParrotAudio,get parrotSoundOn(){return parrotSoundOn},get audioState(){return parrotAudio?parrotAudio.state:"none"},layParrotEgg,hatchParrotEgg,parrotEggs,parrotBabies,enterHouse,goTo,decide,earnNuts,renderer,idleRate,get idleNuts(){return idleNuts},get idleLvls(){return idleLvls},SPOTS,COLLIDERS,pointBlocked,bbox:h=>{const b=new THREE.Box3();h.body.traverse(o=>{if(!o.isMesh||!o.visible)return;let q=o;while(q){if(q.userData.noBBox||!q.visible)return;q=q.parent}b.expandByObject(o)});return{min:b.min.toArray().map(v=>+v.toFixed(3)),max:b.max.toArray().map(v=>+v.toFixed(3))}},hamsterScene,parrotScene,get selected(){return selected},get currentHouse(){return currentHouse},get activeScene(){return activeScene}};
 })();
 </script></body></html>
