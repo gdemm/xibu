@@ -1,8 +1,8 @@
 // bot models + AI (patrol / engage / take cover)
 import * as THREE from 'three';
-import { moveEntity } from './map.js?v=20261216e';
-import { shootArrow, arrowSpeed, ARROW_G } from './bow.js?v=20261216e';
-import { createSoldier, animateSoldier, soldierFired, setSoldierLOD } from './critter.js?v=20261216e';
+import { moveEntity } from './map.js?v=20261217a';
+import { shootArrow, arrowSpeed, ARROW_G } from './bow.js?v=20261217a';
+import { createSoldier, animateSoldier, soldierFired, setSoldierLOD } from './critter.js?v=20261217a';
 
 export const DIFF = {
   easy:   { react: 0.9,  spread: 0.07,  head: 0.05, dmg: 0.5,  turn: 3.5, burst: [2, 4], pause: [0.7, 1.3], speed: 4.2 },

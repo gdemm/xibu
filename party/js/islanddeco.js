@@ -281,6 +281,92 @@ export function decorateIsland(scene, { solids, HALF: HALF0, B: BD, BLD, TREES, 
   }
 
   mark('beach');
+  seed = 11011;   // detail pass 2026-12-17 (visual only)
+  // ---------- port cranes: cables, spreader and a hanging container ----------
+  for (const [x, drop, col] of [[56, 11, 0xff4d6d], [84, 15, 0x3a86ff], [112, 8, 0xffbe0b]]) {
+    const B = T(x, 104), top = 24.0, cy = top - drop;
+    for (const dz of [-1.1, 1.1]) B.add(CYL8, mat4(x, (top + cy) / 2, 104 + dz, 0, 0, 0, 0.07, drop, 0.07), 0x2c333c);
+    B.add(BOX, mat4(x, cy + 0.15, 104, 0, 0, 0, 6.3, 0.3, 2.6), 0xffc23a);            // spreader
+    B.add(BOX, mat4(x, cy - 1.3, 104, 0, 0, 0, 6.1, 2.6, 2.45), col);               // hanging container
+    for (let k = -2; k <= 2; k++) B.add(BOX, mat4(x + k * 1.2, cy - 1.3, 105.26, 0, 0, 0, 0.18, 2.6, 0.06), new THREE.Color(col).multiplyScalar(0.72).getHex());
+    B.add(BOX, mat4(x, 25.9, 96, 0, 0, 0, 1.8, 1.4, 2.2), 0x4a525c);                 // operator cab block
+    B.add(BOX, mat4(x, 25.9, 94.85, 0, 0, 0, 1.5, 0.9, 0.1), 0x9fd4ee);
+  }
+  // container-yard ground markings
+  for (let gx = 0; gx < 6; gx++) for (let gz = 0; gz < 7; gz++) {
+    const x = 44 + gx * 12, z = 22 + gz * 9;
+    paint.add(PLANE, mat4(x, 0.09, z - 3.4, 0, 0, 0, 7.5, 1, 0.28), 0xf4f4f0);
+    paint.add(PLANE, mat4(x, 0.09, z + 3.4, 0, 0, 0, 7.5, 1, 0.28), 0xf4f4f0);
+  }
+  // ---------- boats + buoys in the water around the pier / coast ----------
+  const boat = (x, z, ry, hullC, cabC) => {
+    const B = T(x, z), c = Math.cos(ry), s = Math.sin(ry), L = (dx, dz) => [x + dx * c - dz * s, z + dx * s + dz * c];
+    let [hx, hz] = L(0, 0); B.add(BOX, mat4(hx, -0.25, hz, 0, -ry, 0, 7.5, 1.5, 2.6), hullC);
+    [hx, hz] = L(4.3, 0); B.add(CONE7, mat4(hx, -0.25, hz, 0, -ry - Math.PI / 2, Math.PI / 2, 1.3, 2.4, 1.3), hullC);
+    [hx, hz] = L(-0.6, 0); B.add(BOX, mat4(hx, 0.95, hz, 0, -ry, 0, 2.6, 1.5, 2.0), cabC);
+    [hx, hz] = L(-0.6, 0); B.add(BOX, mat4(hx, 1.85, hz, 0, -ry, 0, 2.9, 0.25, 2.3), 0xf4efe6);
+    [hx, hz] = L(2.2, 0); B.add(CYL8, mat4(hx, 2.2, hz, 0, 0, 0, 0.06, 4.6, 0.06), 0x8a6a4a);
+    [hx, hz] = L(-3.2, 0); for (let k = 0; k < 3; k++) B.add(BOX, mat4(hx, 0.15 + k * 0.42, hz, 0, -ry, 0, 1.1, 0.4, 1.1), [0xe8463c, 0x2f7fe0, 0xf2b33a][k]);
+  };
+  boat(-40, 170, 0.3, 0xe0574f, 0xffffff); boat(18, 172, -0.5, 0x2f7fe0, 0xfff1d8); boat(150, 168, 2.8, 0x2ea86a, 0xffffff);
+  boat(-212, -40, 1.4, 0xf2b33a, 0xffffff); boat(212, -160, -1.2, 0xe0574f, 0xfff1d8); boat(-90, -272, 0.1, 0x2f7fe0, 0xffffff);
+  for (let i = 0; i < 16; i++) {
+    const side = (rnd() * 4) | 0, a = rr(-180, 180), d = rr(20, 42);
+    const x = side < 2 ? a : side === 2 ? BD.maxX + d : BD.minX - d, z = side === 0 ? BD.maxZ + d : side === 1 ? BD.minZ - d : rr(BD.minZ, BD.maxZ);
+    const B = T(x, z);
+    B.add(CONE7, mat4(x, -0.55, z, 0, rnd() * 3, 0, 0.75, 1.5, 0.75), i % 2 ? 0xe8463c : 0xf4f4f0);
+    B.add(BOX, mat4(x, 0.35, z, 0, 0, 0, 0.3, 0.35, 0.3), 0xffd84a);
+  }
+  // ---------- village market stalls + clotheslines + chimneys ----------
+  for (const [x, z, ry, c1] of [[-77, -66, 0.2, 0xff4d6d], [-66, -88, -0.3, 0x2ec4b6], [-88, -44, 0.9, 0xffbe0b], [-160, 84, 1.57, 0xff8c42]]) {
+    if (blockedAt(x, z, 2.4)) continue;
+    const B = S(x, z), c = Math.cos(ry), s = Math.sin(ry), L = (dx, dz) => [x + dx * c - dz * s, z + dx * s + dz * c];
+    for (const [dx, dz] of [[-1.7, -1.1], [1.7, -1.1], [-1.7, 1.1], [1.7, 1.1]]) { const [px, pz] = L(dx, dz); B.add(CYL8, mat4(px, 1.25, pz, 0, 0, 0, 0.07, 2.5, 0.07), 0x8a6a4a); }
+    for (let k = 0; k < 5; k++) { const [px, pz] = L(-1.6 + k * 0.8, 0); B.add(BOX, mat4(px, 2.62, pz, 0.16, -ry, 0, 0.82, 0.08, 2.9), k % 2 ? 0xffffff : c1); }
+    const [tx, tz] = L(0, 0); B.add(BOX, mat4(tx, 0.95, tz, 0, -ry, 0, 3.4, 0.14, 1.9), 0xb07a48);
+    for (let k = 0; k < 8; k++) { const [px, pz] = L(rr(-1.4, 1.4), rr(-0.6, 0.6)); B.add(PETALS, mat4(px, 1.14, pz, 0, rnd() * 3, 0, 0.17, 0.15, 0.17), FLOWER_COLS[(rnd() * FLOWER_COLS.length) | 0]); }
+    for (const dx of [-1.3, 1.3]) { const [px, pz] = L(dx, 1.5); B.add(BOX, mat4(px, 0.4, pz, 0, -ry, 0, 0.8, 0.8, 0.8), 0xd99a4e); }
+  }
+  for (const b of BLD) {
+    const B = S((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2);
+    if (b.metal) { // warehouse roof vents + skylight strips
+      for (let x = b.x0 + 4; x < b.x1 - 3; x += 7) {
+        B.add(CYL10, mat4(x, b.h + 0.85, (b.z0 + b.z1) / 2, 0, 0, 0, 0.55, 0.9, 0.55), 0x8b98a5);
+        B.add(CONE7, mat4(x, b.h + 1.5, (b.z0 + b.z1) / 2, 0, 0, 0, 0.8, 0.5, 0.8), 0x5b6470);
+      }
+      B.add(BOX, mat4((b.x0 + b.x1) / 2, b.h + 0.43, b.z0 + (b.z1 - b.z0) * 0.28, 0, 0, 0, (b.x1 - b.x0) * 0.8, 0.07, 1.6), 0x9fd4ee);
+      B.add(BOX, mat4((b.x0 + b.x1) / 2, b.h + 0.43, b.z0 + (b.z1 - b.z0) * 0.72, 0, 0, 0, (b.x1 - b.x0) * 0.8, 0.07, 1.6), 0x9fd4ee);
+    } else if (rnd() < 0.75) { // house chimney
+      const x = b.x0 + (b.x1 - b.x0) * rr(0.2, 0.8), z = (b.z0 + b.z1) / 2;
+      B.add(BOX, mat4(x, b.h + 0.85, z, 0, 0, 0, 0.55, 1.3, 0.55), 0xb06a52);
+      B.add(BOX, mat4(x, b.h + 1.55, z, 0, 0, 0, 0.72, 0.14, 0.72), 0x8a4f3c);
+    }
+  }
+  for (let i = 0; i < 9; i++) { // clotheslines in the village / fishing village yards
+    const x = i < 6 ? rr(-118, -42) : rr(-166, -148), z = i < 6 ? rr(-112, -38) : rr(34, 122), ry = rnd() * 3.14;
+    if (blockedAt(x, z, 2.6) || onRoad(x, z, 2)) continue;
+    const B = S(x, z), c = Math.cos(ry), s = Math.sin(ry);
+    for (const d of [-2.2, 2.2]) B.add(CYL8, mat4(x + d * c, 1.1, z + d * s, 0, 0, 0, 0.055, 2.2, 0.055), 0x9a7a56);
+    B.add(BOX, mat4(x, 2.14, z, 0, -ry, 0, 4.4, 0.03, 0.03), 0xf4f4f0);
+    for (let k = 0; k < 4; k++) { const d = -1.65 + k * 1.1; B.add(BOX, mat4(x + d * c, 1.72, z + d * s, 0, -ry, rr(-0.06, 0.06), 0.85, 0.8, 0.04), FLOWER_COLS[(rnd() * FLOWER_COLS.length) | 0]); }
+  }
+  // ---------- road wear: puddles, manholes, cracks (paint) ----------
+  for (const [x0, z0, x1, z1] of ROADS) {
+    const horiz = x1 - x0 > z1 - z0, c = horiz ? (z0 + z1) / 2 : (x0 + x1) / 2, a0 = horiz ? x0 : z0, a1 = horiz ? x1 : z1, half = horiz ? (z1 - z0) / 2 : (x1 - x0) / 2;
+    for (let p = a0 + 6; p < a1 - 6; p += rr(16, 34)) {
+      const o = rr(-half * 0.55, half * 0.55), x = horiz ? p : c + o, z = horiz ? c + o : p, r = rnd();
+      if (r < 0.45) paint.add(PLANE, mat4(x, 0.085, z, 0, rnd() * 3, 0, rr(1.6, 3.2), 1, rr(1, 1.8)), 0x8fc8e8);       // puddle
+      else if (r < 0.7) det.at(x, z).add(CYL10, mat4(x, 0.1, z, 0, 0, 0, 0.55, 0.03, 0.55), 0x4a4f57);               // manhole
+      else paint.add(PLANE, mat4(x, 0.085, z, 0, rnd() * 3, 0, rr(1.4, 2.6), 1, 0.14), 0x4c505c);                    // crack
+    }
+  }
+  // ---------- seagulls over the port and beach (static V shapes) ----------
+  for (let i = 0; i < 22 * q; i++) {
+    const x = rr(-170, 190), z = rr(60, 175), y = rr(17, 30), ry = rnd() * 6.28, B = T(x, z);
+    for (const s of [-1, 1]) B.add(BOX, mat4(x + Math.cos(ry) * s * 0.55, y + 0.18, z + Math.sin(ry) * s * 0.55, 0, -ry, s * 0.5, 1.15, 0.05, 0.3), 0xffffff);
+    B.add(BOX, mat4(x, y, z, 0, -ry, 0, 0.55, 0.16, 0.22), 0xf4f4f0);
+  }
+  mark('detail2');
   // ---------- meshes ----------
   const solidMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const grassMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });

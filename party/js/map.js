@@ -206,6 +206,50 @@ export function buildMap(scene, quality) {
     minimapRects.push({ x0: side < 0 ? -wx - stepN * stepD : wx, z0: wz0, x1: side < 0 ? -wx : wx + stepN * stepD, z1: wz1, c: '#3c454d' });
   }
 
+  // ---------- deck detail pass (2026-12-17, visual only) ----------
+  { const paintMat = c => new THREE.MeshBasicMaterial({ color: c });
+    const strip = (x0, z0, x1, z1, c, y = 0.015) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), paintMat(c)); m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); scene.add(m); };
+    for (const z of [-1.9, 1.9]) strip(-44, z - 0.14, 44, z + 0.14, 0xffd84a);          // centre-lane safety lines
+    for (let x = -42; x < 44; x += 6) strip(x, -0.16, x + 3, 0.16, 0xf4f4f0);          // lane dashes
+    for (const z of [-12.9, 12.9]) strip(-60, z - 0.12, 60, z + 0.12, 0xe8463c);       // rail-side red lines
+    for (const x of [-44, 44]) for (let k = -3; k <= 3; k++) strip(x - 1.1, k * 1.05 - 0.28, x + 1.1, k * 1.05 + 0.28, 0xf4f4f0); // crossings at the cabins
+    // life rings on both rails
+    const ringGeo = new THREE.TorusGeometry(0.42, 0.13, 8, 18);
+    for (let x = -54; x <= 54; x += 13.5) for (const s of [-1, 1]) {
+      const ring = new THREE.Mesh(ringGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }));
+      ring.position.set(x, 0.95, s * 13.45); scene.add(ring);
+      for (const a of [0.6, 2.2, 3.8, 5.4]) boxMesh(x + Math.cos(a) * 0.42 - 0.11, 0.95 + Math.sin(a) * 0.42 - 0.11, s * 13.45 - 0.14, x + Math.cos(a) * 0.42 + 0.11, 0.95 + Math.sin(a) * 0.42 + 0.11, s * 13.45 + 0.14, new THREE.MeshLambertMaterial({ color: 0xe8463c }));
+    }
+    // bollards + coiled ropes + fire boxes along the deck edge
+    const bolGeo = new THREE.CylinderGeometry(0.22, 0.28, 0.75, 10), bolMat = new THREE.MeshLambertMaterial({ color: 0x36424e });
+    const ropeGeo = new THREE.TorusGeometry(0.55, 0.14, 7, 16), ropeMat = new THREE.MeshLambertMaterial({ color: 0xc9a86a });
+    for (let x = -57; x <= 57; x += 11.4) for (const s of [-1, 1]) {
+      const b = new THREE.Mesh(bolGeo, bolMat); b.position.set(x, 0.38, s * 12.9); scene.add(b);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.18, 10), bolMat); cap.position.set(x, 0.8, s * 12.9); scene.add(cap);
+      if ((x * 10 | 0) % 3 === 0) { const r = new THREE.Mesh(ropeGeo, ropeMat); r.rotation.x = Math.PI / 2; r.position.set(x + 1.6, 0.14, s * 12.6); scene.add(r); }
+    }
+    for (const x of [-38, -6, 26]) for (const s of [-1, 1]) boxMesh(x - 0.4, 0, s * 12.7 - 0.3, x + 0.4, 1.05, s * 12.7 + 0.3, new THREE.MeshLambertMaterial({ color: 0xc23a2e }));
+    // deck floodlight poles
+    for (const x of [-32, 0, 32]) for (const s of [-1, 1]) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 6.4, 8), bolMat); pole.position.set(x, 3.2, s * 12.8); scene.add(pole);
+      boxMesh(x - 0.55, 6.35, s * 12.8 - 0.18, x + 0.55, 6.7, s * 12.8 + 0.18, bolMat);
+      boxMesh(x - 0.45, 6.28, s * 12.8 - 0.14, x + 0.45, 6.36, s * 12.8 + 0.14, new THREE.MeshBasicMaterial({ color: 0xfff1a8 }));
+    }
+    // funnel smoke + mast flag + anchor winch
+    const smokeMat = new THREE.MeshLambertMaterial({ color: 0xd8dde2 });
+    for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8 + i * 0.45, 0), smokeMat); p.position.set(-56 + i * 1.7, 15.6 + i * 1.15, -i * 0.5); p.scale.y = 0.72; scene.add(p); }
+    boxMesh(56.35, 17.6, -0.04, 58.3, 18.7, 0.04, new THREE.MeshBasicMaterial({ color: 0xe2392d, side: THREE.DoubleSide }));
+    boxMesh(58.3, 17.85, -0.04, 59.3, 18.45, 0.04, new THREE.MeshBasicMaterial({ color: 0xffd84a, side: THREE.DoubleSide }));
+    boxMesh(50.5, 0, -6.4, 53.5, 1.1, -4.6, M.walk); boxMesh(50.5, 0, 4.6, 53.5, 1.1, 6.4, M.walk);
+    for (const s of [-1, 1]) { const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.5, 12), M.pipe2); drum.rotation.x = Math.PI / 2; drum.position.set(52, 1.35, s * 5.5); scene.add(drum); }
+    // cabin portholes + door lamps
+    for (const s of [-1, 1]) for (const z of [-5.5, 5.5]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.08, 8, 16), new THREE.MeshLambertMaterial({ color: 0xd9b23a }));
+      ring.rotation.y = Math.PI / 2; ring.position.set(s < 0 ? -45.95 : 45.95, 2.1, z); scene.add(ring);
+      boxMesh(s < 0 ? -46.05 : 45.85, 3.0, -0.25, s < 0 ? -45.85 : 46.05, 3.3, 0.25, new THREE.MeshBasicMaterial({ color: 0xffd98a }));
+    }
+  }
+
   // ---------- waypoint graph ----------
   const nodes = []; // {p:Vector3, n:[idx]}
   const grid = new Map();

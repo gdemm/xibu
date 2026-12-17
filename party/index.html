@@ -114,7 +114,7 @@ body.brIsland #bFire2{top:calc(136px + env(safe-area-inset-top))}
 #hitmark:after{transform:rotate(-45deg)}
 #hitmark.head:before,#hitmark.head:after{background:#ffcf4a}
 #hitmark.kill:before,#hitmark.kill:after{background:#ff3b30;height:30px;top:-2px}
-#scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0 30vh,#000 calc(30vh + 2px));display:none}
+#scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0 min(30vh,30vw),#000 calc(min(30vh,30vw) + 2px));display:none}
 #scope:before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#000}
 #scope:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:#000}
 #dmg{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(220,0,0,.65));opacity:0;transition:opacity .25s}
@@ -390,6 +390,6 @@ body.forceLand .wdGrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
   <div class="heBtns"><button id="hudReset">重置</button><button id="hudCancel">取消</button><button id="hudSave">保存</button></div>
 </div>
 
-<script type="module" src="./js/main.js?v=20261216e"></script>
+<script type="module" src="./js/main.js?v=20261217a"></script>
 </body>
 </html>

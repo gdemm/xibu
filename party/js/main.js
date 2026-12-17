@@ -1,32 +1,32 @@
 // 派对突击 (party build of 货轮突击) - main: renderer, match flow, player, input, settings
 import * as THREE from 'three';
-import { buildMap, moveEntity } from './map.js?v=20261216e';
-import { buildIsland } from './island.js?v=20261216e';
-import { buildNeonBay } from './neonbay.js?v=20261216e';
-import { buildSnow } from './snow.js?v=20261216e';
-import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js?v=20261216e';
-import { createBotMesh, updateBot, eyeOf } from './bots.js?v=20261216e';
-import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js?v=20261216e';
-import { toonRamp, HIT } from './critter.js?v=20261216e';
-import { lobbyChars } from './lobbychars.js?v=20261216e';
-import { openWardrobe } from './wardrobe.js?v=20261216e';
-import { pickedLook, FREE_LEADS, freeLeadIdx, setFreeLead } from './roster.js?v=20261216e';
-import { ensureChar } from './critter.js?v=20261216e';
-import { PED_LOOKS } from './pedmodels.js?v=20261216e';
-import { playerJump, airStep, updateDrop } from './drop.js?v=20261216e';
-import { partyLook, toonify } from './party.js?v=20261216e';
-import { spawnVehicles, driveVehicle, flyVehicle, poseVehicle, inFootprint, vehicleBox, exitSpot } from './vehicles.js?v=20261216e';
-import { autoDrive, resetAuto, routePath } from './autodrive.js?v=20261216e';
-import { lifePhone, lifeRadio } from './freelife.js?v=20261216e';
-import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js?v=20261216e';
-import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js?v=20261216e';
-import { sfx, unlockAudio } from './audio.js?v=20261216e';
-import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261216e';
-import * as HUD from './hud.js?v=20261216e';
-import { initArrows, clearArrows, shootArrow, updateArrows } from './bow.js?v=20261216e';
-import { setupBR, updateBR, brKilled, brResult, brBoardHTML, brGoal, cleanup as brCleanup, GEAR_RED, bagCap, gearName, dropBagItem, brNearby, brPickLoot, LV_COLOR } from './br.js?v=20261216e';
+import { buildMap, moveEntity } from './map.js?v=20261217a';
+import { buildIsland } from './island.js?v=20261217a';
+import { buildNeonBay } from './neonbay.js?v=20261217a';
+import { buildSnow } from './snow.js?v=20261217a';
+import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js?v=20261217a';
+import { createBotMesh, updateBot, eyeOf } from './bots.js?v=20261217a';
+import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js?v=20261217a';
+import { toonRamp, HIT } from './critter.js?v=20261217a';
+import { lobbyChars } from './lobbychars.js?v=20261217a';
+import { openWardrobe } from './wardrobe.js?v=20261217a';
+import { pickedLook, FREE_LEADS, freeLeadIdx, setFreeLead } from './roster.js?v=20261217a';
+import { ensureChar } from './critter.js?v=20261217a';
+import { PED_LOOKS } from './pedmodels.js?v=20261217a';
+import { playerJump, airStep, updateDrop } from './drop.js?v=20261217a';
+import { partyLook, toonify } from './party.js?v=20261217a';
+import { spawnVehicles, driveVehicle, flyVehicle, poseVehicle, inFootprint, vehicleBox, exitSpot } from './vehicles.js?v=20261217a';
+import { autoDrive, resetAuto, routePath } from './autodrive.js?v=20261217a';
+import { lifePhone, lifeRadio } from './freelife.js?v=20261217a';
+import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js?v=20261217a';
+import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js?v=20261217a';
+import { sfx, unlockAudio } from './audio.js?v=20261217a';
+import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261217a';
+import * as HUD from './hud.js?v=20261217a';
+import { initArrows, clearArrows, shootArrow, updateArrows } from './bow.js?v=20261217a';
+import { setupBR, updateBR, brKilled, brResult, brBoardHTML, brGoal, cleanup as brCleanup, GEAR_RED, bagCap, gearName, dropBagItem, brNearby, brPickLoot, LV_COLOR } from './br.js?v=20261217a';
 
-import { createLand } from './land.js?v=20261216e';
+import { createLand } from './land.js?v=20261217a';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
@@ -59,8 +59,10 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch || S.qual
   powerPreference: 'high-performance' });
 renderer.autoClear = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+let scopeSharp = false;   // 狙镜清晰: 开镜临时提渲染分辨率 (货轮突击同款观感), 关镜恢复画质档位
 function applyPixelRatio() {
-  const cap = isTouch ? { low: 1, mid: 1.25, high: 1.5 }[S.quality] : { low: 1, mid: 1.5, high: 2 }[S.quality];
+  let cap = isTouch ? { low: 1, mid: 1.25, high: 1.5 }[S.quality] : { low: 1, mid: 1.5, high: 2 }[S.quality];
+  if (scopeSharp) cap = Math.max(cap, 2);
   const [W, H] = viewSize();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
   renderer.setSize(W, H, false);
@@ -114,9 +116,10 @@ function buildWorld(kind = 'ship') {
   G.map = kind === 'island' ? buildIsland(scene, S.quality) : kind === 'neon' ? buildNeonBay(scene, S.quality, MP.sea) : kind === 'snow' ? buildSnow(scene, S.quality) : buildMap(scene, S.quality);
   builtQuality = null;   // rebuild every match: 迈阿密轮换天色 + 天气 change per match
   scene.fog = mia && kind !== 'neon' && kind !== 'snow' ? new THREE.Fog(MP.fog, 40, { low: 125, mid: 160, high: 230 }[S.quality]) : new THREE.Fog(mia ? MP.fog : 0xbfe6ff, 45, { low: 140, mid: 190, high: 260 }[S.quality]);   // 迈阿密: smaller, denser city -> shorter view, pink haze; 霓虹湾 is bigger (310x264) -> island view distance
-  camera.far = scene.fog.far + 25; camera.updateProjectionMatrix();     // nothing past the fog is drawn (the bigger island stays cheap)
+  camera.far = Math.max(scene.fog.far + 25, 290); camera.updateProjectionMatrix();   // 开镜推雾后远景不被 far plane 切掉
   G.sky = partyLook(scene, S.quality, mia ? 'island' : kind, mia ? MP.sky : null);
   G.weather = setupWeather(scene, kind === 'snow' ? 'snow' : pickWeather(S.wx), { hemi, sun, sky: G.sky, quality: S.quality, isTouch }).kind;   // 天气: per match; 寒霜原固定下雪, 不轮换
+  G.fogBase = scene.fog ? { near: scene.fog.near, far: scene.fog.far } : null;   // 开镜时推远雾, 关镜按此恢复
   tracers.length = 0;
   const tm = new THREE.LineBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.9 });
   for (let i = 0; i < 24; i++) {
@@ -576,7 +579,7 @@ const scopeOverlay = () => P.scoped && (G.weapon.scope || (G.scope | 0) >= 4);
 function scopeFov() {
   const w = G.weapon, sc = G.scope | 0, k = baseFov / 75;
   if (!P.scoped) return (w.bow && P.draw > 0 ? 75 - 7 * P.draw : 75) * k;
-  if (w.scope) return (sc >= 8 ? 75 / 8 : 20) * k;
+  if (w.scope) return sc >= 8 ? 75 / 8 : 20;   // 狙镜固定货轮突击的 20° FOV, 不随横屏 baseFov 再放大 (放大低清画面会糊)
   return (sc ? 75 / sc : (w.bow ? 60 : 52)) * k;
 }
 // 弓箭: hold fire to draw, release to loose
@@ -1200,6 +1203,9 @@ function loop(ts) {
     if (P.body) setSoldierGear(P.body, G.player.armor | 0, G.player.helmet | 0, G.bagLv | 0);
     for (const b of G.bots) setSoldierGear(b.mesh, b.armor | 0, b.helmet | 0, 0);
   }
+  { const sharp = scopeOverlay() && G.state === 'playing' && !!G.player?.alive;
+    if (sharp !== scopeSharp) { scopeSharp = sharp; applyPixelRatio(); }
+    if (scene.fog && G.fogBase) { scene.fog.near = sharp ? Math.max(G.fogBase.near, 90) : G.fogBase.near; scene.fog.far = sharp ? Math.max(G.fogBase.far, 270) : G.fogBase.far; } }
   updateWeather(dt, camera, sfx);
   if (G.sky) {
     G.sky.position.copy(camera.position);

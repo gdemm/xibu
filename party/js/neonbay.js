@@ -15,9 +15,9 @@
 // beyond ~70-120 m), roads+paint+ground in ONE bucket mesh, all tower uppers in ONE window-textured mesh,
 // traffic-light bulbs in 4 unlit meshes, billboards 5 textured planes; collision boxes carry no geometry.
 import * as THREE from 'three';
-import { navCore, lodUpdate } from './island.js?v=20261216e';
-import { Bucket, Grid, mat4, BOX, CYL8, CYL10, CONE7, PLANE } from './islanddeco.js?v=20261216e';
-import { PropSet, propSize, hasProps } from './props.js?v=20261216e';
+import { navCore, lodUpdate } from './island.js?v=20261217a';
+import { Bucket, Grid, mat4, BOX, CYL8, CYL10, CONE7, PLANE } from './islanddeco.js?v=20261217a';
+import { PropSet, propSize, hasProps } from './props.js?v=20261217a';
 
 // ---- city constants, identical to neon/js/city.js, horizontally scaled by SC ----
 const SC = 0.7;

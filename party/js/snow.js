@@ -2,8 +2,8 @@
 // pine forest, small towns; every building enterable, PUBG-style floor plans (living/kitchen/bedrooms/bathroom, stairs to 2F), loot per room.
 // Same interface as buildNeonBay(): kind 'island', variant 'snow'.
 import * as THREE from 'three';
-import { navCore, lodUpdate } from './island.js?v=20261216e';
-import { Bucket, Grid, mat4, BOX, CYL8, CYL10, CONE7, PLANE, ICO } from './islanddeco.js?v=20261216e';
+import { navCore, lodUpdate } from './island.js?v=20261217a';
+import { Bucket, Grid, mat4, BOX, CYL8, CYL10, CONE7, PLANE, ICO } from './islanddeco.js?v=20261217a';
 
 export const SNOW = { minX: -160, maxX: 160, minZ: -160, maxZ: 160 };
 let seed = 42;
@@ -47,7 +47,7 @@ export function buildSnow(scene, quality) {
   // + bathroom (NE). Normal 1.0-1.1 m doorways (not wide gaps), staircase along the west
   // wall of the living room rising south->north to the landing. 1-storey variant keeps
   // the same ground-floor plan without stairs. Furniture marks each room's function.
-  let rooms = 0, houses = 0;
+  let rooms = 0, houses = 0; const HOUSES = [];
   function house(cx, cz, w, d, col, roofCol, floors = 2, floorH = 3.15) {
     houses++;
     const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, t = 0.35;
@@ -235,7 +235,7 @@ export function buildSnow(scene, quality) {
       winZ(z0 + d * 0.20, x0, FY + 1.65); winZ(z0 + d * 0.70, x0, FY + 1.65);
     }
     minimapRects.push({ x0, z0, x1, z1, c: '#b08968' });
-    BLD.push({ x0, x1, z0, z1 });
+    BLD.push({ x0, x1, z0, z1 }); HOUSES.push({ cx, cz, x0, x1, z0, z1, w, d, H, frontX });
   }
   const WALLS = [0xe8dcc8, 0xd9c3a5, 0xc9d6e2, 0xe2c9c9, 0xd6e2c9, 0xf0e6d2];
   const ROOFS = [0x7a4a3a, 0x5a6a7a, 0x8a3a3a, 0x4a5a4a];
@@ -279,8 +279,11 @@ export function buildSnow(scene, quality) {
     if (ROADS.some(([x0, z0, x1, z1]) => x > x0 - 2 && x < x1 + 2 && z > z0 - 2 && z < z1 + 2)) continue;
     pines++; const s = 0.8 + rnd() * 0.7, bk = B(x, z);
     bk.add(CYL8, mat4(x, 1.1 * s, z, 0, 0, 0, 0.22 * s, 2.2 * s, 0.22 * s), 0x6a4a32);
-    bk.add(CONE7, mat4(x, 3.4 * s, z, 0, rnd() * 3, 0, 2.1 * s, 4.6 * s, 2.1 * s), 0x2e5a44);
-    bk.add(CONE7, mat4(x, 5.6 * s, z, 0, rnd() * 3, 0, 1.4 * s, 3.4 * s, 1.4 * s), 0x35684e);
+    const pineC = [0x2e5a44, 0x2a5240, 0x37684c, 0x24483a][(rnd() * 4) | 0];
+    bk.add(CONE7, mat4(x, 3.4 * s, z, 0, rnd() * 3, 0, 2.1 * s, 4.6 * s, 2.1 * s), pineC);
+    bk.add(CONE7, mat4(x, 3.05 * s, z, 0, rnd() * 3, 0, 1.38 * s, 0.75 * s, 1.38 * s), 0xe8f2fb); // snow resting on the lower branches
+    bk.add(CONE7, mat4(x, 5.6 * s, z, 0, rnd() * 3, 0, 1.4 * s, 3.4 * s, 1.4 * s), pineC);
+    bk.add(CONE7, mat4(x, 5.25 * s, z, 0, rnd() * 3, 0, 0.98 * s, 0.65 * s, 0.98 * s), 0xf2f8ff);
     bk.add(CONE7, mat4(x, 7.0 * s, z, 0, 0, 0, 0.8 * s, 1.6 * s, 0.8 * s), 0xeef6ff); // snow tip
     solid(x - 0.35, 0, z - 0.35, x + 0.35, 3, z + 0.35, null);
     if (i % 9 === 0) minimapRects.push({ x0: x - 1.4, z0: z - 1.4, x1: x + 1.4, z1: z + 1.4, c: '#7fae94' });
@@ -289,6 +292,7 @@ export function buildSnow(scene, quality) {
     const s = 0.7 + rnd() * 1.8;
     if (blocked(x, z, 1.6) || inHouse(x, z, s + 1) || ROADS.some(([x0, z0, x1, z1]) => x > x0 - s - 2 && x < x1 + s + 2 && z > z0 - s - 2 && z < z1 + s + 2)) continue; // rocks never on roads or in houses
     D(x, z).add(ICO, mat4(x, s * 0.45, z, rnd(), rnd() * 3, 0, s, s * 0.8, s), 0xb9c6d4);
+    D(x, z).add(ICO, mat4(x, s * 0.92, z, 0, rnd() * 3, 0, s * 0.72, s * 0.3, s * 0.72), 0xffffff); // snow cap
     solid(x - s * 0.7, 0, z - s * 0.7, x + s * 0.7, s, z + s * 0.7, null); }
   for (const [x, z] of [[-60, 30], [20, -60], [100, 80], [-130, 60]]) { if (inHouse(x, z, 2)) continue;
     const bk = D(x, z);
@@ -299,6 +303,96 @@ export function buildSnow(scene, quality) {
   // outdoor loot along roads / lake shore
   for (let i = 0; i < 40; i++) { const x = (rnd() - 0.5) * 280, z = (rnd() - 0.5) * 280;
     if (!blocked(x, z, 1) && !inHouse(x, z, 0)) LOOT.push(new THREE.Vector3(x, 0, z)); }
+
+  // ---------- detail pass (2026-12-17, visual only: no solids / nav / loot changes) ----------
+  seed = 777; // own sequence: detail scatter never moves houses, trees or loot
+  const qk = quality === 'low' ? 0.4 : quality === 'mid' ? 0.7 : 1;
+  const patch = (x, z, sx, sz, col, y = 0.045) => paint.add(PLANE, mat4(x, y, z, 0, rnd() * 3.14, 0, sx, 1, sz), col);
+  // snowfield variation: wind-polished patches, blue shadow drifts, sparkle flecks
+  for (let i = 0; i < 340 * qk; i++) { const x = (rnd() - 0.5) * 316, z = (rnd() - 0.5) * 316;
+    if (inHouse(x, z, 0.5) || Math.hypot((x - 62) / 1.25, z - 18) < 50) continue;
+    patch(x, z, 3 + rnd() * 9, 2 + rnd() * 5, [0xe4eef9, 0xf7fbff, 0xdbe8f6, 0xeaf3fc][(rnd() * 4) | 0], 0.035 + (i % 3) * 0.004); }
+  for (let i = 0; i < 500 * qk; i++) { const x = (rnd() - 0.5) * 310, z = (rnd() - 0.5) * 310;
+    if (!inHouse(x, z, 0)) patch(x, z, 0.35 + rnd() * 0.5, 0.12, 0xffffff, 0.06); } // glints
+  // roads: twin tyre tracks in the slush, snow-covered centre dashes, ploughed edge banks (flat paint)
+  for (const [x0, z0, x1, z1] of ROADS) {
+    const horiz = x1 - x0 > z1 - z0, c = horiz ? (z0 + z1) / 2 : (x0 + x1) / 2, a0 = horiz ? x0 : z0, a1 = horiz ? x1 : z1, half = horiz ? (z1 - z0) / 2 : (x1 - x0) / 2;
+    const P = (p, o, len, wid, col, y = 0.055) => horiz ? paint.add(PLANE, mat4(p, y, c + o, 0, 0, 0, len, 1, wid), col) : paint.add(PLANE, mat4(c + o, y, p, 0, 0, 0, wid, 1, len), col);
+    for (const lane of [-half * 0.45, half * 0.45]) for (const t of [-0.75, 0.75])
+      for (let p = a0 + 1; p < a1 - 2; p += 4.2) if (rnd() < 0.85) P(p + 1.6, lane + t, 3.4, 0.5, 0x5f6d84);
+    for (let p = a0 + 3; p < a1 - 3; p += 7) P(p, 0, 2.6, 0.3, 0xf2e8c8, 0.06);
+    for (const s of [-1, 1]) for (let p = a0 + 1; p < a1 - 2; p += 3.4) P(p + 1.4, s * (half + 0.55), 3.0, 0.9, 0xf4f9ff, 0.05);
+    // lamp posts along the road, alternating sides (thin, warm head)
+    for (let p = a0 + 18, k = 0; p < a1 - 8; p += 38, k++) {
+      const s = k % 2 ? 1 : -1, x = horiz ? p : c + s * (half + 1.6), z = horiz ? c + s * (half + 1.6) : p;
+      if (inHouse(x, z, 1.5) || Math.hypot((x - 62) / 1.25, z - 18) < 54) continue;
+      const bk = D(x, z);
+      bk.add(CYL8, mat4(x, 2.1, z, 0, 0, 0, 0.09, 4.2, 0.09), 0x46525e);
+      bk.add(BOX, mat4(x, 4.3, z, 0, 0, 0, 0.42, 0.3, 0.42), 0x36424e);
+      bk.add(BOX, mat4(x, 4.22, z, 0, 0, 0, 0.32, 0.16, 0.32), 0xffd98a);
+      bk.add(CONE7, mat4(x, 4.58, z, 0, 0, 0, 0.42, 0.28, 0.42), 0xffffff);
+    }
+  }
+  // frozen lake: snow drifts on the ice, fishing holes, reeds at the shore, a plank jetty
+  for (let i = 0; i < 60 * qk; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 44;
+    patch(62 + Math.cos(a) * r * 1.2, 18 + Math.sin(a) * r * 0.75, 3 + rnd() * 7, 2 + rnd() * 4, rnd() < 0.6 ? 0xf4f9ff : 0xd6ecfa, 0.065); }
+  for (let i = 0; i < 14; i++) { const a = rnd() * 6.28, r = 8 + rnd() * 34, x = 62 + Math.cos(a) * r * 1.2, z = 18 + Math.sin(a) * r * 0.75;
+    D(x, z).add(CYL10, mat4(x, 0.075, z, 0, 0, 0, 0.55, 0.03, 0.55), 0x2e5a78);
+    D(x, z).add(CYL10, mat4(x, 0.08, z, 0, 0, 0, 0.72, 0.02, 0.72), 0xeaf4fc); }
+  for (let i = 0; i < 90 * qk; i++) { const a = rnd() * 6.28, x = 62 + Math.cos(a) * 64, z = 18 + Math.sin(a) * 41;
+    if (blocked(x, z, 1) || inHouse(x, z) || ROADS.some(([rx0, rz0, rx1, rz1]) => x > rx0 - 2 && x < rx1 + 2 && z > rz0 - 2 && z < rz1 + 2)) continue;
+    for (let k = 0; k < 3; k++) D(x, z).add(CONE7, mat4(x + rr2() * 2, 0.5, z + rr2() * 2, rr2(), rnd() * 3, rr2(), 0.07, 1.0 + rnd() * 0.6, 0.07), rnd() < 0.5 ? 0x9a7f52 : 0x7d8a5e); }
+  function rr2() { return (rnd() - 0.5) * 0.35; }
+  for (let i = 0; i < 9; i++) vd(62, 0.16, 59 - i * 1.15, 2.6, 0.14, 1.05, i % 2 ? 0x9a7a56 : 0x8a6a4a); // jetty planks from the south shore
+  for (const [x, z] of [[60.9, 58.5], [63.1, 58.5], [60.9, 50.5], [63.1, 50.5]]) vd(x, 0.35, z, 0.22, 0.9, 0.22, 0x74563c);
+  // houses: icicles under the eaves, porch lamp, woodpile, wall drifts, footprints, chimney smoke
+  for (const h of HOUSES) {
+    const bk = D(h.cx, h.cz);
+    for (const zz of [h.z0 - 0.55, h.z1 + 0.55]) for (let x = h.x0 + 0.5; x < h.x1 - 0.3; x += 0.55 + rnd() * 0.5) {
+      const len = 0.3 + rnd() * 0.55;
+      bk.add(CONE7, mat4(x, h.H + 0.32 - len / 2, zz, Math.PI, 0, 0, 0.055, len, 0.055), 0xd8ecfa);
+    }
+    bk.add(BOX, mat4(h.frontX + 0.85, 2.45, h.z0 - 0.32, 0, 0, 0, 0.2, 0.28, 0.2), 0x36424e);
+    bk.add(BOX, mat4(h.frontX + 0.85, 2.45, h.z0 - 0.36, 0, 0, 0, 0.14, 0.2, 0.14), 0xffd98a); // porch lamp
+    // woodpile against the west wall
+    const wx = h.x0 - 0.75, wz = h.cz + h.d * 0.18;
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 4 - (row === 2 ? 1 : 0); i++)
+      bk.add(CYL8, mat4(wx, 0.22 + row * 0.4, wz + (i - 1.5) * 0.44, Math.PI / 2, 0, 0, 0.2, 1.5, 0.2), row % 2 ? 0x8a6a4a : 0x9a7a56);
+    bk.add(BOX, mat4(wx, 1.32, wz, 0, 0, 0.1, 1.7, 0.1, 2.1), 0xffffff); // snow on the pile
+    // drifts banked against the walls (low, flattened)
+    for (const [x, z, sx, sz] of [[h.cx, h.z0 - 0.8, h.w * 0.7, 1.5], [h.cx, h.z1 + 0.8, h.w * 0.6, 1.4], [h.x1 + 0.8, h.cz, 1.4, h.d * 0.55]])
+      bk.add(ICO, mat4(x, 0.1, z, 0, rnd() * 3, 0, sx / 2, 0.42, sz / 2), 0xf6faff);
+    // footprints from the front door out into the snow
+    for (let i = 0; i < 7; i++) patch(h.frontX + (i % 2 ? 0.22 : -0.22), h.z0 - 1.6 - i * 0.62, 0.3, 0.16, 0xd4e2f2, 0.058);
+    // chimney smoke puffs (static, soft grey)
+    const chx = h.cx + h.w * 0.28, chy = h.H + Math.min(3.2, h.d * 0.34) * 0.75 + 0.9;
+    for (let i = 0; i < 3; i++) bk.add(ICO, mat4(chx + i * 0.55, chy + i * 0.75, h.cz - i * 0.2, 0, rnd() * 3, 0, 0.42 + i * 0.3, 0.36 + i * 0.24, 0.42 + i * 0.3), 0xe8edf2);
+  }
+  // castle: banners + torch glow on the towers
+  for (const [tx, tz] of [[-150, -124], [-116, -124], [-150, -92], [-116, -92]]) {
+    const bk = D(tx, tz);
+    bk.add(BOX, mat4(tx, 9.6, tz + 4.25, 0, 0, 0, 1.5, 3.4, 0.12), 0x7a2e3a);
+    bk.add(BOX, mat4(tx, 9.6, tz + 4.33, 0, 0, 0, 0.7, 1.4, 0.06), 0xf2d492);
+    bk.add(BOX, mat4(tx + 4.25, 5.2, tz, 0, 0, 0, 0.3, 0.5, 0.3), 0xffb84a);
+  }
+  // town signposts at the road entries
+  for (const [x, z, ry] of [[-58, 8, 0.4], [44, -8, -0.4], [-14, -64, 1.2], [10, 84, 2.6], [-72, -14, 0.9]]) {
+    if (inHouse(x, z, 2)) continue;
+    const bk = D(x, z);
+    bk.add(CYL8, mat4(x, 1.15, z, 0, 0, 0, 0.09, 2.3, 0.09), 0x74563c);
+    bk.add(BOX, mat4(x, 1.95, z, 0, ry, 0, 1.7, 0.42, 0.08), 0x8a6a4a);
+    bk.add(BOX, mat4(x, 2.2, z, 0, ry, 0, 1.7, 0.1, 0.14), 0xffffff);
+  }
+  // snowmen get scarves + twig arms
+  for (const [x, z] of [[-60, 30], [20, -60], [100, 80], [-130, 60]]) { if (inHouse(x, z, 2)) continue;
+    const bk = D(x, z);
+    bk.add(CYL10, mat4(x, 1.62, z, 0, 0, 0, 0.6, 0.28, 0.6), 0xc23a4a);
+    bk.add(BOX, mat4(x + 0.55, 1.3, z - 0.3, 0, 0, 0.25, 0.26, 0.75, 0.08), 0xc23a4a);
+    bk.add(CYL8, mat4(x - 0.85, 1.95, z, 0, 0, 1.05, 0.045, 1.15, 0.045), 0x6a4a32);
+    bk.add(CYL8, mat4(x + 0.85, 1.95, z, 0, 0, -1.05, 0.045, 1.15, 0.045), 0x6a4a32);
+    bk.add(CYL10, mat4(x, 2.62, z, 0, 0, 0.12, 0.62, 0.09, 0.62), 0x36424e); // hat brim
+    bk.add(CYL10, mat4(x, 2.85, z, 0, 0, 0.12, 0.42, 0.42, 0.42), 0x36424e);
+  }
 
   const solidMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const paintMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });

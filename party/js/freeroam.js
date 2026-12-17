@@ -3,15 +3,15 @@
 // 核心: 目击才报警 (crime), 6 星通缉 + 身份特征 (脸/衣/车), 路人 (InstancedMesh),
 //       便利店摄像头 / 珠宝店二选一 / 运钞车 / 安全屋存款 / 医院复活.
 import * as THREE from 'three';
-import { setupLife, updateLife, lifeCleanup, lifeCrime, lifeShot, lifeMinimap } from './freelife.js?v=20261216e';
-import { addStars, addCash, refreshWantedHud } from './wanted.js?v=20261216e';
-import { spawnVehicles, driveVehicle, poseVehicle, vehicleBox, inFootprint } from './vehicles.js?v=20261216e';
-import { autoDrive, resetAuto } from './autodrive.js?v=20261216e';
-import { spawnLootDef } from './br.js?v=20261216e';
-import { centerMsg } from './hud.js?v=20261216e';
-import { buildFreeDeco, disposeFreeDeco } from './freedeco.js?v=20261216e';
-import * as PedBox from './peds.js?v=20261216e';
-import * as PedKit from './pedmodels.js?v=20261216e';
+import { setupLife, updateLife, lifeCleanup, lifeCrime, lifeShot, lifeMinimap } from './freelife.js?v=20261217a';
+import { addStars, addCash, refreshWantedHud } from './wanted.js?v=20261217a';
+import { spawnVehicles, driveVehicle, poseVehicle, vehicleBox, inFootprint } from './vehicles.js?v=20261217a';
+import { autoDrive, resetAuto } from './autodrive.js?v=20261217a';
+import { spawnLootDef } from './br.js?v=20261217a';
+import { centerMsg } from './hud.js?v=20261217a';
+import { buildFreeDeco, disposeFreeDeco } from './freedeco.js?v=20261217a';
+import * as PedBox from './peds.js?v=20261217a';
+import * as PedKit from './pedmodels.js?v=20261217a';
 // 路人: animated chibi models (pedmodels.js); the instanced box people (peds.js) only if the character GLBs failed
 const PK = (P) => (P && P.models ? PedKit : PedBox);
 const createPeds = (scene, n) => PedKit.createPeds(scene, n) || PedBox.createPeds(scene, n);
