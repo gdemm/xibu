@@ -26,6 +26,7 @@ input[type=range]{accent-color:#ff9e57;width:64px}
 .upg .ic{font-size:26px}.upg .tx{flex:1}.upg b{font-size:14px}.upg small{display:block;font-size:11px;opacity:.72;margin-top:2px}
 .upg button{background:#ffb86b;color:#fff;border:0;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .upg button:disabled{background:#d8c6ac;cursor:default}
+#idlePanel h3{margin:14px 0 8px;font-size:15px}.task{display:flex;gap:8px;align-items:center;background:#fff3df;border:1px solid rgba(150,100,60,.15);border-radius:12px;padding:8px 11px;margin-bottom:7px;font-size:13px}.task .tx{flex:1}.task small{display:block;font-size:11px;opacity:.72}.task .done{color:#2e9e5b;font-weight:700}#goldenNut{position:fixed;z-index:16;width:58px;height:58px;border-radius:50%;border:2px solid #ffcf4d;background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd94d 65%,#f5a623);font-size:28px;cursor:pointer;box-shadow:0 6px 22px rgba(245,166,35,.55);display:none;animation:goldPulse .7s ease-in-out infinite alternate}@keyframes goldPulse{from{transform:scale(1)}to{transform:scale(1.14) rotate(6deg)}}
 #idleClose{float:right;background:none;border:0;font-size:20px;cursor:pointer;color:#6b4423}
 .floatNut{position:fixed;z-index:8;pointer-events:none;font-weight:800;color:#b5761e;text-shadow:0 1px 0 #fff;transform:translate(-50%,-50%);animation:floatUp 1.15s ease-out forwards;font-size:16px}
 @keyframes floatUp{to{transform:translate(-50%,-190%);opacity:0}}
@@ -65,9 +66,12 @@ input[type=range]{accent-color:#ff9e57;width:64px}
  <div class="sub" id="idleSub">动物们自己活动就能赚坚果，离线也会攒。</div>
  <b id="idleLv">Lv.1 动物园</b> <span class="sub" id="idleRate"></span>
  <div class="lvbar"><em id="idleLvBar" style="width:0%"></em></div>
- <div id="idleUpgs"></div>
- <div class="sub">点仓鼠/鹦鹉 +1🌰 · 喂食 +5🌰 · 下蛋 +10🌰 · 破壳 +50🌰 · 进度自动保存</div>
+ <h3>📋 今日任务</h3><div id="idleTasks"></div>
+ <h3>🛒 升级</h3><div id="idleUpgs"></div>
+ <div class="sub" id="idleStats"></div>
+ <div class="sub">点动物 +1🌰起 · 连点有连击 · 游客定时买票参观 · 金坚果出现记得点 · 进度自动保存</div>
 </div>
+<button id="goldenNut" title="金坚果">🌟</button>
 <div id="gate">
  <h1>动物园</h1>
  <p>放置经营 · 两个独立空间，动物自己赚坚果，离线也攒</p>
@@ -702,7 +706,7 @@ function parrotCall(kind="contact",p=null){
  if(p)p.hop=Math.max(p.hop||0,.3);
 }
 function feedParrots(){
- ensureParrotAudio();earnNuts(5,new THREE.Vector3(PARROT_BOWL.x,PARROT_BOWL.y,PARROT_BOWL.z));
+ ensureParrotAudio();earnNuts(5,new THREE.Vector3(PARROT_BOWL.x,PARROT_BOWL.y,PARROT_BOWL.z),"feed");
  setStatus("谷粒撒进食盆啦，鹦鹉们飞来吃！");
  for(let i=0;i<30;i++){const sd=mesh(new THREE.SphereGeometry(.055,8,6),
    M(pick([0xd9b96a,0xc4a24e,0xe8dcc4,0xa8c686])),
@@ -739,7 +743,7 @@ function layParrotEgg(){
  const egg={group:g,cracks,age:0,hatchAge:R(42,55),mother:mother.name,off};
  parrotEggs.push(egg);
  if(currentHouse==="parrot"){setStatus(mother.name+" 下了一颗蛋！在鸟窝里孵化中…");sayParrot(mother,"下蛋啦！",2.2);parrotCall("cluck",mother)}
- spawnHearts(g.position.clone(),6,parrotScene);earnNuts(10,g.position.clone());
+ spawnHearts(g.position.clone(),6,parrotScene);earnNuts(10,g.position.clone(),"egg");
  if(!mother.feedPending&&mother.eatT<=0&&
     !parrots.some(o=>o!==mother&&(o.spot===4||(o.fly&&o.fly.spot===4)))){
   flyParrotTo(mother,4,R(1.0,1.4));mother.incubateT=16}
@@ -764,7 +768,7 @@ function hatchParrotEgg(egg){
   parrotShells.push({m:half,t:0})}
  parrotScene.remove(egg.group);
  if(currentHouse==="parrot"){setStatus("破壳啦！"+cfg.name+" 出生了，在窝里等喂食长大");sayParrot(baby,"啾啾啾！",2.4);parrotCall("peep");setTimeout(()=>parrotCall("contact",parrots.find(x=>x.name===egg.mother)),520)}
- spawnHearts(model.group.position.clone(),9,parrotScene);earnNuts(50,model.group.position.clone());
+ spawnHearts(model.group.position.clone(),9,parrotScene);earnNuts(50,model.group.position.clone(),"hatch");
  return baby;
 }
 function updateParrotEggs(dt,t){
@@ -978,7 +982,7 @@ const fallingSeeds=[];
 function scatterSeeds(){for(let i=0;i<22;i++){const s=mesh(new THREE.SphereGeometry(.07,10,8),M(pick([0x8a6a42,0xd9c9a8])),bowlPos.x+R(-.9,.9),R(2.4,3.6),bowlPos.z+R(-.9,.9),seedGroup);
  s.scale.set(1.5,.7,.9);fallingSeeds.push({m:s,vy:0})}
  setStatus("瓜子撒下啦，仓鼠们冲向食盆！");
- earnNuts(3,new THREE.Vector3(bowlPos.x,.4,bowlPos.z));
+ earnNuts(3,new THREE.Vector3(bowlPos.x,.4,bowlPos.z),"feed");
  hamsters.forEach((h,i)=>{if(h.state!=="sleep"||Math.random()<.4)setTimeout(()=>{if(hamsters.includes(h)){const e=eatSpot(h);goTo(h,e.x,e.z,"eat",e.face,e.via)}},i*180)});
  if(selected)say(selected,"瓜子！！",2)}
 
@@ -1165,13 +1169,13 @@ el.addEventListener("pointerup",e=>{drag=null;if(moved>7)return;
    if(name){const p=parrots.find(x=>x.name===name);
     spawnHearts(p.group.position.clone().add(new THREE.Vector3(0,.5,0)),6,parrotScene);
     p.hop=.35;sayParrot(p,pick(["啾！","想吃谷粒","你好呀","摸摸头"]),1.8);
-    parrotCall("contact",p);const now=performance.now();if(now-(p.clickCd||0)>2500){p.clickCd=now;earnNuts(1,p.group.position.clone())}setStatus("选中了 "+name+"，点「喂食」喂它")}
+    parrotCall("contact",p);const now=performance.now();if(now-(p.clickCd||0)>2500){p.clickCd=now;earnNuts(1,p.group.position.clone(),"click")}setStatus("选中了 "+name+"，点「喂食」喂它")}
    else feedParrots()}
   return}
  if(currentHouse!=="hamster")return;
  ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);
  const hits=ray.intersectObjects(hamsters.map(h=>h.group),true);
- if(hits.length){let o=hits[0].object;while(o&&!o.userData.h)o=o.parent;if(o){select(o.userData.h);const now=performance.now();if(now-(selected.clickCd||0)>2500){selected.clickCd=now;earnNuts(1,selected.group.position.clone())}setStatus("选中了 "+selected.name+"（"+selected.person+"）");return}}
+ if(hits.length){let o=hits[0].object;while(o&&!o.userData.h)o=o.parent;if(o){select(o.userData.h);const now=performance.now();if(now-(selected.clickCd||0)>2500){selected.clickCd=now;earnNuts(1,selected.group.position.clone(),"click")}setStatus("选中了 "+selected.name+"（"+selected.person+"）");return}}
  const fh=ray.intersectObject(floor);
  if(fh.length&&selected){const p=fh[0].point;goTo(selected,p.x,p.z,"stand",Math.atan2(p.x-selected.group.position.x,p.z-selected.group.position.z));
   setStatus(selected.name+" 跑过去啦")}});
@@ -1181,26 +1185,53 @@ el.addEventListener("touchmove",e=>{if(e.touches.length===2){const d=Math.hypot(
 el.addEventListener("touchend",()=>pinchD=0);
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<innerHeight?70:46;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 
-/* ---------- 放置经营（仓鼠+鹦鹉都产出，离线收益，升级） ---------- */
+/* ---------- 放置经营 v2（产出/游客/任务/成就/金坚果/离线） ---------- */
 const IDLE_UPGS=[
  {id:"food",ic:"🍽️",name:"丰盛食盆",desc:"全体坚果产出 +50%/级",base:50,grow:1.8},
  {id:"feeder",ic:"🤖",name:"自动喂食器",desc:"定时自动撒瓜子+喂鹦鹉（间隔随等级变短）",base:150,grow:2.2},
  {id:"nest",ic:"🛏️",name:"舒适小窝",desc:"产出 +30%/级，仓鼠心情精力恢复更快",base:80,grow:1.9},
  {id:"incubator",ic:"💡",name:"孵化保温灯",desc:"鹦鹉下蛋与孵化加速 +35%/级",base:120,grow:2.0},
+ {id:"toy",ic:"🎡",name:"玩具乐园",desc:"点动物收益 +1🌰/级，连击奖励更高",base:100,grow:1.9},
+ {id:"ticket",ic:"🎟️",name:"观光门票",desc:"游客参观付费 +10🌰/级，来得更勤",base:180,grow:2.0},
+ {id:"garden",ic:"🌸",name:"花园造景",desc:"产出 +20%/级，离线收益上限 +2小时/级",base:220,grow:2.1},
+ {id:"star",ic:"⭐",name:"明星动物",desc:"互动收益暴击×5 概率 +2%/级",base:300,grow:2.2},
 ];
-let idleNuts=0,idleTotal=0;
-const idleLvls={food:0,feeder:0,nest:0,incubator:0};
-try{const sv=JSON.parse(localStorage.getItem("zooIdleV1")||"null");
+const IDLE_TASKS=[
+ {id:"click",ic:"👆",name:"摸摸动物 10 次",goal:10,reward:50,key:"click"},
+ {id:"feed",ic:"🌾",name:"喂食 3 次",goal:3,reward:60,key:"feed"},
+ {id:"earn",ic:"🌰",name:"今日赚 300 坚果",goal:300,reward:100,key:"earn"},
+ {id:"buy",ic:"🛒",name:"升级任意设施 1 次",goal:1,reward:80,key:"buy"},
+];
+const IDLE_ACH=[
+ {id:"a500",name:"小有积蓄 · 累计 500🌰",goal:500,reward:100},
+ {id:"a2000",name:"人气渐旺 · 累计 2000🌰",goal:2000,reward:300},
+ {id:"a10000",name:"网红动物园 · 累计 10000🌰",goal:10000,reward:1200},
+ {id:"a50000",name:"传奇动物园 · 累计 50000🌰",goal:50000,reward:5000},
+];
+let idleNuts=0,idleTotal=0,idleLastLv=1;
+const idleLvls={food:0,feeder:0,nest:0,incubator:0,toy:0,ticket:0,garden:0,star:0};
+const idleStats={visitors:0,clicks:0,feeds:0,golden:0,eggs:0,hatches:0};
+let idleDay={date:"",click:0,feed:0,earn:0,buy:0,claimed:[]};
+let idleAch=[];
+function idleToday(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function idleRollDay(){if(idleDay.date!==idleToday())
+ idleDay={date:idleToday(),click:0,feed:0,earn:0,buy:0,claimed:[]}}
+try{const sv=JSON.parse(localStorage.getItem("zooIdleV2")||localStorage.getItem("zooIdleV1")||"null");
  if(sv){idleNuts=sv.nuts||0;idleTotal=sv.total||0;Object.assign(idleLvls,sv.lvls||{});
-  const away=Math.min(8*3600,Math.max(0,(Date.now()-(sv.last||Date.now()))/1000));
-  idleOfflineGain=Math.floor(away*0.09*(1+idleLvls.food*.5)*(1+idleLvls.nest*.3));
+  Object.assign(idleStats,sv.stats||{});idleAch=sv.ach||[];idleLastLv=sv.lastLv||1;
+  if(sv.day)idleDay=sv.day;idleRollDay();
+  const cap=(8+idleLvls.garden*2)*3600;
+  const away=Math.min(cap,Math.max(0,(Date.now()-(sv.last||Date.now()))/1000));
+  idleOfflineGain=Math.floor(away*0.09*(1+idleLvls.food*.5)*(1+idleLvls.nest*.3)*(1+idleLvls.garden*.2));
   if(idleOfflineGain>0){idleNuts+=idleOfflineGain;idleTotal+=idleOfflineGain}}
 }catch(e){}
+idleRollDay();
 function idleRate(){return (hamsters.length*.03+parrots.length*.05+parrotBabies.length*.02)
- *(1+idleLvls.food*.5)*(1+idleLvls.nest*.3)}
+ *(1+idleLvls.food*.5)*(1+idleLvls.nest*.3)*(1+idleLvls.garden*.2)}
 function idleLevel(){return Math.floor(Math.sqrt(idleTotal/200))+1}
-function saveIdle(){try{localStorage.setItem("zooIdleV1",JSON.stringify(
- {nuts:idleNuts,total:idleTotal,lvls:idleLvls,last:Date.now()}))}catch(e){}}
+function idleTitle(lv){return lv>=12?"传奇动物园":lv>=8?"网红动物园":lv>=5?"人气动物园":lv>=3?"热闹动物园":"小小动物园"}
+function saveIdle(){try{localStorage.setItem("zooIdleV2",JSON.stringify(
+ {nuts:idleNuts,total:idleTotal,lvls:idleLvls,stats:idleStats,day:idleDay,ach:idleAch,lastLv:idleLastLv,last:Date.now()}))}catch(e){}}
 function floatText(text,pos){
  if(!pos)return;const v=pos.clone();v.y+=1.3;v.project(camera);
  if(v.z>1)return;const el=document.createElement("div");el.className="floatNut";
@@ -1208,42 +1239,105 @@ function floatText(text,pos){
  el.style.top=((-v.y*.5+.5)*innerHeight)+"px";document.body.appendChild(el);
  setTimeout(()=>el.remove(),1200);
 }
-function earnNuts(n,pos){idleNuts+=n;idleTotal+=n;
- if(pos)floatText("+"+n+" 🌰",pos);updateIdleUI()}
+function addNuts(n){idleNuts+=n;idleTotal+=n;idleDay.earn+=n}
+function checkIdleRewards(){
+ idleRollDay();
+ for(const t of IDLE_TASKS){if(!idleDay.claimed.includes(t.id)&&idleDay[t.key]>=t.goal){
+  idleDay.claimed.push(t.id);addNuts(t.reward);
+  setStatus("✅ 今日任务完成："+t.name+"，奖励 +"+t.reward+" 🌰")}}
+ for(const a of IDLE_ACH){if(!idleAch.includes(a.id)&&idleTotal>=a.goal){
+  idleAch.push(a.id);addNuts(a.reward);
+  setStatus("🏆 成就达成："+a.name+"，奖励 +"+a.reward+" 🌰")}}
+ const lv=idleLevel();
+ if(lv>idleLastLv){const bonus=20*lv;idleLastLv=lv;addNuts(bonus);
+  setStatus("🎉 动物园升到 Lv."+lv+"「"+idleTitle(lv)+"」，奖励 +"+bonus+" 🌰")}
+ saveIdle();
+}
+let comboN=0,comboT=0;
+function earnNuts(n,pos,kind){
+ let gain=n,crit=false;
+ if(kind==="click"){gain=n+idleLvls.toy;idleStats.clicks++;idleDay.click++;
+  const now=performance.now();
+  comboN=(now-comboT<3500)?comboN+1:1;comboT=now;
+  if(comboN>0&&comboN%5===0){const cb=5+idleLvls.toy*2;gain+=cb;
+   if(pos)floatText(comboN+" 连击 +"+cb+" 🌰",pos)}}
+ if(kind==="feed"){idleStats.feeds++;idleDay.feed++}
+ if(kind==="egg")idleStats.eggs++;
+ if(kind==="hatch")idleStats.hatches++;
+ if(kind&&kind!=="visitor"&&Math.random()<.03+idleLvls.star*.02){gain*=5;crit=true}
+ addNuts(gain);
+ if(pos)floatText((crit?"💥暴击 +":"+")+gain+" 🌰",pos);
+ checkIdleRewards();updateIdleUI();
+}
 function upgCost(u){return Math.ceil(u.base*Math.pow(u.grow,idleLvls[u.id]))}
+let idleUiSig="";
 function updateIdleUI(){
  $("nuts").textContent="🌰 "+Math.floor(idleNuts);
  const lv=idleLevel(),cur=(lv-1)*(lv-1)*200,next=lv*lv*200;
- $("idleLv").textContent="Lv."+lv+" 动物园";
+ $("idleLv").textContent="Lv."+lv+" "+idleTitle(lv);
  $("idleRate").textContent="产出 "+(idleRate()*60).toFixed(0)+" 🌰/分钟 · 累计 "+Math.floor(idleTotal)+" 🌰";
  $("idleLvBar").style.width=Math.min(100,(idleTotal-cur)/(next-cur)*100)+"%";
  $("idleSub").textContent=idleOfflineGain>0
   ?"离线期间动物们攒了 "+idleOfflineGain+" 🌰，已入账！"
-  :"动物们自己活动就能赚坚果，离线也会攒。";
+  :"动物们自己活动就能赚坚果，离线也会攒（上限 "+(8+idleLvls.garden*2)+" 小时）。";
+ const sig=JSON.stringify([idleLvls,idleDay.claimed,idleDay.click,idleDay.feed,idleDay.buy,idleStats,idleAch,
+   IDLE_UPGS.map(u=>idleNuts>=upgCost(u))]);
+ if(sig===idleUiSig)return;idleUiSig=sig;
+ $("idleTasks").innerHTML=IDLE_TASKS.map(t=>{
+  const done=idleDay.claimed.includes(t.id),prog=Math.min(t.goal,Math.floor(idleDay[t.key]));
+  return `<div class="task"><span>${t.ic}</span><span class="tx"><b>${t.name}</b><small>${prog}/${t.goal} · 奖励 ${t.reward}🌰</small></span>${done?'<span class="done">已完成 ✓</span>':''}</div>`}).join("");
  $("idleUpgs").innerHTML=IDLE_UPGS.map(u=>{
   const c=upgCost(u),afford=idleNuts>=c;
   return `<div class="upg"><span class="ic">${u.ic}</span><span class="tx"><b>${u.name} Lv.${idleLvls[u.id]}</b><small>${u.desc}</small></span><button data-upg="${u.id}" ${afford?"":"disabled"}>🌰 ${c}</button></div>`}).join("");
+ const nextAch=IDLE_ACH.find(a=>!idleAch.includes(a.id));
+ $("idleStats").textContent="游客 "+idleStats.visitors+" 人次 · 摸摸 "+idleStats.clicks+" 次 · 喂食 "+idleStats.feeds+" 次 · 金坚果 "+idleStats.golden+" 颗 · 下蛋 "+idleStats.eggs+" · 破壳 "+idleStats.hatches
+  +(nextAch?" · 下个成就："+nextAch.name:" · 成就全达成 🏆");
  document.querySelectorAll("[data-upg]").forEach(b=>b.onclick=()=>{
   const u=IDLE_UPGS.find(x=>x.id===b.dataset.upg),c=upgCost(u);
-  if(idleNuts<c)return;idleNuts-=c;idleLvls[u.id]++;saveIdle();updateIdleUI();
+  if(idleNuts<c)return;idleNuts-=c;idleLvls[u.id]++;idleDay.buy++;
+  idleUiSig="";checkIdleRewards();updateIdleUI();
   setStatus(u.name+" 升到 Lv."+idleLvls[u.id]+"！");
   if(u.id==="feeder")autoFeedT=Math.min(autoFeedT,5);
  });
 }
-$("idleBtn").onclick=()=>{updateIdleUI();$("idlePanel").classList.add("open")};
+$("idleBtn").onclick=()=>{idleUiSig="";updateIdleUI();$("idlePanel").classList.add("open")};
 $("idleClose").onclick=()=>$("idlePanel").classList.remove("open");
-let idleTickT=0,autoFeedT=45,saveT=0;
+let idleTickT=0,autoFeedT=45,saveT=0,visitorT=28,goldenT=70,goldenHideT=0;
+function visitorNow(){
+ const pay=6+idleLevel()*2+idleLvls.ticket*10;
+ idleStats.visitors++;earnNuts(pay,null,"visitor");
+ setStatus("🎟️ 游客参观动物园，门票 +"+pay+" 🌰（累计 "+idleStats.visitors+" 人次）");
+ return pay;
+}
+function spawnGolden(){
+ const b=$("goldenNut");
+ b.style.left=(8+Math.random()*78)+"vw";b.style.top=(16+Math.random()*55)+"vh";
+ b.style.display="block";goldenHideT=12;
+ setStatus("🌟 金坚果出现了，快点它！");
+}
+$("goldenNut").onclick=()=>{
+ $("goldenNut").style.display="none";goldenHideT=0;
+ const pay=Math.max(30,Math.round(idleRate()*60));
+ idleStats.golden++;earnNuts(pay,null,"golden");
+ setStatus("🌟 捡到金坚果 +"+pay+" 🌰！");
+};
 function updateIdle(dt){
  idleTickT+=dt;saveT+=dt;
  if(idleTickT>=1){const gain=idleRate()*idleTickT;idleTickT=0;
-  idleNuts+=gain;idleTotal+=gain;updateIdleUI()}
+  addNuts(gain);checkIdleRewards();updateIdleUI()}
  if(saveT>=5){saveT=0;saveIdle()}
+ visitorT-=dt;
+ if(visitorT<=0){visitorT=Math.max(18,48-idleLvls.ticket*5)+Math.random()*14;visitorNow()}
+ goldenT-=dt;
+ if(goldenT<=0){goldenT=100+Math.random()*70;spawnGolden()}
+ if(goldenHideT>0){goldenHideT-=dt;
+  if(goldenHideT<=0)$("goldenNut").style.display="none"}
  if(idleLvls.feeder>0){autoFeedT-=dt;
   if(autoFeedT<=0){autoFeedT=Math.max(22,65-idleLvls.feeder*11);
    scatterSeeds();feedParrots();
    setStatus("自动喂食器投喂啦！")}}
 }
-updateIdleUI();saveIdle();
+checkIdleRewards();updateIdleUI();saveIdle();
 
 /* ---------- 主循环 ---------- */
 const clock=new THREE.Clock();let uiT=0;
@@ -1294,6 +1388,6 @@ if(location.search.includes("close")){follow=true;dist=5.4;pitch=.4;yaw=.5;
  const h0=hamsters[0];h0.group.position.set(0,0,1.2);h0.face=.5;
  h0.state=location.search.includes("eat")?"eat":location.search.includes("groom")?"groom":"stand";h0.timer=60;select(h0)}
 if(location.search.includes("night")){night=true;$("lamp").textContent="开灯";$("lamp").classList.add("on")}
-window.__hamsterSim={hamsters,parrots,select,scatterSeeds,feedParrots,parrotCall,ensureParrotAudio,get parrotSoundOn(){return parrotSoundOn},get audioState(){return parrotAudio?parrotAudio.state:"none"},layParrotEgg,hatchParrotEgg,parrotEggs,parrotBabies,enterHouse,goTo,decide,earnNuts,renderer,idleRate,get idleNuts(){return idleNuts},get idleLvls(){return idleLvls},SPOTS,COLLIDERS,pointBlocked,bbox:h=>{const b=new THREE.Box3();h.body.traverse(o=>{if(!o.isMesh||!o.visible)return;let q=o;while(q){if(q.userData.noBBox||!q.visible)return;q=q.parent}b.expandByObject(o)});return{min:b.min.toArray().map(v=>+v.toFixed(3)),max:b.max.toArray().map(v=>+v.toFixed(3))}},hamsterScene,parrotScene,get selected(){return selected},get currentHouse(){return currentHouse},get activeScene(){return activeScene}};
+window.__hamsterSim={hamsters,parrots,select,scatterSeeds,feedParrots,parrotCall,ensureParrotAudio,get parrotSoundOn(){return parrotSoundOn},get audioState(){return parrotAudio?parrotAudio.state:"none"},layParrotEgg,hatchParrotEgg,parrotEggs,parrotBabies,enterHouse,goTo,decide,earnNuts,visitorNow,spawnGolden,renderer,idleRate,get idleStats(){return idleStats},get idleDay(){return idleDay},get idleNuts(){return idleNuts},get idleLvls(){return idleLvls},SPOTS,COLLIDERS,pointBlocked,bbox:h=>{const b=new THREE.Box3();h.body.traverse(o=>{if(!o.isMesh||!o.visible)return;let q=o;while(q){if(q.userData.noBBox||!q.visible)return;q=q.parent}b.expandByObject(o)});return{min:b.min.toArray().map(v=>+v.toFixed(3)),max:b.max.toArray().map(v=>+v.toFixed(3))}},hamsterScene,parrotScene,get selected(){return selected},get currentHouse(){return currentHouse},get activeScene(){return activeScene}};
 })();
 </script></body></html>
