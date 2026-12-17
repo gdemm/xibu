@@ -4,10 +4,10 @@
 //  3. 鳄鱼湾: 打死鳄鱼掉皮, 卖给「老杰克鱼饵铺」; 沼泽萤火虫
 //  4. 买房买店收租: 海景公寓(复活点) / 冰沙铺 / 洗车行 / 霓虹夜店
 import * as THREE from 'three';
-import { spawnVehicles } from './vehicles.js?v=20261217a';
-import { addCash, refreshWantedHud } from './wanted.js?v=20261217a';
-import { createSoldier, animateSoldier } from './critter.js?v=20261217a';
-import { FREE_LEADS, freeLeadIdx } from './roster.js?v=20261217a';
+import { spawnVehicles } from './vehicles.js?v=20261217b';
+import { addCash, refreshWantedHud } from './wanted.js?v=20261217b';
+import { createSoldier, animateSoldier } from './critter.js?v=20261217b';
+import { FREE_LEADS, freeLeadIdx } from './roster.js?v=20261217b';
 
 const $ = (id) => document.getElementById(id);
 const R = (a, b) => a + Math.random() * (b - a);
@@ -166,7 +166,7 @@ function heistSplit(G, h) {
     e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
     const mine = b.dataset.s === '70' ? 4200 : 3000; addCash(G, mine);
     h.HUD.centerMsg(b.dataset.s === '70' ? `拿走 $4,200 · 同伙：「下次别找我了」` : `拿走 $3,000 · 同伙：「合作愉快！」`, 2400);
-    g6Event(G, 'heist'); g6QuitHeist(G, h, true); import('./wanted.js?v=20261217a').then(m => m.refreshWantedHud(G));
+    g6Event(G, 'heist'); g6QuitHeist(G, h, true); import('./wanted.js?v=20261217b').then(m => m.refreshWantedHud(G));
   });
   document.body.appendChild(d);
 }
@@ -202,7 +202,7 @@ function updateHeist(G, dt, h) {
   } else if (H.stage === 2) {
     if (d < 3 && !car) { H.hold += dt; const pc = Math.min(100, H.hold / 8 * 100) | 0; H.txt = `抢钱中 ${pc}%（别离开圈）`; h.HUD.centerMsg(`💰 抢钱中 ${pc}%`, 300);
       if (H.sayT <= 0) { H.sayT = 2.2; G.life && sayBuddy(G, H, pick(HEIST_LINES)); }
-      if (!H.alarm && H.hold > 1) { H.alarm = true; import('./freeroam.js?v=20261217a').then(m => m.crime(G, h, 2, 'heist', { x: S.bank.x, z: S.bank.z }, true)); }
+      if (!H.alarm && H.hold > 1) { H.alarm = true; import('./freeroam.js?v=20261217b').then(m => m.crime(G, h, 2, 'heist', { x: S.bank.x, z: S.bank.z }, true)); }
       if (H.hold >= 8) { H.stage = 3; H.txt = '甩掉警察，开回安全屋'; H.tgt = { x: G.freeState.safe.x, z: G.freeState.safe.z }; h.HUD.centerMsg('钱到手！甩掉警察回安全屋', 2000);
         if (W) { W.stars = Math.max(W.stars, 3); refreshWantedHud(G); } } }
     else if (H.hold > 0 && H.hold < 8) { H.hold = Math.max(0, H.hold - dt * 0.5); H.txt = '回到储蓄所门口继续抢'; }
@@ -214,7 +214,7 @@ function updateHeist(G, dt, h) {
   }
   const gp = $('gpsTag'); if (gp && H.stage < 5) { gp.style.display = 'block'; gp.textContent = `📍 大劫案：${H.txt} · ${Math.round(d)} 米`; }
 }
-function sayBuddy(G, H, text) { import('./freelife.js?v=20261217a').then(m => m.lifeSay?.(G, H.buddy, text)); }
+function sayBuddy(G, H, text) { import('./freelife.js?v=20261217b').then(m => m.lifeSay?.(G, H.buddy, text)); }
 
 // ---------------- assets ----------------
 function buyAsset(G, h, id) {

@@ -1,7 +1,7 @@
 // 派对突击 - original cute "bean critter" characters (chubby capsule body, big eyes, assorted hats).
 // Same API as soldier.js (createSoldier / animateSoldier / animateDeath / resetSoldier ...), simple group animation.
 import * as THREE from 'three';
-import { Builder, M, between } from './soldier.js?v=20261217a';
+import { Builder, M, between } from './soldier.js?v=20261217b';
 
 // 3-step toon ramp shared by every toon material in the game
 let RAMP = null;

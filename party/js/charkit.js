@@ -12,7 +12,7 @@
 //   outlineW / outlineColor / tintK (team tint strength) / neckK (part of the head above the head bone that counts as neck)
 // Model units: the game draws at 0.79 m per unit; keep the head top near 2.15 units (1.70 m) so hit boxes and cameras fit.
 import * as THREE from 'three';
-import { Builder } from './soldier.js?v=20261217a';
+import { Builder } from './soldier.js?v=20261217b';
 
 const _v = new THREE.Vector3();
 // ---------- rig re-proportioning ----------

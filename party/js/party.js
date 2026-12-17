@@ -1,6 +1,6 @@
 // 派对突击 look: toon materials with boosted colours, gradient sky dome and puffy cartoon clouds.
 import * as THREE from 'three';
-import { toonRamp } from './critter.js?v=20261217a';
+import { toonRamp } from './critter.js?v=20261217b';
 
 const _hsl = {};
 function boost(c) { c.getHSL(_hsl); c.setHSL(_hsl.h, Math.min(1, _hsl.s * 1.35 + 0.08), Math.min(0.92, _hsl.l * 1.08 + 0.02)); return c; }

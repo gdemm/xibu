@@ -1,32 +1,32 @@
 // 派对突击 (party build of 货轮突击) - main: renderer, match flow, player, input, settings
 import * as THREE from 'three';
-import { buildMap, moveEntity } from './map.js?v=20261217a';
-import { buildIsland } from './island.js?v=20261217a';
-import { buildNeonBay } from './neonbay.js?v=20261217a';
-import { buildSnow } from './snow.js?v=20261217a';
-import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js?v=20261217a';
-import { createBotMesh, updateBot, eyeOf } from './bots.js?v=20261217a';
-import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js?v=20261217a';
-import { toonRamp, HIT } from './critter.js?v=20261217a';
-import { lobbyChars } from './lobbychars.js?v=20261217a';
-import { openWardrobe } from './wardrobe.js?v=20261217a';
-import { pickedLook, FREE_LEADS, freeLeadIdx, setFreeLead } from './roster.js?v=20261217a';
-import { ensureChar } from './critter.js?v=20261217a';
-import { PED_LOOKS } from './pedmodels.js?v=20261217a';
-import { playerJump, airStep, updateDrop } from './drop.js?v=20261217a';
-import { partyLook, toonify } from './party.js?v=20261217a';
-import { spawnVehicles, driveVehicle, flyVehicle, poseVehicle, inFootprint, vehicleBox, exitSpot } from './vehicles.js?v=20261217a';
-import { autoDrive, resetAuto, routePath } from './autodrive.js?v=20261217a';
-import { lifePhone, lifeRadio } from './freelife.js?v=20261217a';
-import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js?v=20261217a';
-import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js?v=20261217a';
-import { sfx, unlockAudio } from './audio.js?v=20261217a';
-import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261217a';
-import * as HUD from './hud.js?v=20261217a';
-import { initArrows, clearArrows, shootArrow, updateArrows } from './bow.js?v=20261217a';
-import { setupBR, updateBR, brKilled, brResult, brBoardHTML, brGoal, cleanup as brCleanup, GEAR_RED, bagCap, gearName, dropBagItem, brNearby, brPickLoot, LV_COLOR } from './br.js?v=20261217a';
+import { buildMap, moveEntity } from './map.js?v=20261217b';
+import { buildIsland } from './island.js?v=20261217b';
+import { buildNeonBay } from './neonbay.js?v=20261217b';
+import { buildSnow } from './snow.js?v=20261217b';
+import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js?v=20261217b';
+import { createBotMesh, updateBot, eyeOf } from './bots.js?v=20261217b';
+import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js?v=20261217b';
+import { toonRamp, HIT } from './critter.js?v=20261217b';
+import { lobbyChars } from './lobbychars.js?v=20261217b';
+import { openWardrobe } from './wardrobe.js?v=20261217b';
+import { pickedLook, FREE_LEADS, freeLeadIdx, setFreeLead } from './roster.js?v=20261217b';
+import { ensureChar } from './critter.js?v=20261217b';
+import { PED_LOOKS } from './pedmodels.js?v=20261217b';
+import { playerJump, airStep, updateDrop } from './drop.js?v=20261217b';
+import { partyLook, toonify } from './party.js?v=20261217b';
+import { spawnVehicles, driveVehicle, flyVehicle, poseVehicle, inFootprint, vehicleBox, exitSpot } from './vehicles.js?v=20261217b';
+import { autoDrive, resetAuto, routePath } from './autodrive.js?v=20261217b';
+import { lifePhone, lifeRadio } from './freelife.js?v=20261217b';
+import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js?v=20261217b';
+import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js?v=20261217b';
+import { sfx, unlockAudio } from './audio.js?v=20261217b';
+import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261217b';
+import * as HUD from './hud.js?v=20261217b';
+import { initArrows, clearArrows, shootArrow, updateArrows } from './bow.js?v=20261217b';
+import { setupBR, updateBR, brKilled, brResult, brBoardHTML, brGoal, cleanup as brCleanup, GEAR_RED, bagCap, gearName, dropBagItem, brNearby, brPickLoot, LV_COLOR } from './br.js?v=20261217b';
 
-import { createLand } from './land.js?v=20261217a';
+import { createLand } from './land.js?v=20261217b';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
@@ -361,7 +361,7 @@ BRH = {
   damage: (t, a, att, w, head, zone) => damage(t, a, att, w, head, zone), scene, camera,
   resetBot: (e) => { resetSoldier(e.mesh); e.mesh.visible = true; e.mesh.rotation.set(0, e.yaw, 0); e.mesh.position.copy(e.pos); e.aiState = 'patrol'; e.path = null; e.target = null; e.burstLeft = 4; e.lastSeen.copy(e.pos); },
 };
-G.brGoal = brGoal;
+G.brGoal = brGoal; G.camera = camera;
 const WH = { HUD, scene, sfx, damage: (t, a, att, w, head, zone) => damage(t, a, att, w, head, zone), inCar: () => P.inCar, tracer: (a, b) => addTracer(a, b), addSpark: (p, c) => addSpark(p, c), toonify };
 const DROPH = { HUD, animate: (m, dt, o) => animateSoldier(m, dt, o) };
 G.debugKillBot = function () {
@@ -386,7 +386,8 @@ function makeBody() { if (P.body) scene.remove(P.body); const lead = G.free ? FR
   if (lead) { const gs = new Set(); P.body.traverse(o => { if (o.isMesh && /Headband/i.test(o.name)) gs.add(o.geometry); }); P.body.traverse(o => { if (o.isMesh && gs.has(o.geometry)) o.visible = false; }); } P.body.visible = false; scene.add(P.body); $('bView')?.classList.toggle('on', !!S.tp); }
 function poseBody(dt, mx, mz, speed, seated) {
   const b = P.body; if (!b) return;
-  b.visible = G.player.alive && thirdPerson() && !(P.inCar && (P.inCar.type === 'bus' || P.inCar.type === 'truck' || P.inCar.T.closed || P.inCar.mesh?.userData.kenney));
+  b.visible = G.player.alive && thirdPerson() && !(P.inCar && (P.inCar.type === 'bus' || P.inCar.type === 'truck' || P.inCar.T.closed || P.inCar.mesh?.userData.kenney))
+    && (seated || P.camD == null || P.camD > 0.75);   // camera pulled right in against a wall: don't fill the screen with the body
   if (!b.visible) return;
   b.position.copy(G.player.pos);
   // 2026-11 转身: the body turns smoothly (shortest arc, fast exponential) instead of snapping to the camera yaw.
@@ -403,17 +404,37 @@ function poseBody(dt, mx, mz, speed, seated) {
   if (seated) { const v = P.inCar; b.rotation.set(0, v.yaw, v.lean, 'YXZ'); b.position.y += { jeep: 0.55, moto: 0.45, bike: 0.5, convert: 0.35 }[v.type] || 0.5; if (v.type === 'jeep' || v.type === 'convert') { b.position.x += Math.cos(v.yaw) * -0.45; b.position.z += -Math.sin(v.yaw) * -0.45; } }
   animateSoldier(b, dt, { moveX: seated ? 0 : mx, moveZ: seated ? 0 : mz, speed, yaw: b.rotation.y, wep: G.weapon.id, firing: G.now - (G.player.lastFired || -9) < 0.6, crouch: !!seated || G.player.crouch, aim: !seated && !faceMove, seat: !!seated, bow: !!G.weapon.bow, draw: P.draw, nocked: G.ammo.bow?.mag > 0, pitch: G.player.pitch * 0.6, ground: seated ? true : G.player.onGround, vy: G.player.vel.y, reload: G.reloading ? 1 - Math.max(0, G.reloadEnd - G.now) / G.weapon.reload : -1 });
 }
-const _cd = new THREE.Vector3(), _cp = new THREE.Vector3();
+const _cd = new THREE.Vector3(), _cp = new THREE.Vector3(), _cr = new THREE.Vector3(), _cu = new THREE.Vector3(), _co = new THREE.Vector3();
 function chaseCam(x, y, z, dist, side, up) {
   const p = G.player; _q.set(p.pitch, p.yaw, 0);
-  _cp.set(x, y + up, z);
-  const right = new THREE.Vector3(1, 0, 0).applyEuler(_q); _cp.addScaledVector(right, side);
-  _cd.set(0, 0, 1).applyEuler(_q);
-  let d = Math.min(dist, G.map.rayWorld(_cp, _cd, dist + 0.4) - 0.35);
+  _cr.set(1, 0, 0).applyEuler(_q); _cu.set(0, 1, 0).applyEuler(_q); _cd.set(0, 0, 1).applyEuler(_q);
+  const solids = G.solidsNear({ x, z });
+  const inSolid = (v, pad) => solids.some(b => v.x > b.min.x - pad && v.x < b.max.x + pad && v.z > b.min.z - pad && v.z < b.max.z + pad && v.y > b.min.y - pad && v.y < b.max.y + pad);
+  // 2026-12-17 卡墙视角: the shoulder pivot itself can sit inside a wall when hugging it —
+  // shrink the side offset until the pivot is in free space (rayWorld from inside a box
+  // reports the far face, so the camera used to end up inside the wall looking out).
+  for (const s of [side, side * 0.6, side * 0.3, 0]) {
+    _cp.set(x, y + up, z).addScaledVector(_cr, s);
+    if (!inSolid(_cp, 0.16)) break;
+  }
+  // sphere-ish cast: centre ray + 4 offset rays, so the near plane corners don't clip walls.
+  // Never force a minimum distance — Math.max(0.4, d) used to shove the camera through
+  // the wall behind the player; back-to-wall now just pulls right in to the shoulder.
+  let d = dist;
+  for (const [ox, oy] of [[0, 0], [0.24, 0], [-0.24, 0], [0, 0.24], [0, -0.24]]) {
+    _co.copy(_cp).addScaledVector(_cr, ox).addScaledVector(_cu, oy);
+    if (inSolid(_co, 0.02)) { d = Math.min(d, 0.12); continue; }
+    d = Math.min(d, G.map.rayWorld(_co, _cd, dist + 0.4) - 0.18);
+  }
+  d = Math.max(0, Math.min(dist, d));
   // 2026-11 视角: pull in at once when a wall comes between (no clipping), ease back out (no pumping while walking past posts)
   if (P.camD == null || P.camDist !== dist || d < P.camD) P.camD = d; else P.camD += (d - P.camD) * Math.min(1, (P.camDt || 0.016) * 7);
   P.camDist = dist; d = P.camD;
-  camera.position.copy(_cp).addScaledVector(_cd, Math.max(0.4, d)); if (camera.position.y < 0.3) camera.position.y = 0.3;
+  camera.position.copy(_cp).addScaledVector(_cd, d);
+  // final guard: if the eased-out distance still lands inside a solid, pull straight back in
+  for (let i = 0; i < 8 && d > 0 && inSolid(camera.position, 0.1); i++) { d *= 0.6; camera.position.copy(_cp).addScaledVector(_cd, d); }
+  P.camD = d;
+  if (camera.position.y < 0.3) camera.position.y = 0.3;
   camera.rotation.set(p.pitch, p.yaw, 0);
 }
 function nearestCar() {

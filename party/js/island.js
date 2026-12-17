@@ -1,8 +1,8 @@
 // 港口岛 - large battle-royale map: a 280 x 280 m island with a container port, warehouses, a village,
 // rock outcrops and woods, a pier with the cargo ship hull as backdrop. Same interface as buildMap().
 import * as THREE from 'three';
-import { decorateIsland } from './islanddeco.js?v=20261217a';
-import { PropSet, propSize, hasProps } from './props.js?v=20261217a';
+import { decorateIsland } from './islanddeco.js?v=20261217b';
+import { PropSet, propSize, hasProps } from './props.js?v=20261217b';
 
 const HALF = 140; // the original 280 x 280 m core (port, village, woods keep their coordinates)
 // 2026-11 扩图: ~2x the area (392 x 392 m) - the core plus a north strip (农场 / 灯塔) and west / east strips (渔村 / 哨站);

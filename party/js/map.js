@@ -333,6 +333,25 @@ const STEP = 0.5;
 export function moveEntity(e, dx, dz, dt, solids) {
   const r = 0.32, h = e.crouch ? 0.95 : 1.45;
   const overlaps = (b, x, y, z) => x + r > b.min.x && x - r < b.max.x && z + r > b.min.z && z - r < b.max.z && y + h > b.min.y && y < b.max.y - 0.001;
+  // 2026-12-17 卡墙: if somehow already inside a wall (spawn/landing/vehicle exit/low-fps step),
+  // push out along the shallowest face first — otherwise every axis move still overlaps and the
+  // body (and its camera) stays stuck inside the wall forever. Step-up ledges are left alone.
+  for (let iter = 0; iter < 4; iter++) {
+    let pushed = false;
+    for (const b of solids) {
+      if (!overlaps(b, e.pos.x, e.pos.y, e.pos.z)) continue;
+      if (b.max.y - e.pos.y <= STEP && e.onGround) continue;
+      const pl = (e.pos.x + r) - b.min.x, pr = b.max.x - (e.pos.x - r);
+      const pn = (e.pos.z + r) - b.min.z, ps = b.max.z - (e.pos.z - r);
+      const m = Math.min(pl, pr, pn, ps);
+      if (m === pl) e.pos.x = b.min.x - r - 0.001;
+      else if (m === pr) e.pos.x = b.max.x + r + 0.001;
+      else if (m === pn) e.pos.z = b.min.z - r - 0.001;
+      else e.pos.z = b.max.z + r + 0.001;
+      pushed = true;
+    }
+    if (!pushed) break;
+  }
   const tryAxis = (nx, nz) => {
     let stepTo = e.pos.y;
     for (const b of solids) {

@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as BEAN from './bean.js?v=20261217a';
-import { Builder, M } from './soldier.js?v=20261217a';
-import { makeBow } from './bow.js?v=20261217a';
-import { STYLE } from './charstyle.js?v=20261217a';          // optional procedural look (null = the KayKit models as shipped)
-import { buildStyled, reshapeRig, makeGy } from './charkit.js?v=20261217a';
-import { BOT_CHARS, REG, pickedLook, skinTexUrl, skinAcc } from './roster.js?v=20261217a';
-export { toonRamp, critterMaterial, BODY_COLORS } from './bean.js?v=20261217a';
+import * as BEAN from './bean.js?v=20261217b';
+import { Builder, M } from './soldier.js?v=20261217b';
+import { makeBow } from './bow.js?v=20261217b';
+import { STYLE } from './charstyle.js?v=20261217b';          // optional procedural look (null = the KayKit models as shipped)
+import { buildStyled, reshapeRig, makeGy } from './charkit.js?v=20261217b';
+import { BOT_CHARS, REG, pickedLook, skinTexUrl, skinAcc } from './roster.js?v=20261217b';
+export { toonRamp, critterMaterial, BODY_COLORS } from './bean.js?v=20261217b';
 const { toonRamp, critterMaterial } = BEAN;
 
 const BASE = './assets/chars/';
