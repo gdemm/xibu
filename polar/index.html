@@ -84673,8 +84673,8 @@ async function loadOriginalMap(onProg){
   grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.anisotropy=8;
   const grassMat=new THREE.MeshBasicMaterial({
     name:'Maps/KitPieces/Howling_Abyss/Base/Materials/Default/Wall_of_Grass',
-    map:grassTex,color:new THREE.Color().fromArray([0.30,0.36,0.46]),
-    opacity:.88,transparent:true,side:THREE.DoubleSide,depthWrite:true,
+    map:grassTex,color:new THREE.Color().fromArray([0.636,0.641,0.723]),
+    opacity:1,transparent:false,side:THREE.DoubleSide,depthWrite:true,
     forceSinglePass:true,fog:false,toneMapped:false,vertexColors:false});
   /* baked lightmaps: emissiveTexture (UV1) -> lightMap x2, like hx original-map.js */
   const lights=await Promise.all(json.materials.map(async m=>{
@@ -84686,7 +84686,7 @@ async function loadOriginalMap(onProg){
     const conv=m=>{
       const assoc=gltf.parser.associations.get(m);
       const lm=assoc&&assoc.materials!==undefined?lights[assoc.materials]:null;
-      if(/Wall_of_Grass/.test(m.name||'')){const hm=grassMat.clone();hm.visible=false;return hm;}
+      if(/Wall_of_Grass/.test(m.name||''))return grassMat.clone();
       const nm=new THREE.MeshBasicMaterial({name:m.name,map:m.map||null,
         color:0xffffff,alphaTest:m.alphaTest||0,
         transparent:!!m.transparent,opacity:m.opacity===undefined?1:m.opacity,
@@ -84698,7 +84698,7 @@ async function loadOriginalMap(onProg){
   const g=new THREE.Group();g.add(gltf.scene);scene.add(g);
   ORIG.mapGroup=g;applyMapAlign();
   /* procedural map: keep only sky/aurora/clouds/snow/brush atmosphere */
-  for(const child of procMap.children)if(!child.userData.atmo&&!child.userData.brush)child.visible=false;
+  for(const child of procMap.children)if(!child.userData.atmo)child.visible=false;
   /* brush zones marked only by the original grass walls; no green ground decal */
   sun.castShadow=false; // unlit originals + blob shadows; no shadow-map pass
   scene.background=new THREE.Color(0x24394f);
