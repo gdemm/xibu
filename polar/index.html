@@ -264,6 +264,47 @@
  #atkB{width:80px;height:80px;right:calc(16px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
  #lhB{right:calc(170px + env(safe-area-inset-right));bottom:calc(4px + env(safe-area-inset-bottom))}
  #twB{right:calc(8px + env(safe-area-inset-right));bottom:calc(256px + env(safe-area-inset-bottom))}}
+
+/* ===== 推荐出装 / 装备栏HUD / 目标面板 / 帮助 / 聊天 / 回放 (照 hx) ===== */
+#recoBox{margin-top:10px;padding:10px 12px;border:1px solid var(--gold);background:linear-gradient(180deg,rgba(200,170,110,.16),rgba(10,20,40,.6));box-shadow:0 0 14px rgba(200,170,110,.25)}
+#recoBox h4{margin:0 0 6px;color:#ffe9a3;font-size:14px;letter-spacing:.12em}
+#recoItems{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.recoItem{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:52px;padding:5px 3px;background:#0a1428;border:1px solid var(--gold2);color:#cdbe91;font-size:10.5px}
+.recoItem .ic{font-size:20px}.recoItem.owned{opacity:.45;border-color:#3fe05a}.recoItem.owned::after{content:'已拥有';color:#3fe05a;font-size:9px}
+.recoItem.cant{opacity:.55}.recoArrow{color:var(--gold);font-weight:900}
+#recoFoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12.5px}
+#buyRecoB{padding:8px 20px;border:2px solid var(--gold);background:linear-gradient(180deg,#1e2328,#0a1428);color:#ffe9a3;font-weight:900;letter-spacing:2px;cursor:pointer;font-family:inherit;box-shadow:0 0 12px rgba(200,170,110,.45)}
+#buyRecoB:disabled{opacity:.45;cursor:default;box-shadow:none}
+#undoShopB{padding:7px 14px;border:1px solid var(--gold2);background:#1e2328;color:#cdbe91;font-weight:700;cursor:pointer;font-family:inherit}
+#undoShopB:disabled{opacity:.4;cursor:default}
+#goldChip.pulse{animation:goldPulse .7s infinite alternate;border-color:#ffe9a3}
+@keyframes goldPulse{from{box-shadow:0 0 2px #c89b3c}to{box-shadow:0 0 14px #ffd76f}}
+#invHud{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));display:none;gap:4px;pointer-events:auto}
+#invHud .invSlot{width:38px;height:38px;font-size:18px;background:rgba(10,20,40,.85)}
+#invHud .invSlot small{position:absolute;right:2px;bottom:0;font-size:9px;color:#cdbe91}
+#invHud .invSlot{position:relative}
+#targetChip{position:fixed;z-index:6;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:4px 12px;background:rgba(10,20,40,.88);border:1px solid #be1e37;color:#f0e6d2;font-size:12px;font-weight:800;pointer-events:none}
+#targetChip .tbar{width:110px;height:8px;background:#000a;border:1px solid #000}.tbar i{display:block;height:100%;background:linear-gradient(#ff8a6a,#c22)}
+#pingB{left:calc(8px + env(safe-area-inset-left));bottom:calc(178px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:18px}
+#masteryB{right:calc(4px + env(safe-area-inset-right));bottom:calc(166px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:18px}
+#helpPanel,#replayPanel{position:fixed;z-index:14;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(640px,94vw);max-height:88vh;overflow:auto;padding:16px 18px;background:linear-gradient(180deg,rgba(10,20,40,.97),rgba(1,10,19,.97));border:1px solid var(--gold2);box-shadow:0 14px 44px #000d;color:#cdbe91;font-size:13px;line-height:1.9}
+#helpPanel h3,#replayPanel h3{margin:0 0 6px;color:#f0e6d2;letter-spacing:.15em}
+#helpPanel kbd{background:#1e2328;border:1px solid var(--gold2);padding:0 6px;color:#ffe9a3;font-family:inherit}
+#chatBox{position:fixed;z-index:11;left:calc(8px + env(safe-area-inset-left));bottom:calc(232px + env(safe-area-inset-bottom));width:min(300px,62vw);display:none}
+#chatLog{display:flex;flex-direction:column;gap:2px;margin-bottom:4px;font-size:12px;text-shadow:0 1px 3px #000}
+#chatLog div{background:rgba(1,10,19,.55);padding:2px 8px;color:#f0e6d2;align-self:flex-start}
+#chatLog b{color:#0ac8b9}
+#chatInput{width:100%;padding:7px 9px;background:rgba(1,10,19,.9);border:1px solid var(--gold);color:#f0e6d2;font-family:inherit}
+.gfxRow{display:flex;gap:6px}.gfxRow button{padding:5px 10px;border:1px solid var(--gold2);background:#16222c;color:#cdbe91;cursor:pointer;font-family:inherit;font-weight:700}
+.gfxRow button.on{border-color:var(--gold);color:#ffe9a3;background:#1d3a4c}
+#setPanel .wideBtn{width:100%;margin-top:8px;padding:8px;border:1px solid var(--gold2);background:#1e2328;color:#cdbe91;font-weight:800;letter-spacing:.15em;cursor:pointer;font-family:inherit}
+#replayCv{width:100%;background:#05090f;border:1px solid var(--gold2)}
+.replayCtl{display:flex;gap:8px;align-items:center;margin-top:8px}.replayCtl input{flex:1}
+.replayCtl button{padding:6px 14px;border:1px solid var(--gold);background:#1e2328;color:#ffe9a3;font-weight:800;cursor:pointer;font-family:inherit}
+.sumIc{font-size:19px;color:#aef3c0;text-shadow:0 1px 3px #000;pointer-events:none}
+#augReroll{margin-top:12px;padding:8px 22px;border:1px solid var(--gold);background:#1e2328;color:#ffe9a3;font-weight:900;letter-spacing:2px;cursor:pointer;font-family:inherit}
+.sumSel{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:13px;color:#cdbe91}
+.sumSel select{background:#0a1428;color:#f0e6d2;border:1px solid var(--gold2);padding:5px;font-family:inherit}
 </style></head><body>
 <canvas id="c"></canvas><div id="grade"></div><div id="hurt"></div><div id="dmg"></div>
 <canvas class="hud" id="map" width="280" height="280"></canvas>
@@ -277,14 +318,22 @@
 <div class="hud" id="killfeed"></div>
 <div class="hud" id="goldChip"><i></i><span id="goldMe">1400</span></div>
 <div class="hud" id="augNames"></div>
-<div class="hud" id="sys"><button id="setB" title="设置">⚙</button><button id="landB" title="横屏">⇋</button><button id="fsB" title="全屏">⤢</button><button id="closeB" title="菜单">✕</button></div>
+<div class="hud" id="sys"><button id="helpB" title="操作说明">?</button><button id="setB" title="设置">⚙</button><button id="landB" title="横屏">⇋</button><button id="fsB" title="全屏">⤢</button><button id="closeB" title="菜单">✕</button></div>
 <div class="hud" id="fpsBox">FPS -- · 帧延迟 -- ms</div>
 <div id="setPanel"><h3>设置</h3>
  <div class="setRow"><div>帧率 / 延迟显示<small>FPS + 帧延迟（单机无网络延迟）</small></div><button class="tgl" id="fpsTgl" aria-label="帧率显示开关"><i></i></button></div>
+ <div class="setRow"><div>声音<small>音效开关</small></div><button class="tgl" id="soundTgl" aria-label="声音开关"><i></i></button></div>
+ <div class="setRow"><div>伤害数字<small>飘字显示</small></div><button class="tgl" id="dmgTgl" aria-label="伤害数字开关"><i></i></button></div>
+ <div class="setRow"><div>快捷施法<small>关: 按住瞄准松开释放</small></div><button class="tgl" id="quickTgl" aria-label="快捷施法开关"><i></i></button></div>
+ <div class="setRow"><div>自动出装<small>按推荐套装自动购买</small></div><button class="tgl" id="autoTgl" aria-label="自动出装开关"><i></i></button></div>
+ <div class="setRow"><div>画质<small>流畅 / 均衡 / 高清</small></div><div class="gfxRow"><button data-gfx="smooth">流畅</button><button data-gfx="balanced">均衡</button><button data-gfx="hd">高清</button></div></div>
+ <button class="wideBtn" id="helpB2">操作说明</button>
  <button class="dangerBtn" id="surrenderB">投降</button>
 </div>
 <div id="shopPanel"><button class="panelX" id="shopX">✕</button>
  <h3>装备商店</h3><div>金币 <b id="shopGold" style="color:#ffd76f">0</b> · 点装备购买，点已装备出售（返还 70%）</div>
+ <div id="recoBox"><h4 id="recoTitle">推荐出装</h4><div id="recoItems"></div>
+  <div id="recoFoot"><span id="recoCost"></span><button id="buyRecoB">一键购买整套</button><button id="undoShopB">撤销</button><span id="recoMsg"></span></div></div>
  <div class="shopGrid" id="shopGrid"></div>
  <div id="invRow"></div></div>
 <div id="boardPanel"><button class="panelX" id="boardX">✕</button>
@@ -306,11 +355,28 @@
 <button class="upBtn" id="up1">＋</button><button class="upBtn" id="up2">＋</button>
 <button class="upBtn" id="up3">＋</button><button class="upBtn" id="up4">＋</button>
 <button class="b" id="recallB" title="回城 (B)">⌂</button>
-<button class="b slot sum skic" id="sum1" title="闪现"><span class="cdmask"></span><span class="cdnum"></span><span class="key">D</span></button>
-<button class="b slot sum skic" id="sum2" title="雪球"><span class="cdmask"></span><span class="cdnum"></span><span class="key">F</span></button>
+<button class="b slot sum skic" id="sum1" title="闪现"><span class="sumIc"></span><span class="cdmask"></span><span class="cdnum"></span><span class="key">D</span></button>
+<button class="b slot sum skic" id="sum2" title="雪球"><span class="sumIc"></span><span class="cdmask"></span><span class="cdnum"></span><span class="key">F</span></button>
 <button class="b sm" id="lhB" title="补兵"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5" fill="#f0e6d233"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/><path d="M9 3l1.5 2M15 3l-1.5 2"/></svg></button>
 <button class="b sm" id="twB" title="推塔"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V9h10v12M5 9h14M7 9V4h2v2h2V4h2v2h2V4h2v5M10 21v-4a2 2 0 0 1 4 0v4" fill="#f0e6d233"/></svg></button>
 <button class="b" id="atkB" title="普攻"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5H20.5V9.5L9 21 3 15Z" fill="#f0e6d233"/><path d="M5 13l6 6M4 20l3-3"/></svg></button>
+<div id="invHud"></div>
+<div id="targetChip"><span id="targetName"></span><span class="tbar"><i id="targetHp"></i></span><span id="targetHpNum"></span></div>
+<button class="b" id="pingB" title="信号 (G)">📍</button>
+<button class="b" id="masteryB" title="亮标 (Ctrl+6)">🏅</button>
+<div id="chatBox"><div id="chatLog"></div><input id="chatInput" maxlength="60" placeholder="队伍聊天，Enter 发送，Esc 关闭"></div>
+<div id="helpPanel"><button class="panelX" id="helpX">✕</button><h3>操作说明</h3>
+<div>触屏：左摇杆移动，右下普攻/补兵/推塔，技能钮施法，金币条开商店，顶部比分条看战绩。</div>
+<div><kbd>Q W E R</kbd> 技能　<kbd>D / F</kbd> 召唤师技能　<kbd>Ctrl+Q/W/E/R</kbd> 升级技能</div>
+<div><kbd>P</kbd> 商店（推荐出装可一键购买）　<kbd>Tab</kbd> 战绩　<kbd>B</kbd> 回城</div>
+<div><kbd>A</kbd> 攻击移动　<kbd>S / H</kbd> 停止　<kbd>空格</kbd> 普攻</div>
+<div><kbd>G</kbd> 进攻信号　<kbd>V</kbd> 小心信号　<kbd>Ctrl+6</kbd> 亮标</div>
+<div><kbd>Y</kbd> 镜头锁定/解锁　<kbd>滚轮</kbd> 缩放　点小地图查看战场　<kbd>Esc</kbd> 暂停</div>
+<div><kbd>Enter</kbd> 队伍聊天　<kbd>1-6</kbd> 使用装备栏（药水）</div>
+<div>海克斯模式 3/7/11 级三选一强化，可刷新。阵亡时自动观战队友。依次推掉外塔、内塔、水晶、主水晶获胜；绿色圣物回血。</div></div>
+<div id="replayPanel"><button class="panelX" id="replayX">✕</button><h3>对局回放</h3>
+<canvas id="replayCv" width="640" height="300"></canvas>
+<div class="replayCtl"><button id="replayPlay">暂停</button><input type="range" id="replayRange" min="0" max="0" value="0"><span id="replayTime">0:00</span><button id="replaySpeed">1x</button></div></div>
 <div id="joy"><i></i></div>
 <div id="lobby"><section class="lobby-panel">
  <div class="lobby-top"><span>极地大乱斗</span><span>嚎哭深渊</span></div>
@@ -330,6 +396,7 @@
     <h1 id="selName">拉克丝</h1>
     <div id="selTitle">光辉女郎</div>
     <div class="sel-skills" id="selSkills"></div>
+    <div class="sumSel"><span>召唤师技能</span><label>D <select id="sumD"><option value="flash">闪现</option><option value="heal">治疗术</option><option value="mark">雪球</option></select></label><label>F <select id="sumF"><option value="mark">雪球</option><option value="heal">治疗术</option><option value="flash">闪现</option></select></label></div>
     <div class="room-row">
      <button class="btn" id="randomHero">⟳ 随机英雄</button>
      <button class="btn" id="lockHero">锁定英雄</button>
@@ -342,16 +409,16 @@
    <div class="side red"><h3>红方</h3><div id="rosterR"></div></div>
   </div>
   <div class="lobby-actions">
-   <button class="btn" id="backMode">换模式</button>
+   <button class="btn" id="backMode">换模式</button><button class="btn" id="lobbyHelp">操作说明</button>
    <span class="sp"></span>
    <span id="startStatus"></span>
    <button class="btn primary" id="startGame" disabled>开始游戏</button>
   </div>
  </div>
 </section></div>
-<div id="augPick"><div class="aug-panel"><h2>海克斯强化</h2><p id="augSub">选择一个强化符文</p><div class="aug-cards" id="augCards"></div></div></div>
+<div id="augPick"><div class="aug-panel"><h2>海克斯强化</h2><p id="augSub">选择一个强化符文</p><div class="aug-cards" id="augCards"></div><button id="augReroll">⟳ 刷新强化</button></div></div>
 <div id="load"><h1>极地大乱斗</h1><div class="sub">嚎哭深渊 · 冰桥单线 5v5</div><div id="loadBar"><i></i></div><div id="loadTxt">正在载入…</div></div>
-<div id="over"><div class="card"><h1 id="ovT">胜利</h1><p id="ovP"></p><button id="againB">再来一局</button><button id="contB" style="display:none">继续战斗</button></div></div>
+<div id="over"><div class="card"><h1 id="ovT">胜利</h1><p id="ovP"></p><button id="againB">再来一局</button><button id="contB" style="display:none">继续战斗</button><button id="replayB" style="display:none">对局回放</button><button id="lobbyB">返回大厅</button></div></div>
 <script>
 const __threeCore=(()=>{
 /**
@@ -84107,6 +84174,11 @@ const dist2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
 const dirOf=t=>t===0?1:-1;
 const laneHalf=x=>5.6+3.4*Math.pow(Math.abs(x)/55,2.2); // 桥面中窄两端宽
 const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart'in window;
+/* 设置 (照 hx gfx-settings: 本地持久化) */
+const SET={sound:true,dmg:true,quick:true,auto:false,gfx:'balanced'};
+try{Object.assign(SET,JSON.parse(localStorage.getItem('polar-set')||'{}'));}catch(_){}
+function saveSet(){try{localStorage.setItem('polar-set',JSON.stringify(SET));}catch(_){}}
+const gfxCap=()=>SET.gfx==='smooth'?1:SET.gfx==='hd'?2:(isTouch?1.5:2);
 
 /* ---------- renderer / scene ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:!isTouch,powerPreference:'high-performance'});
@@ -84116,7 +84188,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0x24384e,58,168);
 const camera=new THREE.PerspectiveCamera(40,16/9,.5,500);
-let DPR=Math.min(devicePixelRatio||1,isTouch?1.5:2);
+let DPR=Math.min(devicePixelRatio||1,gfxCap());
 function onResize(){const W=innerWidth,H=innerHeight;
   renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);
   camera.aspect=W/H;camera.fov=W/H<1?56:W/H<1.4?46:40;camera.updateProjectionMatrix();}
@@ -84971,7 +85043,7 @@ const portPos=h=>(SPR[h.name]??5)*12.5+'% 0';
 
 /* ---------- state ---------- */
 const G={t:0,heroes:[],minions:[],structs:[],proj:[],shots:[],zones:[],fx:[],kills:[0,0],
- nextWave:2.5,wave:0,spawnQ:[],player:null,over:false,paused:false,relics:[],pending:[],traps:[],walls:[],auras:[],focus:[null,null],focusT:0};
+ nextWave:2.5,wave:0,spawnQ:[],player:null,over:false,paused:false,relics:[],pending:[],traps:[],walls:[],auras:[],focus:[null,null],focusT:0,pings:[],replay:[],repT:0,firstBlood:false};
 window.__polar={G,THREE,scene,camera,renderer,BRUSH,inBrush,ORIG,applyMapAlign,procMap};
 const targetable=e=>e.alive&&(!e.isStruct||!e.prev||!e.prev.alive);
 function*enemiesOf(team){
@@ -85035,7 +85107,7 @@ const floatPool=[];
 for(let i=0;i<26;i++){const d=document.createElement('div');d.className='dmg';
   d.style.display='none';$('dmg').appendChild(d);
   floatPool.push({el:d,t:0,x:0,y:0,z:0});}
-function spawnFloat(x,y,z,text,col,big){
+function spawnFloat(x,y,z,text,col,big){if(!SET.dmg&&!big)return;
   const f=floatPool.find(f=>f.t<=0)||floatPool[0];
   f.t=.85;f.x=x+rnd(-.4,.4);f.y=y;f.z=z;
   f.el.textContent=text;f.el.style.color=col;
@@ -85050,7 +85122,7 @@ function updateFloats(dt){for(const f of floatPool){if(f.t<=0)continue;
   f.el.style.opacity=Math.min(1,f.t*2.4);}}
 let shake=0,hurtOp=0,AC=null,lastTone=0;
 function tone(f0,f1,dur,type='sine',gain=.05){try{
-  if(!AC)return;const t=AC.currentTime;
+  if(!AC||!SET.sound)return;const t=AC.currentTime;
   if(t-lastTone<.03)return;lastTone=t;
   const o=AC.createOscillator(),gn=AC.createGain();
   o.type=type;o.frequency.setValueAtTime(f0,t);
@@ -85090,7 +85162,7 @@ function spawnHero(def,team,slot,isPlayer){
   const e={kind:'hero',def,name:def.name,team,slot,isPlayer,grp,bar,x:0,z:0,yaw:0,
     hp:def.hp,maxHp:def.hp,mp:100,maxMp:100,ad:def.ad,as:def.as,range:def.range,ms:def.ms,
     radius:.55,alive:true,respawnT:0,atkCd:0,windT:0,pend:null,target:null,moving:false,
-    level:1,xp:0,k:0,d:0,cs:0,gold:1400,cd:[0,0,0,0],rank:[1,1,1,0],pts:0,sumCd:[0,0],snowMark:null,snowT:0,recallT:0,items:[],gaUsed:false,shield:0,shieldT:0,slowT:0,slow:0,hasteT:0,stunT:0,rootT:0,blindT:0,silenceT:0,charmT:0,charmSrc:null,emp:0,empN:0,qStack:0,dashMark:null,
+    level:1,xp:0,k:0,d:0,a:0,cs:0,gold:1400,dmgDealt:0,dmgTaken:0,hitBy:{},sum:['flash','mark'],potionT:0,multi:0,multiT:0,cd:[0,0,0,0],rank:[1,1,1,0],pts:0,sumCd:[0,0],snowMark:null,snowT:0,recallT:0,items:[],gaUsed:false,shield:0,shieldT:0,slowT:0,slow:0,hasteT:0,stunT:0,rootT:0,blindT:0,silenceT:0,charmT:0,charmSrc:null,emp:0,empN:0,qStack:0,dashMark:null,
     augs:[],augDmg:1,augTaken:1,augCdr:0,augVamp:0,augMs:1,augCrit:0,augRegen:0,laneZ:(slot-2)*1.7,think:rnd(0,.25),skT:rnd(.4,1.2),retreat:false,flash:0,walkPh:rnd(0,6),castT:0,base:made?1:1.12,vx:0,vz:0,streak:0,anim:made?made.anim:null,animSerial:0,deathT:0};
   placeAtFountain(e);G.heroes.push(e);return e;}
 function placeAtFountain(e){
@@ -85144,6 +85216,9 @@ function damage(t,dmg,src,crit){
     if(src&&src.kind==='minion'&&src.type==='siege')dmg*=1.55;}
   if(src&&src.kind==='hero')src.revealT=2.5;
   if(t.kind==='hero')t.revealT=2.5;
+  if(src&&src.kind==='hero'&&t.kind==='hero'&&src!==t){t.hitBy[src.name]=G.t;
+    const real=Math.min(dmg,t.hp+(t.shield||0));src.dmgDealt+=real;t.dmgTaken+=real;}
+  if((src&&src.isPlayer||t.isPlayer)&&dmg>0)shopHist.length=0; /* hx: 进入战斗清撤销 */
   if(t.shield>0){const a=Math.min(t.shield,dmg);t.shield-=a;dmg-=a;}
   t.hp-=dmg;t.flash=.12;if(t.kind==='hero'&&dmg>5)t.recallT=0;
   if(src&&src.kind==='hero'&&src.augVamp&&src.alive&&t!==src)src.hp=Math.min(src.maxHp,src.hp+dmg*src.augVamp);
@@ -85167,7 +85242,13 @@ function kill(t,src){
     t.bar.visible=false;t.respawnT=6+Math.min(11,G.t/55)+t.level*.6;t.d++;
     if(t.anim){t.deathT=2.4;playAnim(t,'death',++t.animSerial);}else t.grp.visible=false;
     killFeed(src&&src.kind==='hero'?src:null,t);
+    for(const h of G.heroes)if(h.team===(src&&src.kind==='hero'?src.team:t.team^1)&&h!==src&&t.hitBy[h.name]&&G.t-t.hitBy[h.name]<10){h.a++;h.gold+=75;}
+    t.hitBy={};
+    if(!G.firstBlood){G.firstBlood=true;banner('第一滴血!');}
     if(src&&src.kind==='hero'){src.k++;G.kills[src.team]++;src.streak=(src.streak||0)+1;src.gold+=300;
+      src.multi=G.t<src.multiT?src.multi+1:1;src.multiT=G.t+8;
+      if(src.multi>=2)banner(['','','双杀!','三杀!','四杀!','五杀!'][Math.min(5,src.multi)]+' '+src.name);
+      if(G.heroes.filter(h=>h.team===t.team).every(h=>!h.alive))banner('团灭!');
       gainXp(src,85+t.level*12);
       if(t.streak>=3){gainXp(src,90+t.streak*25);feed('终结! '+src.name+' 击杀 '+t.name);}
       else feed(src.name+' 击杀 '+t.name);
@@ -85461,6 +85542,7 @@ function castSkill(u,i){
       else{u.x+=dx*4;u.z+=dz*4;clampLane(u);slashFx(u.x,u.z,0xd8e8ff,2);}}
   }
   u.cd[i]=(kit==='ahri'&&i===3&&u.rCharges>0)?.8:u.def.cd[i]*(1-(u.augCdr||0));
+  if(u.isPlayer)shopHist.length=0;
   u.mp-=SK_COST[i];u.castT=.35;u._skMul=1;
   if(i===3){if(u.isPlayer)banner(u.def.sk[3]+'!');else feed(u.name+' 释放 '+u.def.sk[3]);shake=Math.min(.45,shake+.16);
     tone(320,900,.35,'sawtooth',.045);}
@@ -85469,6 +85551,7 @@ function castSkill(u,i){
 
 /* ---------- 装备商店 (照 hx: 金币买装备, 属性真生效, 可出售) ---------- */
 const ITEMS=[
+ {id:'potion',name:'生命药水',ic:'🧪',cost:50,desc:'主动: 点击装备栏使用，15秒回复30%生命',apply:e=>{},undo:e=>{}},
  {id:'sword',name:'长剑',ic:'🗡️',cost:350,desc:'攻击力 +12',apply:e=>e.ad+=12,undo:e=>e.ad-=12},
  {id:'tome',name:'增幅典籍',ic:'✦',cost:435,desc:'技能伤害 +8%',apply:e=>e.augDmg*=1.08,undo:e=>e.augDmg/=1.08},
  {id:'ruby',name:'红水晶',ic:'❤️',cost:400,desc:'生命上限 +180',apply:e=>{e.maxHp+=180;e.hp+=180;},undo:e=>{e.maxHp-=180;e.hp=Math.min(e.hp,e.maxHp);}},
@@ -85482,50 +85565,123 @@ const ITEMS=[
  {id:'ga',name:'守护天使',ic:'👼',cost:3200,desc:'攻击力 +40，致命伤害时复活一次',apply:e=>e.ad+=40,undo:e=>e.ad-=40},
  {id:'heart',name:'冰霜之心',ic:'🧊',cost:2600,desc:'受到伤害 -15%，冷却 -20%',apply:e=>{e.augTaken*=.85;e.augCdr=Math.min(.65,e.augCdr+.2);},undo:e=>{e.augTaken/=.85;e.augCdr-=.2;}},
 ];
-function buyItem(u,id){const it=ITEMS.find(x=>x.id===id);if(!it||!u.alive&&!u.isPlayer)return false;
-  if(u.items.length>=6){if(u.isPlayer)feed('装备栏已满 (6)');return false;}
-  if(u.gold<it.cost){if(u.isPlayer)feed('金币不足');return false;}
+const shopHist=[]; /* hx undoPurchase: 战斗前可撤销 */
+function buyItem(u,id,quiet){const it=ITEMS.find(x=>x.id===id);if(!it||!u.alive&&!u.isPlayer)return false;
+  if(u.items.length>=6){if(u.isPlayer&&!quiet)feed('装备栏已满 (6)');return false;}
+  if(u.gold<it.cost){if(u.isPlayer&&!quiet)feed('金币不足');return false;}
   u.gold-=it.cost;u.items.push(id);it.apply(u);
+  if(u.isPlayer)shopHist.push({type:'buy',id});
   burst(u.x,1.8,u.z,0xffd76f,14,3,.6,1.1);ringFx(u.x,u.z,1.2,0xffd76f,.6);
-  if(u.isPlayer){feed('购买 '+it.name);tone(880,1320,.18,'sine',.05);renderShop();}
+  if(u.isPlayer&&!quiet){feed('购买 '+it.name);tone(880,1320,.18,'sine',.05);}
+  if(u.isPlayer)renderShop();
   return true;}
 function sellItem(u,idx){const id=u.items[idx];if(!id)return false;
   const it=ITEMS.find(x=>x.id===id);u.items.splice(idx,1);
-  it.undo(u);u.gold+=Math.floor(it.cost*.7);
+  it.undo(u);const refund=Math.floor(it.cost*.7);u.gold+=refund;
+  if(u.isPlayer)shopHist.push({type:'sell',id,idx,refund});
   if(id==='ga')u.gaUsed=false;
-  if(u.isPlayer){feed('出售 '+it.name+' +'+Math.floor(it.cost*.7));renderShop();}
+  if(u.isPlayer){feed('出售 '+it.name+' +'+refund);renderShop();}
   return true;}
-function aiShop(u){ /* AI 攒钱买装备 */
-  if(u.gold<1100||u.items.length>=6)return;
-  const pool=ITEMS.filter(it=>it.cost<=u.gold&&it.cost>=1100);
-  if(pool.length)buyItem(u,pool[Math.floor(Math.random()*pool.length)].id);}
-/* ---------- 召唤师技能: D闪现 F雪球 (真效果) ---------- */
+function undoShop(){const p=G.player;if(!p||!shopHist.length)return false;
+  const h=shopHist.pop(),it=ITEMS.find(x=>x.id===h.id);
+  if(h.type==='buy'){const i=p.items.lastIndexOf(h.id);if(i<0)return false;
+    p.items.splice(i,1);it.undo(p);p.gold+=it.cost;if(h.id==='ga')p.gaUsed=false;
+    feed('撤销购买 '+it.name+' +'+it.cost);}
+  else{if(p.items.length>=6||p.gold<h.refund){shopHist.push(h);feed('无法撤销出售');return false;}
+    p.gold-=h.refund;p.items.splice(Math.min(h.idx,p.items.length),0,h.id);it.apply(p);
+    feed('撤销出售 '+it.name);}
+  tone(660,440,.15,'sine',.04);renderShop();return true;}
+function useItem(u,idx){const id=u.items[idx];if(!id)return false;
+  if(id!=='potion'){if(u.isPlayer)toggleShop(true);return false;}
+  if(!u.alive||u.hp>=u.maxHp||u.potionT>0){if(u.isPlayer)feed(u.potionT>0?'生命药水正在生效':'当前无法使用生命药水');return false;}
+  u.items.splice(idx,1);u.potionT=15;
+  burst(u.x,1.4,u.z,0x51ffb0,16,2.6,.7,1);ringFx(u.x,u.z,1.1,0x51ffb0,.6);
+  if(u.isPlayer){feed('使用生命药水');tone(520,880,.2,'sine',.05);renderShop();}
+  return true;}
+/* ---------- 推荐出装 (照 hx auto-build/purchase-hint 逻辑: 按英雄定位+模式整套, 顺序购买) ---------- */
+const RECO={
+ '拉克丝':{role:'法师',polar:{name:'极地法强套',desc:'法强爆发+冷却+保命',items:['tome','boots','hat','heart','ghost','ga']},
+   hex:{name:'海克斯爆发套',desc:'极致爆发+冷却, 玻璃大炮向',items:['tome','hat','ghost','boots','heart','ga']}},
+ '阿狸':{role:'法师刺客',polar:{name:'极地法强套',desc:'法强+机动+保命',items:['tome','boots','hat','ghost','visage','ga']},
+   hex:{name:'海克斯爆发套',desc:'爆发+冷却, 大招连跳',items:['tome','hat','ghost','boots','heart','ga']}},
+ '提莫':{role:'法师射手',polar:{name:'极地蘑菇套',desc:'法强+攻速+冷却',items:['tome','boots','hat','heart','ghost','ga']},
+   hex:{name:'海克斯蘑菇套',desc:'冷却拉满, 蘑菇遍地',items:['tome','heart','hat','ghost','boots','ga']}},
+ '伊泽瑞尔':{role:'射手',polar:{name:'极地暴击套',desc:'攻击+暴击+吸血',items:['sword','boots','ghost','ie','bt','ga']},
+   hex:{name:'海克斯冷却套',desc:'冷却+爆发, Q刷屏',items:['sword','ghost','boots','ie','bt','ga']}},
+ '艾希':{role:'射手',polar:{name:'极地暴击套',desc:'暴击攻速+吸血',items:['sword','boots','ie','bt','ghost','ga']},
+   hex:{name:'海克斯爆发套',desc:'暴击爆发+冷却大招',items:['sword','ie','boots','ghost','bt','ga']}},
+ '金克丝':{role:'射手',polar:{name:'极地暴击套',desc:'暴击攻速+吸血',items:['sword','boots','ie','bt','ghost','ga']},
+   hex:{name:'海克斯爆发套',desc:'暴击爆发+移速收割',items:['sword','ie','ghost','boots','bt','ga']}},
+ '亚索':{role:'战士刺客',polar:{name:'极地暴击套',desc:'暴击+吸血+保命',items:['sword','boots','ie','bt','ghost','ga']},
+   hex:{name:'海克斯爆发套',desc:'爆发+冷却, 风墙常开',items:['sword','ghost','ie','boots','bt','ga']}},
+ '盖伦':{role:'坦克',polar:{name:'极地肉装套',desc:'生命+减伤+回复',items:['ruby','cloth','boots','visage','heart','ga']},
+   hex:{name:'海克斯坦克套',desc:'冷却+肉装, 转圈不停',items:['ruby','heart','visage','boots','ghost','ga']}},
+ '铁砧':{role:'坦克',polar:{name:'极地肉装套',desc:'生命+减伤+回复',items:['ruby','cloth','boots','visage','heart','ga']},
+   hex:{name:'海克斯坦克套',desc:'冷却+肉装, 转圈不停',items:['ruby','heart','visage','boots','ghost','ga']}},
+ '瑟提':{role:'战士',polar:{name:'极地半肉套',desc:'生命+攻击+吸血',items:['ruby','sword','boots','bt','visage','ga']},
+   hex:{name:'海克斯爆发套',desc:'爆发+冷却, 抱摔收割',items:['ruby','ghost','bt','boots','visage','ga']}},
+};
+function recoFor(u){const r=RECO[u.name]||RECO['拉克丝'];
+  return{role:r.role,...r[LOBBY.mode==='hex'?'hex':'polar']};}
+function recoState(u){const reco=recoFor(u);
+  const list=reco.items.map(id=>ITEMS.find(x=>x.id===id));
+  const owned=list.filter(it=>u.items.includes(it.id));
+  const rest=list.filter(it=>!u.items.includes(it.id));
+  return{reco,list,owned,rest,total:list.reduce((a,it)=>a+it.cost,0),
+    restCost:rest.reduce((a,it)=>a+it.cost,0)};}
+function buyReco(u){ /* 一键整套: 按顺序买能买的, 跳过已拥有/买不起/满栏 */
+  const{rest}=recoState(u);let bought=[],spent=0,skipped=[];
+  for(const it of rest){
+    if(u.items.length>=6){skipped.push(it.name+'(满栏)');continue;}
+    if(u.gold<it.cost){skipped.push(it.name+'(金币不足)');continue;}
+    if(buyItem(u,it.id,true)){bought.push(it.name);spent+=it.cost;}
+    else skipped.push(it.name);}
+  if(u.isPlayer){tone(bought.length?880:330,bought.length?1320:220,.2,'sine',.05);
+    feed(bought.length?'一键购买: '+bought.join('、')+' (-'+spent+'金币)':'一键购买: 没有可购买的推荐装备');
+    renderShop();}
+  return{bought,spent,skipped};}
+function aiShop(u){ /* AI 照推荐套装顺序买 (hx auto-build) */
+  if(u.items.length>=6)return;
+  const{rest}=recoState(u);
+  const next=rest.find(it=>it.cost<=u.gold);
+  if(next)buyItem(u,next.id,true);}
+/* ---------- 召唤师技能: 闪现/治疗术/雪球, 大厅可选 D/F (照 hx summoner-loadout) ---------- */
+const SUMS={flash:{name:'闪现',cd:90,ic:'⚡',pos:'0% 100%'},
+ heal:{name:'治疗术',cd:120,ic:'✚',pos:null},
+ mark:{name:'雪球',cd:40,ic:'❄',pos:'25% 100%'}};
 function castSummoner(u,i){
   if(!u.alive||G.over||u.stunT>0)return false;
-  if(u.sumCd[i]>0&&!(i===1&&u.snowMark&&u.snowT>0))return false; /* 雪球突进不受投掷冷却挡 */
+  const kind=u.sum[i];
+  if(u.sumCd[i]>0&&!(kind==='mark'&&u.snowMark&&u.snowT>0))return false;
   const foe=nearestEnemy(u,12,['hero','minion']);
   let dx=Math.sin(u.yaw),dz=Math.cos(u.yaw);
   if(u.isPlayer&&(Math.abs(P.vec.x)>.2||Math.abs(P.vec.y)>.2)){dx=P.vec.x;dz=P.vec.y;
     const d=Math.hypot(dx,dz);dx/=d;dz/=d;}
-  else if(foe&&i===1){const d=Math.hypot(foe.x-u.x,foe.z-u.z)||1;dx=(foe.x-u.x)/d;dz=(foe.z-u.z)/d;}
-  if(i===0){ /* 闪现 */
+  else if(foe&&kind==='mark'){const d=Math.hypot(foe.x-u.x,foe.z-u.z)||1;dx=(foe.x-u.x)/d;dz=(foe.z-u.z)/d;}
+  if(kind==='flash'){
     burst(u.x,1.2,u.z,0xffe9a3,18,3.4,.5,1.1);
     u.x+=dx*4.6;u.z+=dz*4.6;clampLane(u);u.recallT=0;
     ringFx(u.x,u.z,1.2,0xffe9a3,.6);burst(u.x,1.2,u.z,0xffe9a3,18,3.4,.5,1.1);
-    u.sumCd[0]=90;if(u.isPlayer)tone(1200,600,.2,'sine',.05);
+    u.sumCd[i]=SUMS.flash.cd;if(u.isPlayer)tone(1200,600,.2,'sine',.05);
+  }else if(kind==='heal'){ /* 治疗术: 自己+附近队友回复18%并加速 */
+    for(const h of G.heroes)if(h.team===u.team&&h.alive&&dist2(h,u)<36){
+      const amt=h.maxHp*.18;h.hp=Math.min(h.maxHp,h.hp+amt);h.hasteT=Math.max(h.hasteT,1.2);
+      burst(h.x,1.5,h.z,0x51ffb0,14,2.6,.7,1);ringFx(h.x,h.z,1.2,0x51ffb0,.6);
+      if(h.isPlayer)spawnFloat(h.x,3,h.z,'+'+Math.round(amt),'#51ffb0',true);}
+    u.sumCd[i]=SUMS.heal.cd;if(u.isPlayer){feed('治疗术');tone(620,1040,.25,'sine',.05);}
   }else{ /* 雪球: 命中标记, 再按突进 */
     if(u.snowMark&&u.snowMark.alive&&u.snowT>0){
       const t=u.snowMark;burst(u.x,1.2,u.z,0xbfefff,16,3.4,.5,1.1);
       u.x=t.x-Math.sin(u.yaw)*1.3;u.z=t.z-Math.cos(u.yaw)*1.3;clampLane(u);
       ringFx(u.x,u.z,1.3,0xbfefff,.6);damage(t,60+u.level*10,u);
-      u.snowMark=null;u.snowT=0;u.sumCd[1]=40;
+      u.snowMark=null;u.snowT=0;u.sumCd[i]=SUMS.mark.cd;
     }else{
       u.yaw=Math.atan2(dx,dz);aimFx(u,dx,dz,12,0xbfefff);
       shot(u,dx,dz,{dmg:45+u.level*8,col:0xffffff,len:13,sp:19,r:.42,w:.8,glow:1,maxHits:1,
         onHit:e=>{if(e.kind==='hero'){u.snowMark=e;u.snowT=3;
-          if(u.isPlayer)feed('雪球命中! 再按 F 突进');}}});
-      u.sumCd[1]=6; /* 未命中短冷却, 命中后等突进/过期 */
-      G.pending.push({t:3.1,kind:'snowcd',u});
+          if(u.isPlayer)feed('雪球命中! 再按 '+(i?'F':'D')+' 突进');}}});
+      u.sumCd[i]=6;
+      G.pending.push({t:3.1,kind:'snowcd',u,i});
     }}
   return true;}
 /* ---------- 回城 ---------- */
@@ -85677,15 +85833,34 @@ function bindBtn(id,down,up){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();down();});
   if(up){b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);}}
 bindBtn('atkB',()=>P.atk=true,()=>P.atk=false);
-bindBtn('sk1',()=>G.player&&castSkill(G.player,0));bindBtn('sk2',()=>G.player&&castSkill(G.player,1));
-bindBtn('sk3',()=>G.player&&castSkill(G.player,2));bindBtn('sk4',()=>G.player&&castSkill(G.player,3));
+for(let i=0;i<4;i++)bindBtn('sk'+(i+1),
+  ()=>{if(!G.player)return;if(SET.quick)castSkill(G.player,i);
+    else{const u=G.player;aimFx(u,Math.sin(u.yaw),Math.cos(u.yaw),7,0xffd76f);feed('瞄准中, 松开释放 '+u.def.sk[i]);}},
+  ()=>{if(!SET.quick&&G.player)castSkill(G.player,i);});
 bindBtn('sum1',()=>G.player&&castSummoner(G.player,0));
 bindBtn('sum2',()=>G.player&&castSummoner(G.player,1));
 bindBtn('recallB',()=>G.player&&startRecall(G.player));
 for(let i=0;i<4;i++)bindBtn('up'+(i+1),()=>G.player&&rankUp(G.player,i));
 bindBtn('lhB',()=>{P.atk=true;P.atkKind='minion';},()=>{P.atk=false;P.atkKind=null;});
 bindBtn('twB',()=>{P.atk=true;P.atkKind='struct';},()=>{P.atk=false;P.atkKind=null;});
-addEventListener('keydown',e=>{P.keys[e.key.toLowerCase()]=true;
+addEventListener('keydown',e=>{
+  if(document.activeElement===$('chatInput'))return;
+  if(e.ctrlKey){const i='qwer'.indexOf(e.key.toLowerCase());
+    if(i>=0&&G.player){e.preventDefault();rankUp(G.player,i);return;}
+    if(e.key==='6'){e.preventDefault();doMastery();return;}}
+  P.keys[e.key.toLowerCase()]=true;
+  if(e.key==='Enter'&&G.player&&!G.over){e.preventDefault();openChat();return;}
+  if(e.key==='Escape'){if($('shopPanel').style.display==='block')toggleShop(false);
+    else if($('boardPanel').style.display==='block')toggleBoard(false);
+    else if($('helpPanel').style.display==='block')$('helpPanel').style.display='none';
+    else if($('replayPanel').style.display==='block')closeReplay();
+    else if(G.player&&!G.over){if(G.paused)$('contB').onclick();else $('closeB').onclick();}return;}
+  if(e.key.toLowerCase()==='a'&&G.player)P.atk=true;
+  if((e.key.toLowerCase()==='s'||e.key.toLowerCase()==='h')&&G.player){P.atk=false;G.player.target=null;}
+  if(e.key.toLowerCase()==='g')doPing('atk');
+  if(e.key.toLowerCase()==='v')doPing('care');
+  if(e.key.toLowerCase()==='y'){camLock=!camLock;feed(camLock?'镜头已锁定':'镜头已解锁, 点小地图查看');}
+  if(/^[1-6]$/.test(e.key)&&G.player)useItem(G.player,+e.key-1);
   if(e.key===' ')P.atk=true;
   if(e.key.toLowerCase()==='q'&&G.player)castSkill(G.player,0);
   if(e.key.toLowerCase()==='w'&&!P.keys['arrowup']&&G.player)castSkill(G.player,1);
@@ -85696,8 +85871,17 @@ addEventListener('keydown',e=>{P.keys[e.key.toLowerCase()]=true;
   if(e.key.toLowerCase()==='b'&&G.player)startRecall(G.player);
   if(e.key.toLowerCase()==='p')toggleShop();
   if(e.key==='Tab'){e.preventDefault();toggleBoard(true);}});
-addEventListener('keyup',e=>{P.keys[e.key.toLowerCase()]=false;if(e.key===' ')P.atk=false;
+addEventListener('keyup',e=>{P.keys[e.key.toLowerCase()]=false;if(e.key===' '||e.key.toLowerCase()==='a')P.atk=false;
   if(e.key==='Tab')toggleBoard(false);});
+let camLock=true,camZoom=1;
+addEventListener('wheel',e=>{if(!G.player||$('lobby').style.display!=='none')return;
+  camZoom=clamp(camZoom+(e.deltaY<0?-.08:.08),.7,1.5);},{passive:true});
+$('map').style.pointerEvents='auto';$('map').style.cursor='pointer';
+$('map').addEventListener('pointerdown',e=>{e.stopPropagation();if(!G.player)return;
+  const r=$('map').getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*280,py=(e.clientY-r.top)/r.height*280;
+  camX=clamp(((px-py+228)/456)*112-56,-47,47);camZ=clamp((280-px-py)/2.3,-3.5,3.5);
+  camLock=false;feed('查看战场 · 按 Y 锁定镜头');});
 $('fsB').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();
   else document.documentElement.requestFullscreen?.().catch(()=>{});};
 $('landB').onclick=async()=>{try{await document.documentElement.requestFullscreen();
@@ -85707,6 +85891,8 @@ $('closeB').onclick=()=>{if(G.over)return;G.paused=true;
   $('contB').style.display='';$('over').style.display='flex';};
 $('contB').onclick=()=>{G.paused=false;$('over').style.display='none';};
 $('againB').onclick=()=>location.reload();
+$('lobbyB').onclick=()=>location.reload();
+$('replayB').onclick=()=>openReplay();
 /* 设置: 帧率/帧延迟显示开关 (默认关, 记住选择) */
 let showFps=false;try{showFps=localStorage.getItem('polar-fps')==='1';}catch(_){}
 function applyFpsTgl(){$('fpsTgl').classList.toggle('on',showFps);
@@ -85718,9 +85904,64 @@ $('fpsTgl').onclick=()=>{showFps=!showFps;
   try{localStorage.setItem('polar-fps',showFps?'1':'0');}catch(_){}
   applyFpsTgl();};
 applyFpsTgl();
+/* 设置: 声音/伤害数字/快捷施法/自动出装/画质 (照 hx) */
+function applySet(){
+  $('soundTgl').classList.toggle('on',SET.sound);
+  $('dmgTgl').classList.toggle('on',SET.dmg);
+  $('quickTgl').classList.toggle('on',SET.quick);
+  $('autoTgl').classList.toggle('on',SET.auto);
+  document.querySelectorAll('[data-gfx]').forEach(b=>b.classList.toggle('on',b.dataset.gfx===SET.gfx));
+  DPR=Math.min(devicePixelRatio||1,gfxCap());onResize();saveSet();}
+$('soundTgl').onclick=()=>{SET.sound=!SET.sound;if(SET.sound)initAudio();applySet();};
+$('dmgTgl').onclick=()=>{SET.dmg=!SET.dmg;applySet();};
+$('quickTgl').onclick=()=>{SET.quick=!SET.quick;applySet();};
+$('autoTgl').onclick=()=>{SET.auto=!SET.auto;applySet();feed(SET.auto?'自动出装已开':'自动出装已关');};
+document.querySelectorAll('[data-gfx]').forEach(b=>b.onclick=()=>{SET.gfx=b.dataset.gfx;applySet();});
+applySet();
+/* 帮助 / 信号 / 亮标 / 聊天 (照 hx helpDialog/signal/mastery/social) */
+function toggleHelp(){$('helpPanel').style.display=$('helpPanel').style.display==='block'?'none':'block';}
+$('helpB').onclick=toggleHelp;$('helpB2').onclick=toggleHelp;
+$('lobbyHelp').onclick=toggleHelp;$('helpX').onclick=toggleHelp;
+function doPing(kind){const u=G.player;if(!u||G.over)return;
+  const x=kind==='atk'?clamp(u.x+dirOf(u.team)*7,-56,56):u.x,z=u.z;
+  G.pings.push({x,z,t:G.t,kind});ringFx(x,z,1.6,kind==='atk'?0xffd76f:0xff5a3c,.9);
+  burst(x,2.2,z,kind==='atk'?0xffd76f:0xff5a3c,16,2.4,.7,1.1);
+  feed(kind==='atk'?'信号: 进攻!':'信号: 小心!');tone(kind==='atk'?980:520,kind==='atk'?1400:380,.18,'sine',.05);}
+$('pingB').addEventListener('pointerdown',e=>{e.preventDefault();doPing('atk');});
+function doMastery(){const u=G.player;if(!u||G.over)return;
+  spawnFloat(u.x,3.4,u.z,'🏅','#ffd76f',true);ringFx(u.x,u.z,1.4,0xffd76f,.8);
+  burst(u.x,2.4,u.z,0xffd76f,22,3,.8,1.2);tone(880,1560,.3,'sine',.05);feed(u.name+' 亮标!');}
+$('masteryB').addEventListener('pointerdown',e=>{e.preventDefault();doMastery();});
+function chatMsg(name,text){const log=$('chatLog');const d=document.createElement('div');
+  d.innerHTML='<b></b> <span></span>';d.querySelector('b').textContent=name;
+  d.querySelector('span').textContent=text;log.appendChild(d);
+  while(log.children.length>5)log.firstChild.remove();
+  setTimeout(()=>d.remove(),9000);}
+function openChat(){$('chatBox').style.display='block';$('chatInput').focus();}
+$('chatInput').addEventListener('keydown',e=>{e.stopPropagation();
+  if(e.key==='Escape'){$('chatBox').style.display='none';$('chatInput').blur();}
+  if(e.key==='Enter'){const v=$('chatInput').value.trim();$('chatInput').value='';
+    if(v&&G.player){chatMsg(G.player.name+' (你)',v);
+      const mates=G.heroes.filter(h=>h.team===0&&!h.isPlayer);
+      if(mates.length)setTimeout(()=>chatMsg(mates[Math.floor(Math.random()*mates.length)].name,
+        ['收到!','上!','等我大招','推塔推塔','好'][Math.floor(Math.random()*5)]),700);}
+    $('chatBox').style.display='none';$('chatInput').blur();}});
 /* ---------- 商店/战绩/投降 UI ---------- */
 function renderShop(){const p=G.player;if(!p)return;
   $('shopGold').textContent=Math.floor(p.gold);
+  const{reco,list,rest,total,restCost}=recoState(p);
+  $('recoTitle').textContent='⭐ 推荐出装 · '+p.name+'（'+reco.role+'）· '+reco.name;
+  $('recoItems').innerHTML=list.map((it,i)=>{
+    const owned=p.items.includes(it.id);
+    return (i?'<span class="recoArrow">›</span>':'')+
+    `<span class="recoItem ${owned?'owned':p.gold<it.cost?'cant':''}" title="${it.name} ${it.desc}">
+     <span class="ic">${it.ic}</span>${it.name}<span>🪙${it.cost}</span></span>`;}).join('');
+  $('recoCost').innerHTML=reco.desc+'<br>整套总价 <b style="color:#ffd76f">🪙'+total+
+    '</b> · 还差 <b style="color:#ffd76f">🪙'+restCost+'</b>'+(p.items.length>=6?' · 装备栏已满':'');
+  const canBuy=rest.some(it=>it.cost<=p.gold)&&p.items.length<6;
+  $('buyRecoB').disabled=!canBuy;
+  $('buyRecoB').textContent=rest.length?'一键购买整套':'整套已齐 ✓';
+  $('undoShopB').disabled=!shopHist.length;
   $('shopGrid').innerHTML=ITEMS.map(it=>
     `<button class="shopItem" data-buy="${it.id}" ${p.gold<it.cost||p.items.length>=6?'disabled':''}>
      <span class="ic">${it.ic}</span><b>${it.name}</b><small>${it.desc}</small>
@@ -85733,6 +85974,10 @@ function renderShop(){const p=G.player;if(!p)return;
     b.onclick=()=>buyItem(p,b.dataset.buy));
   $('invRow').querySelectorAll('[data-sell]').forEach(b=>
     b.onclick=()=>sellItem(p,+b.dataset.sell));}
+$('buyRecoB').onclick=()=>{if(G.player){const r=buyReco(G.player);
+  $('recoMsg').textContent=r.bought.length?'已买 '+r.bought.length+' 件'+(r.skipped.length?'，跳过 '+r.skipped.join('、'):'')
+    :(r.skipped.length?'跳过 '+r.skipped.join('、'):'');}};
+$('undoShopB').onclick=()=>undoShop();
 function toggleShop(force){const el=$('shopPanel');
   const show=force!==undefined?force:el.style.display!=='block';
   el.style.display=show?'block':'none';if(show)renderShop();}
@@ -85741,11 +85986,12 @@ $('goldChip').addEventListener('pointerdown',e=>{e.stopPropagation();toggleShop(
 $('shopX').onclick=()=>toggleShop(false);
 function renderBoard(){const row=h=>`<tr class="${h.isPlayer?'meRow':''}">
   <td>${h.name}${h.isPlayer?' (你)':''}</td><td>Lv.${h.level}</td>
-  <td>${h.k} / ${h.d} / 0</td><td>补刀 ${h.cs}</td><td>🪙 ${Math.floor(h.gold)}</td>
+  <td>${h.k} / ${h.d} / ${h.a}</td><td>补刀 ${h.cs}</td><td>🪙 ${Math.floor(h.gold)}</td>
   <td>${h.items.map(id=>ITEMS.find(x=>x.id===id)?.ic||'').join(' ')||'—'}</td>
+  <td>${h.augs.map(id=>AUGS.find(x=>x.id===id)?.name||'').join('·')||'—'}</td>
   <td>${h.alive?'':'复活 '+Math.ceil(h.respawnT)+'s'}</td></tr>`;
   const team=(t,label,col)=>`<div class="boardTeam" style="color:${col}">${label} · 击杀 ${G.kills[t]}</div>
-   <table class="boardTable"><tr><th>英雄</th><th>等级</th><th>K/D/A</th><th>补刀</th><th>金币</th><th>装备</th><th></th></tr>
+   <table class="boardTable"><tr><th>英雄</th><th>等级</th><th>K/D/A</th><th>补刀</th><th>金币</th><th>装备</th><th>强化</th><th></th></tr>
    ${G.heroes.filter(h=>h.team===t).map(row).join('')}</table>`;
   $('boardBody').innerHTML=team(0,'蓝方','#0ac8b9')+team(1,'红方','#e0465f');}
 function toggleBoard(force){const el=$('boardPanel');
@@ -85812,11 +86058,20 @@ function syncUnit(u,dt){
   if(u.flash>0){u.flash-=dt;u.grp.scale.setScalar(base*1.08);}else u.grp.scale.setScalar(base);}
 function step(dt){
   G.t+=dt;
+  G.repT-=dt;
+  if(G.repT<=0&&G.heroes.length){G.repT=.5;
+    if(G.replay.length<2400)G.replay.push({t:G.t,
+      h:G.heroes.map(h=>[h.x,h.z,h.hp/h.maxHp,h.alive?1:0,h.team]),
+      m:G.minions.filter(m=>m.alive).map(m=>[m.x,m.z,m.team]),
+      s:G.structs.map(x=>[x.x,x.team,x.alive?1:0,x.kind])});}
+  if(SET.auto&&G.player&&G.player.alive&&G.player.items.length<6){
+    const{rest}=recoState(G.player);const nx=rest.find(it=>it.cost<=G.player.gold);
+    if(nx&&buyItem(G.player,nx.id,true))feed('自动购买 '+nx.name);}
   for(let i=G.pending.length-1;i>=0;i--){const q=G.pending[i];q.t-=dt;
     if(q.t<=0){G.pending.splice(i,1);if(q.u.alive){
       if(q.kind==='burst')aoe(q.u,q.x,q.z,q.r,q.dmg,null,q.col);
       else if(q.kind==='beam')fireBeam(q);
-      else if(q.kind==='snowcd'){if(!q.u.snowMark&&q.u.sumCd[1]<40)q.u.sumCd[1]=40;}
+      else if(q.kind==='snowcd'){const i=q.i??1;if(!q.u.snowMark&&q.u.sumCd[i]<40)q.u.sumCd[i]=40;}
       else if(q.kind==='sword'){const t=q.target;
         burst(q.x,1,q.z,0xffd76f,34,6,.8,1.5);ringFx(q.x,q.z,2.6,0xffd76f,.7);
         slashFx(q.x,q.z,0xffe9a3,2.2);shake=Math.min(.5,shake+.22);
@@ -85860,6 +86115,7 @@ function step(dt){
     h.silenceT=Math.max(0,(h.silenceT||0)-dt);h.charmT=Math.max(0,(h.charmT||0)-dt);
     h.shieldT-=dt;if(h.shieldT<=0)h.shield=0;
     h.mp=Math.min(h.maxMp,h.mp+dt*7);h.gold+=dt*4; // 被动金币
+    if(h.potionT>0){h.potionT-=dt;h.hp=Math.min(h.maxHp,h.hp+h.maxHp*.02*dt);}
     updateRecall(h,dt);
     if(!h.isPlayer){h.shopT=(h.shopT||rnd(20,50))-dt;
       if(h.shopT<=0){h.shopT=rnd(35,60);aiShop(h);}}
@@ -86018,8 +86274,10 @@ function drawHud(){
       b.title=p.def.sk[i];
       b.querySelector('.skname').textContent=p.def.sk[i];
       b.querySelector('.cost').textContent=SK_COST[i];});
-    $('sum1').style.backgroundPosition='0% 100%';       // 闪现
-    $('sum2').style.backgroundPosition='25% 100%'; // 雪球
+    [$('sum1'),$('sum2')].forEach((b,i)=>{const sm=SUMS[p.sum[i]];
+      b.title=sm.name;
+      if(sm.pos){b.style.backgroundPosition=sm.pos;b.querySelector('.sumIc').textContent='';}
+      else{b.style.backgroundImage='none';b.querySelector('.sumIc').textContent=sm.ic;}});
     for(const team of[0,1]){const box=$(team?'teamR':'teamB');
       for(const h of G.heroes.filter(h=>h.team===team)){
         const d=document.createElement('div');d.className='port tp';
@@ -86047,7 +86305,7 @@ function drawHud(){
   $('meLv').textContent=p.level;
   $('mePort').classList.toggle('dead',!p.alive);
   $('xpF').style.width=clamp(p.xp/(90+p.level*70)*100,0,100)+'%';
-  $('kda').textContent=p.k+' / '+p.d+' / 0';
+  $('kda').textContent=p.k+' / '+p.d+' / '+p.a;
   $('stat').textContent=!p.alive?('复活 '+Math.ceil(p.respawnT)+'s')
     :p.shield>0?('护盾 '+Math.ceil(p.shield)):'补刀 '+p.cs;
   SKBTNS.forEach((b,i)=>{
@@ -86069,7 +86327,7 @@ function drawHud(){
       up.style.right=(innerWidth-r.right+14)+'px';
       up.style.bottom=(innerHeight-r.top+4)+'px';}});
   [$('sum1'),$('sum2')].forEach((b,i)=>{
-    const cd=p.sumCd[i],max=i?40:90;
+    const cd=p.sumCd[i],max=SUMS[p.sum[i]].cd;
     const mask=b.querySelector('.cdmask'),num=b.querySelector('.cdnum');
     if(cd>0){mask.style.display='block';num.style.display='grid';
       mask.style.setProperty('--p',clamp(cd/max,0,1));
@@ -86077,7 +86335,7 @@ function drawHud(){
     else{mask.style.display='none';num.style.display='none';}
     b.classList.toggle('ready',i===1&&!!p.snowMark);});
   $('deathBox').style.display=p.alive?'none':'block';
-  if(!p.alive)$('deathCd').textContent=Math.ceil(p.respawnT)+' 秒后在泉水复活';
+  if(!p.alive)$('deathCd').textContent=Math.ceil(p.respawnT)+' 秒后在泉水复活'+(window.__specName?' · 观战 '+window.__specName:'');
   if($('shopPanel').style.display==='block'&&Math.random()<.2)renderShop();
   if(feedT>0){feedT-=.085;if(feedT<=0)$('feed').style.opacity=0;}
   const tg=p.target&&p.target.alive?p.target:null;
@@ -86085,6 +86343,28 @@ function drawHud(){
   if(tg){targetRing.position.set(tg.x,.12,tg.z);
     const sc=(tg.radius+.35)/.85*(1+Math.sin(G.t*7)*.07);
     targetRing.scale.set(sc,sc,1);}
+  /* 装备栏 HUD (照 hx player-hud equipment) */
+  const invSig=p.items.join(',');
+  if($('invHud').dataset.sig!==invSig){$('invHud').dataset.sig=invSig;
+    $('invHud').style.display='flex';
+    $('invHud').innerHTML=[0,1,2,3,4,5].map(i=>{const it=p.items[i]?ITEMS.find(x=>x.id===p.items[i]):null;
+      return it?`<button class="invSlot" data-use="${i}" title="${it.name}${it.id==='potion'?' 点击使用':' 点击开商店'}">${it.ic}<small>${i+1}</small></button>`
+        :'<span class="invSlot empty"></span>';}).join('');
+    $('invHud').querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>useItem(p,+b.dataset.use));}
+  /* 目标面板 (照 hx native-target-panel) */
+  const tc=$('targetChip');
+  if(tg&&tg.kind==='hero'){tc.style.display='flex';
+    $('targetName').textContent=tg.name+' Lv.'+tg.level;
+    $('targetHp').style.width=clamp(tg.hp/tg.maxHp*100,0,100)+'%';
+    $('targetHpNum').textContent=Math.ceil(tg.hp)+' / '+tg.maxHp;}
+  else tc.style.display='none';
+  /* 购买提示 (照 hx purchase-hint): 够买下一件推荐装备时金币条脉冲 */
+  const{rest}=recoState(p);const nx=rest[0];
+  const hintOn=!!(nx&&p.gold>=nx.cost&&p.items.length<6);
+  $('goldChip').classList.toggle('pulse',hintOn);
+  if(hintOn&&drawHud._hinted!==nx.id){drawHud._hinted=nx.id;
+    feed('金币够买推荐装备 '+nx.name+'，点金币条一键购买');}
+  if(!hintOn)drawHud._hinted=null;
   const c=mapCtx,W=280,H=280;c.clearRect(0,0,W,H);
   c.fillStyle='#05090f';c.fillRect(0,0,W,H);
   const mp=(x,z)=>{const t=(x+56)/112;return[26+t*(W-52)-z*1.15,H-26-t*(H-52)-z*1.15];};
@@ -86100,13 +86380,23 @@ function drawHud(){
   for(const h of G.heroes)if(h.alive){
     if(h.team===1&&inBrush(h)&&!(h.revealT>0))continue;
     dot(h,h.isPlayer?'#ffd76f':h.team?'#ff5a3c':'#2f9dff',h.isPlayer?6:5);}
+  G.pings=G.pings.filter(pg=>G.t-pg.t<3);
+  for(const pg of G.pings){const[px,py]=mp(pg.x,pg.z);const age=G.t-pg.t;
+    c.strokeStyle=pg.kind==='atk'?'#ffd76f':'#ff5a3c';c.lineWidth=2.5;
+    c.beginPath();c.arc(px,py,5+age*7,0,7);c.stroke();
+    c.fillStyle=c.strokeStyle;c.beginPath();c.arc(px,py,3,0,7);c.fill();}
   const[qx,qy]=mp(p.x,p.z);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2;
   c.strokeRect(qx-26,qy-20,52,40);
 }
 function endGame(winner){if(G.over)return;G.over=true;
   const win=winner===0,p=G.player;
   $('ovT').textContent=win?'🏆 胜利!':'💀 败北';
-  $('ovP').textContent=`${win?'熔红主水晶已被摧毁':'我方主水晶已被摧毁'} · 用时 ${Math.floor(G.t/60)}分${Math.floor(G.t%60)}秒 · 击杀 ${p.k} / 死亡 ${p.d} · Lv.${p.level}`;
+  $('ovP').innerHTML=`${win?'熔红主水晶已被摧毁':'我方主水晶已被摧毁'} · 比分 ${G.kills[0]} : ${G.kills[1]}<br>`+
+   `用时 ${Math.floor(G.t/60)}分${Math.floor(G.t%60)}秒 · ${p.name} Lv.${p.level} · K/D/A ${p.k} / ${p.d} / ${p.a} · 补刀 ${p.cs}<br>`+
+   `造成伤害 ${Math.round(p.dmgDealt)} · 承受伤害 ${Math.round(p.dmgTaken)}<br>`+
+   `装备 ${p.items.map(id=>ITEMS.find(x=>x.id===id)?.ic||'').join(' ')||'—'}`+
+   (p.augs.length?`<br>强化 ${p.augs.map(id=>AUGS.find(x=>x.id===id)?.name||'').join(' · ')}`:'');
+  $('replayB').style.display=G.replay.length>2?'':'none';
   $('contB').style.display='none';$('over').style.display='flex';
   banner(win?'胜利!':'败北');}
 /* ---------- 大厅: 直接选英雄 (单机, AI 补位) ---------- */
@@ -86119,7 +86409,7 @@ function rosterDefs(){const rest=HEROES.map((d,i)=>i).filter(i=>i!==LOBBY.hero);
 function renderLobby(){
   const def=HEROES[LOBBY.hero],spr=SPR[def.name]??5;
   $('selName').textContent=def.name;
-  $('selTitle').textContent=def.title+' · 生命 '+def.hp+' · 攻击 '+def.ad;
+  $('selTitle').textContent=def.title+' · '+(RECO[def.name]?.role||'')+' · 生命 '+def.hp+' · 攻击 '+def.ad;
   $('selSkills').innerHTML=def.sk.map((n,i)=>
     `<div><span class="skic" style="background-position:${i*25}% ${spr*100/9}%"></span><b>${'QWER'[i]} ${n}</b><span>冷却 ${def.cd[i]}s · 蓝耗 ${SK_COST[i]}${i===3?' · 6级解锁':''}</span></div>`).join('');
   [...$('heroGrid').children].forEach((c,i)=>{
@@ -86174,6 +86464,7 @@ function showAugPick(){const e=G.player;if(!e)return;
   $('augPick').style.display='flex';}
 function enterLobby(mode){LOBBY.mode=mode;
   $('lobbyMode').style.display='none';$('lobbyRoom').style.display='';renderLobby();}
+$('augReroll').onclick=()=>showAugPick();
 $('modePolar').onclick=()=>enterLobby('polar');
 $('modeHex').onclick=()=>enterLobby('hex');
 $('backMode').onclick=()=>{$('lobbyRoom').style.display='none';$('lobbyMode').style.display='';};
@@ -86182,6 +86473,11 @@ HEROES.forEach((def,i)=>{
   b.innerHTML=`<span class="port" style="background-position:${portPos(def)}"></span><span>${def.name}</span>`;
   b.onclick=()=>{if(LOBBY.locked)return;LOBBY.hero=i;renderLobby();};
   $('heroGrid').appendChild(b);});
+for(const[id,other]of[['sumD','sumF'],['sumF','sumD']]){
+  const sel=$(id);sel.dataset.prev=sel.value;
+  sel.onchange=()=>{const o=$(other);
+    if(sel.value===o.value){o.value=sel.dataset.prev;o.dataset.prev=o.value;}
+    sel.dataset.prev=sel.value;};}
 $('randomHero').onclick=()=>{if(LOBBY.locked)return;
   LOBBY.hero=Math.floor(Math.random()*HEROES.length);renderLobby();};
 $('lockHero').onclick=()=>{LOBBY.locked=!LOBBY.locked;renderLobby();};
@@ -86189,7 +86485,7 @@ $('startGame').onclick=()=>{
   if(LOBBY.started||!LOBBY.locked)return;LOBBY.started=true;
   const{blue,red}=rosterDefs();
   blue.forEach((hi,slot)=>{const e=spawnHero(HEROES[hi],0,slot,slot===0);
-    if(slot===0)G.player=e;});
+    if(slot===0){G.player=e;e.sum=[$('sumD').value,$('sumF').value];}});
   red.forEach((hi,slot)=>spawnHero(HEROES[hi],1,slot,false));
   camX=G.player.x;camZ=G.player.z;
   $('lobby').style.display='none';G.paused=false;initAudio();
@@ -86216,8 +86512,13 @@ requestAnimationFrame(frame);
     if(showFps)$('fpsBox').textContent='FPS '+fps+' · 帧延迟 '+frameMsEma.toFixed(1)+' ms';}
   if(!G.paused&&!G.over&&!ORIG.loading)step(dt);
   const p=G.player,portrait=innerWidth<innerHeight;
-  if(p){camX+=(p.x-camX)*Math.min(1,dt*5);camZ+=(p.z-camZ)*Math.min(1,dt*5);}
-  const back=portrait?12:9.6,up=portrait?18.5:14.8; // pitch atan(up/(back+1.4)) ~54-56deg
+  /* 观战: 阵亡时镜头跟随存活队友 (照 hx spectating) */
+  let follow=p;window.__specName=null;
+  if(p&&!p.alive){const mates=G.heroes.filter(h=>h.team===0&&h.alive);
+    if(mates.length){follow=mates.reduce((a,b)=>dist2(p,a)<dist2(p,b)?a:b);
+      window.__specName=follow.name;}}
+  if(follow&&camLock){camX+=(follow.x-camX)*Math.min(1,dt*5);camZ+=(follow.z-camZ)*Math.min(1,dt*5);}
+  const back=(portrait?12:9.6)*camZoom,up=(portrait?18.5:14.8)*camZoom;
   shake=Math.max(0,shake-dt*1.4);
   camera.position.set(clamp(camX,-47,47)+(Math.random()-.5)*shake,up+(Math.random()-.5)*shake*.6,clamp(camZ,-3.5,3.5)+back);
   camera.lookAt(clamp(camX,-47,47),0,clamp(camZ,-3.5,3.5)-1.4);
@@ -86226,10 +86527,53 @@ requestAnimationFrame(frame);
   updateFloats(dt);
   if(hurtOp>0){hurtOp=Math.max(0,hurtOp-dt*1.1);$('hurt').style.opacity=hurtOp;}
   dtEma=dtEma*.96+dt*.04;qualT+=dt;
-  if(qualT>2.6){qualT=0;const maxD=Math.min(devicePixelRatio||1,isTouch?1.5:2);
+  if(qualT>2.6){qualT=0;const maxD=Math.min(devicePixelRatio||1,gfxCap());
     if(dtEma>.021&&DPR>1){DPR=Math.max(1,DPR-.25);onResize();}
     else if(dtEma<.0135&&DPR<maxD&&G.t>12){DPR=Math.min(maxD,DPR+.25);onResize();}}
   if(!ORIG.loading)renderer.render(scene,camera);} // opaque load screen: don't burn GPU while parsing
+/* ---------- 对局回放 (照 hx 观战/回放: 0.5s 快照, 俯视回放可拖动/倍速) ---------- */
+let repIdx=0,repPlaying=false,repSpeed=1,repTimer=null;
+function drawReplay(){const cv=$('replayCv'),c=cv.getContext('2d');
+  const f=G.replay[repIdx];if(!f)return;
+  c.fillStyle='#05090f';c.fillRect(0,0,640,300);
+  const X=x=>(x+56)/112*620+10,Z=z=>150-z*16;
+  c.beginPath();
+  for(let x=-56;x<=56;x+=4){const px=X(x),py=Z(laneHalf(x));x===-56?c.moveTo(px,py):c.lineTo(px,py);}
+  for(let x=56;x>=-56;x-=4)c.lineTo(X(x),Z(-laneHalf(x)));
+  c.closePath();c.fillStyle='#3d526b';c.fill();c.strokeStyle='rgba(200,170,110,.6)';c.stroke();
+  for(const[x,team,alive,kind]of f.s){if(!alive)continue;
+    c.fillStyle=team?'#ff5a3c':'#2f9dff';const r=kind==='nexus'?9:kind==='crystal'?7:6;
+    c.fillRect(X(x)-r/2,Z(0)-r/2,r,r);}
+  for(const[x,z,team]of f.m){c.fillStyle=team?'#ff9a7a':'#7ac8ff';
+    c.beginPath();c.arc(X(x),Z(z),2.4,0,7);c.fill();}
+  for(const[x,z,frac,alive,team]of f.h){if(!alive)continue;
+    c.fillStyle=team?'#ff5a3c':'#2f9dff';c.beginPath();c.arc(X(x),Z(z),6,0,7);c.fill();
+    c.strokeStyle='#fff';c.lineWidth=1.2;c.stroke();
+    c.fillStyle='#000a';c.fillRect(X(x)-7,Z(z)-12,14,3);
+    c.fillStyle='#3fe05a';c.fillRect(X(x)-7,Z(z)-12,14*clamp(frac,0,1),3);}
+  $('replayRange').value=repIdx;
+  $('replayTime').textContent=Math.floor(f.t/60)+':'+String(Math.floor(f.t%60)).padStart(2,'0')+
+    ' / '+Math.floor(G.t/60)+':'+String(Math.floor(G.t%60)).padStart(2,'0');}
+function openReplay(){if(G.replay.length<3){feed('暂无回放');return;}
+  $('replayPanel').style.display='block';
+  $('replayRange').max=G.replay.length-1;repIdx=0;repPlaying=true;
+  $('replayPlay').textContent='暂停';drawReplay();
+  clearInterval(repTimer);
+  repTimer=setInterval(()=>{if(!repPlaying)return;
+    repIdx+=repSpeed;
+    if(repIdx>=G.replay.length-1){repIdx=G.replay.length-1;repPlaying=false;$('replayPlay').textContent='播放';}
+    drawReplay();},500);}
+function closeReplay(){$('replayPanel').style.display='none';repPlaying=false;clearInterval(repTimer);}
+$('replayX').onclick=closeReplay;
+$('replayPlay').onclick=()=>{repPlaying=!repPlaying;
+  if(repPlaying&&repIdx>=G.replay.length-1)repIdx=0;
+  $('replayPlay').textContent=repPlaying?'暂停':'播放';};
+$('replayRange').oninput=e=>{repIdx=+e.target.value;drawReplay();};
+$('replaySpeed').onclick=()=>{repSpeed=repSpeed>=4?1:repSpeed*2;
+  $('replaySpeed').textContent=repSpeed+'x';};
+Object.assign(window.__polar,{buyReco,recoFor,recoState,undoShop,useItem,doPing,doMastery,
+  SET,SUMS,RECO,openReplay,closeReplay,shopHist});
+Object.defineProperty(window.__polar,'camLock',{get:()=>camLock,set:v=>camLock=v});
 window.__polar.step=step;window.__polar.P=P;window.__polar.castSkill=castSkill;window.__polar.damage=damage;
 requestAnimationFrame(frame);
 
