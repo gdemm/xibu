@@ -1,8 +1,8 @@
 // bot models + AI (patrol / engage / take cover)
 import * as THREE from 'three';
-import { moveEntity } from './map.js?v=20261217b';
-import { shootArrow, arrowSpeed, ARROW_G } from './bow.js?v=20261217b';
-import { createSoldier, animateSoldier, soldierFired, setSoldierLOD } from './critter.js?v=20261217b';
+import { moveEntity } from './map.js?v=20261218a';
+import { shootArrow, arrowSpeed, ARROW_G } from './bow.js?v=20261218a';
+import { createSoldier, animateSoldier, soldierFired, setSoldierLOD } from './critter.js?v=20261218a';
 
 export const DIFF = {
   easy:   { react: 0.9,  spread: 0.07,  head: 0.05, dmg: 0.5,  turn: 3.5, burst: [2, 4], pause: [0.7, 1.3], speed: 4.2 },
@@ -15,7 +15,7 @@ export function createBotMesh(team) { return createSoldier(team); }
 const rnd = (a, b) => a + Math.random() * (b - a);
 const _d = new THREE.Vector3(), _e = new THREE.Vector3(), _t = new THREE.Vector3();
 
-export function eyeOf(e, out = new THREE.Vector3()) { return out.set(e.pos.x, e.pos.y + (e.crouch ? 0.86 : 1.32), e.pos.z); }
+export function eyeOf(e, out = new THREE.Vector3()) { return out.set(e.pos.x, e.pos.y + (e.prone ? 0.42 : e.crouch ? 0.86 : 1.32), e.pos.z); }
 
 function pickPatrolGoal(bot, G) {
   if (G.br) return G.brGoal(bot, G);
@@ -134,8 +134,8 @@ export function updateBot(bot, dt, G) {
     } else if (gunNow === 'bow') {   // archer: draw 0.8 s, then loose with lead + drop compensation
       if (bot.reactT <= 0 && aimErr < 0.3 && G.now >= bot.nextShot) {
         if (!bot.drawT) bot.drawT = G.now;
-        else if (G.now - bot.drawT >= 0.8) {
-          const aimY = Math.random() < D.head ? (t.crouch ? 0.94 : 1.09) : (t.crouch ? 0.33 : 0.43);
+        else if (G.now - bot.drawT >= 0.55) {
+          const aimY = Math.random() < D.head ? (t.prone ? 0.42 : t.crouch ? 0.94 : 1.09) : (t.prone ? 0.2 : t.crouch ? 0.33 : 0.43);
           _t.set(t.pos.x, t.pos.y + aimY, t.pos.z);
           const v = arrowSpeed(1); let tt = _t.distanceTo(eye) / v;
           if (t.hv) { _t.addScaledVector(t.hv, tt); tt = _t.distanceTo(eye) / v; }
@@ -148,7 +148,7 @@ export function updateBot(bot, dt, G) {
       }
     } else if (!bot.reloadUntil && bot.reactT <= 0 && aimErr < 0.25 && G.now >= bot.nextShot) {
       // fire one round
-      const aimY = Math.random() < D.head ? (t.crouch ? 0.94 : 1.09) : (t.crouch ? 0.33 : 0.43);   // head / body centres of the hitboxes
+      const aimY = Math.random() < D.head ? (t.prone ? 0.42 : t.crouch ? 0.94 : 1.09) : (t.prone ? 0.2 : t.crouch ? 0.33 : 0.43);   // head / body centres of the hitboxes
       _t.set(t.pos.x, t.pos.y + aimY, t.pos.z);
       const dir = _d.subVectors(_t, eye).normalize();
       const s = D.spread * (1 + (t.isPlayer && t.moving ? 0.5 : 0));
@@ -185,7 +185,7 @@ export function updateBot(bot, dt, G) {
   const reload = bot.reloadUntil ? 1 - Math.max(0, bot.reloadUntil - G.now) / 2.2 : -1;
   const lo = G.quality === 'low' || (G.player && bot.pos.distanceTo(G.player.pos) > 24);
   setSoldierLOD(bot.mesh, lo);
-  animateSoldier(bot.mesh, dt, { moveX: moving ? moveX : 0, moveZ: moving ? moveZ : 0, speed, yaw: bot.yaw, wep: G.br ? (bot.armed ? bot.gun : 'knife') : (bot.gun || 'rifle'), firing: engaging, crouch: bot.crouch, aim: engaging && reload < 0, pitch, reload, ground: bot.onGround, vy: bot.vel.y, bow: bowNow, draw: bot.drawT ? Math.min(1, (G.now - bot.drawT) / 0.8) : 0 });
+  animateSoldier(bot.mesh, dt, { moveX: moving ? moveX : 0, moveZ: moving ? moveZ : 0, speed, yaw: bot.yaw, wep: G.br ? (bot.armed ? bot.gun : 'knife') : (bot.gun || 'rifle'), firing: engaging, crouch: bot.crouch, aim: engaging && reload < 0, pitch, reload, ground: bot.onGround, vy: bot.vel.y, bow: bowNow, draw: bot.drawT ? Math.min(1, (G.now - bot.drawT) / 0.55) : 0 });
 }
 
 function angDiff(a, b) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return d; }

@@ -4,9 +4,9 @@
 // Only active on the 迈阿密 map (G.map.variant === 'miami'); the battle-royale rules keep running underneath.
 // 自由模式 adds witness-only crimes, identity features, shop cameras and jewellery stores (freeroam.js).
 import * as THREE from 'three';
-import { spawnVehicles, driveVehicle, poseVehicle, vehicleBox, VTYPES } from './vehicles.js?v=20261217b';
-import { autoDrive, resetAuto } from './autodrive.js?v=20261217b';
-import { spawnLootDef } from './br.js?v=20261217b';
+import { spawnVehicles, driveVehicle, poseVehicle, vehicleBox, VTYPES } from './vehicles.js?v=20261218a';
+import { autoDrive, resetAuto } from './autodrive.js?v=20261218a';
+import { spawnLootDef } from './br.js?v=20261218a';
 
 const COPS_FOR = [0, 1, 1, 2, 3, 4, 5], DECAY = 20, DECAY_FREE = 5, ROB_T = 3, ROB_R = 2.4;
 const COP = { name: '警察', team: 'police', cop: true, isPlayer: false, kills: 0, pos: new THREE.Vector3() };
@@ -82,9 +82,8 @@ export function shotCops(G, h, origin, dir, w) {
   for (const v of W.cops) {
     const b = vehicleBox(v), hit = _ray.intersectBox(b, _hit); if (!hit) continue;
     if (hit.distanceTo(origin) > wallD) continue;
-    v.cop.hp -= w.dmg * 0.6; h.addSpark?.(hit.clone(), 0xffe08a);
+    // vehicle damage itself is applied by the generic G.fire vehicle hit; here only the wanted level
     if (G.now > W.hitT) { W.hitT = G.now + 4; raise(G, h, 1, '袭警', v.pos); }
-    if (v.cop.hp <= 0) wreckCop(G, h, v);
     return;
   }
 }
@@ -134,6 +133,7 @@ export function updateWanted(G, dt, h) {
   // police AI
   let seen = false; W.seenNow = false;
   for (const v of W.cops.slice()) {
+    if (v.dead) { wreckCop(G, h, v); continue; }   // shot to explosion by the generic vehicle damage
     const dx = p.pos.x - v.pos.x, dz = p.pos.z - v.pos.z, d = Math.hypot(dx, dz);
     if (!W.stars) { // called off: drive away, vanish far out
       if (d > 70) { removeCop(G, h, v); continue; }

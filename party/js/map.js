@@ -331,7 +331,7 @@ export function buildMap(scene, quality) {
 // --------- shared character physics ---------
 const STEP = 0.5;
 export function moveEntity(e, dx, dz, dt, solids) {
-  const r = 0.32, h = e.crouch ? 0.95 : 1.45;
+  const r = 0.32, h = e.prone ? 0.45 : e.crouch ? 0.95 : 1.45;
   const overlaps = (b, x, y, z) => x + r > b.min.x && x - r < b.max.x && z + r > b.min.z && z - r < b.max.z && y + h > b.min.y && y < b.max.y - 0.001;
   // 2026-12-17 卡墙: if somehow already inside a wall (spawn/landing/vehicle exit/low-fps step),
   // push out along the shallowest face first — otherwise every axis move still overlaps and the

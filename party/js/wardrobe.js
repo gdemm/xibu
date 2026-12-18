@@ -1,8 +1,8 @@
 // 角色仓库 (wardrobe): pick the player's character from the 6 base looks, then one of its 5 skins (原版 + 4 recolors), delete ones you don't want (long-press, or 编辑 + ✕),
 // restore deleted ones. Choice and deletions live in localStorage (roster.js). The 3D preview loads only the shown model.
 import * as THREE from 'three';
-import { createSoldier, animateSoldier, ensureChar, charsReady } from './critter.js?v=20261217b';
-import { WARDROBE, SKINS, visibleWardrobe, pickedId, setPicked, pickedSkin, setSkin, skinsOf, skinThumbOf, resolveLook, deleteChar, deletedIds, restoreAll, REG } from './roster.js?v=20261217b';
+import { createSoldier, animateSoldier, ensureChar, charsReady } from './critter.js?v=20261218a';
+import { WARDROBE, SKINS, visibleWardrobe, pickedId, setPicked, pickedSkin, setSkin, skinsOf, skinThumbOf, resolveLook, deleteChar, deletedIds, restoreAll, REG } from './roster.js?v=20261218a';
 
 let longFired = false, dlgAt = 0, el = null, grid, skinRow, prevCv, prevName, btnEdit, btnRestore, dlg, toastEl, editing = false;
 let R = null, scene, cam, fig = null, figId = '', shownKey = '', raf = 0, last = 0, spin = 0, toastT = 0;

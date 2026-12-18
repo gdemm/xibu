@@ -40,6 +40,14 @@ export const sfx = {
   twang(vol = 1) { tone(220, 95, 0.18, 0.22 * vol, 'triangle'); burst({ dur: 0.06, freq: 2800, vol: 0.12 * vol, type: 'highpass' }); },
   draw() { burst({ dur: 0.35, freq: 420, q: 4, vol: 0.08, type: 'bandpass' }); },
   thunk(vol = 1) { tone(160, 70, 0.08, 0.25 * vol, 'sine'); burst({ dur: 0.05, freq: 900, vol: 0.15 * vol }); },
+  // 玻璃打碎: bright shatter burst + a few falling tinkles
+  glass(vol = 1) {
+    burst({ dur: 0.32, freq: 4200, q: 0.7, vol: 0.5 * vol, type: 'highpass' });
+    burst({ dur: 0.18, freq: 2600, q: 2.5, vol: 0.32 * vol, type: 'bandpass' });
+    for (let i = 0; i < 4; i++) setTimeout(() => tone(2400 + Math.random() * 2200, 1500 + Math.random() * 900, 0.09, 0.1 * vol, 'triangle'), 40 + i * 55 + Math.random() * 40);
+  },
   step() { burst({ dur: 0.05, freq: 600, vol: 0.06 }); },
+  pop(vol = 1) { burst({ dur: 0.16, freq: 900, q: 0.8, vol: 0.55 * vol }); tone(300, 90, 0.12, 0.2 * vol, 'sine'); },
+  boom(vol = 1) { burst({ dur: 0.9, freq: 220, q: 0.5, vol: 0.85 * vol, low: 1.6, lowF: 40 }); tone(110, 34, 0.7, 0.55 * vol, 'sine'); setTimeout(() => burst({ dur: 0.5, freq: 140, q: 0.5, vol: 0.4 * vol, low: 1.3, lowF: 50 }), 120); },
   thunder() { burst({ dur: 1.6, freq: 260, q: 0.5, vol: 0.55, low: 1.4, lowF: 45 }); setTimeout(() => burst({ dur: 1.1, freq: 160, q: 0.5, vol: 0.4, low: 1.2, lowF: 38 }), 260); },
 };

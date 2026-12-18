@@ -73,11 +73,11 @@ body.gtaMode #wantedBox{display:block}
 #speedo{position:absolute;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);font:700 22px system-ui;color:#fff;text-shadow:0 1px 3px #000;display:none}
 body.driving #speedo{display:block}
 body.driving #ammoBox{display:none}
-body.driving #bFire,body.driving #bFire2,body.driving #bScope,body.driving #bJump,body.driving #bCrouch,body.driving #bReload,body.driving #bSwitch{display:none}
+body.driving #bFire,body.driving #bFire2,body.driving #bScope,body.driving #bJump,body.driving #bCrouch,body.driving #bProne,body.driving #bReload,body.driving #bSwitch{display:none}
 #carHint{position:absolute;left:50%;top:62%;transform:translateX(-50%);color:#fff;font:600 14px system-ui;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:6px}
 #bEject{width:96px;height:96px;right:calc(130px + env(safe-area-inset-right));top:calc(50% - 48px);background:rgba(255,77,109,.75);font-size:22px;border-color:#fff;box-shadow:0 4px 0 rgba(120,20,60,.6)}
 body.air #speedo{display:block}
-body.air #bFire,body.air #bFire2,body.air #bScope,body.air #bJump,body.air #bCrouch,body.air #bReload,body.air #bSwitch,body.air #bBag,body.air #bCar,body.air #ammoBox,body.air #cross{display:none!important}
+body.air #bFire,body.air #bFire2,body.air #bScope,body.air #bJump,body.air #bCrouch,body.air #bProne,body.air #bReload,body.air #bSwitch,body.air #bBag,body.air #bCar,body.air #ammoBox,body.air #cross{display:none!important}
 #gear{position:absolute;left:calc(222px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px}
 body:not(.br) #gear{display:none}
 body.br #ammoBox{bottom:calc(52px + env(safe-area-inset-bottom))}
@@ -135,11 +135,13 @@ body.brIsland #bFire2{top:calc(136px + env(safe-area-inset-top))}
 #bFire2{width:56px;height:56px;left:calc(26px + env(safe-area-inset-left));top:calc(84px + env(safe-area-inset-top));background:rgba(220,60,40,.35);font-size:12px}
 #bJump{width:56px;height:56px;right:calc(26px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}
 #bCrouch{width:50px;height:50px;right:calc(30px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom))}
+#bProne{width:50px;height:50px;right:calc(200px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom))}
 #bScope{width:52px;height:52px;right:calc(118px + env(safe-area-inset-right));bottom:calc(152px + env(safe-area-inset-bottom))}
 #bReload{width:50px;height:50px;right:calc(200px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom))}
 #bSwitch{width:50px;height:50px;right:calc(30px + env(safe-area-inset-right));bottom:calc(180px + env(safe-area-inset-bottom))}
 #bBag{width:50px;height:50px;right:calc(30px + env(safe-area-inset-right));bottom:calc(240px + env(safe-area-inset-bottom));font-size:12px}
 body:not(.br) #bBag{display:none!important}
+body:not(.br) #bProne{display:none!important}/* 趴下只在吃鸡模式: 团队模式隐藏趴按钮 */
 #topBtns{position:fixed;z-index:7;top:calc(6px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));display:flex;gap:6px}
 #topBtns button.hidden{display:none}
 #topBtns #tExit{width:auto;padding:0 8px;background:rgba(160,30,30,.55)}
@@ -210,6 +212,7 @@ body.br #topbar .b,body.br #topbar .r{font-size:15px;min-width:0;white-space:now
 }
 body.hudEdit #touch{display:block!important;z-index:41;background:rgba(0,0,0,.55)}
 body.hudEdit #touch .tb{display:flex!important;pointer-events:auto}
+body.hudEdit:not(.br) #touch #bProne{display:none!important}
 body.hudEdit #joyBase{display:block!important;pointer-events:auto!important}
 body.hudEdit #touch .sel{outline:3px dashed #ffd45c;outline-offset:3px}
 #hudEditBar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:46;display:flex;flex-direction:column;gap:6px;background:rgba(19,37,50,.94);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 12px;min-width:min(360px,92vw)}
@@ -339,6 +342,7 @@ body.forceLand .wdGrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
   <div class="tb" id="bFire" data-btn="fire">开火</div>
   <div class="tb" id="bJump" data-btn="jump">跳</div>
   <div class="tb" id="bCrouch" data-btn="crouch">蹲</div>
+  <div class="tb" id="bProne" data-btn="prone">趴</div>
   <div class="tb" id="bReload" data-btn="reload">换弹</div>
   <div class="tb" id="bSwitch" data-btn="switch">切枪</div>
   <div class="tb" id="bBag" data-btn="bag">背包</div>
@@ -390,6 +394,6 @@ body.forceLand .wdGrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
   <div class="heBtns"><button id="hudReset">重置</button><button id="hudCancel">取消</button><button id="hudSave">保存</button></div>
 </div>
 
-<script type="module" src="./js/main.js?v=20261217b"></script>
+<script type="module" src="./js/main.js?v=20261218a"></script>
 </body>
 </html>

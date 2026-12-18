@@ -5,14 +5,14 @@ export const WEAPONS = {
   rifle:  { id: 'rifle',  name: '步枪',   auto: true,  rate: 0.1,  dmg: 28, mag: 30, reserve: 90, reload: 2.0, spread: 0.012, moveSpread: 0.03, kick: 0.012, range: 120, head: 2.5 },
   sniper: { id: 'sniper', name: '狙击枪', auto: false, rate: 1.1,  dmg: 90, mag: 5,  reserve: 20, reload: 2.8, spread: 0.07,  scopedSpread: 0.0008, moveSpread: 0.08, kick: 0.05, range: 250, head: 2.5, scope: true },
   pistol: { id: 'pistol', name: '手枪',   auto: false, rate: 0.18, dmg: 34, mag: 12, reserve: 48, reload: 1.4, spread: 0.015, moveSpread: 0.025, kick: 0.02, range: 80, head: 2.5 },
-  bow:    { id: 'bow',    name: '弓箭',   auto: false, rate: 0.25, dmg: 35, dmgMax: 70, charge: 0.8, mag: 1, reserve: 20, reload: 0.6, spread: 0.006, moveSpread: 0.02, kick: 0.006, range: 150, head: 2, bow: true, pick: 6 },
+  bow:    { id: 'bow',    name: '弓箭',   auto: false, rate: 0.15, dmg: 45, dmgMax: 85, charge: 0.55, mag: 1, reserve: 30, reload: 0.35, spread: 0.0025, moveSpread: 0.01, kick: 0.006, range: 180, head: 2, bow: true, pick: 6 },
   knife:  { id: 'knife',  name: '匕首',   auto: false, rate: 0.45, dmg: 55, mag: 0,  reserve: 0,  reload: 0,   spread: 0, moveSpread: 0, kick: 0, range: 2.2, head: 1.5, melee: true },
 };
 export const ORDER = ['rifle', 'sniper', 'pistol', 'knife', 'bow'];
 
-import { Builder, M, addGun, between, teamMaterial, MUZZLE } from './soldier.js?v=20261217b';
+import { Builder, M, addGun, between, teamMaterial, MUZZLE } from './soldier.js?v=20261218a';
 export { MUZZLE };
-import { buildBowViewmodel } from './bow.js?v=20261217b';
+import { buildBowViewmodel } from './bow.js?v=20261218a';
 MUZZLE.bow = -0.6;
 
 // gloved hand + camo sleeve, from wrist point toward elbow point (viewmodel space)

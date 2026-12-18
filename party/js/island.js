@@ -1,8 +1,8 @@
 // 港口岛 - large battle-royale map: a 280 x 280 m island with a container port, warehouses, a village,
 // rock outcrops and woods, a pier with the cargo ship hull as backdrop. Same interface as buildMap().
 import * as THREE from 'three';
-import { decorateIsland } from './islanddeco.js?v=20261217b';
-import { PropSet, propSize, hasProps } from './props.js?v=20261217b';
+import { decorateIsland } from './islanddeco.js?v=20261218a';
+import { PropSet, propSize, hasProps } from './props.js?v=20261218a';
 
 const HALF = 140; // the original 280 x 280 m core (port, village, woods keep their coordinates)
 // 2026-11 扩图: ~2x the area (392 x 392 m) - the core plus a north strip (农场 / 灯塔) and west / east strips (渔村 / 哨站);
@@ -112,15 +112,62 @@ export function buildIsland(scene, quality) {
   deco(new THREE.BoxGeometry(90, 0.4, 8), MAT.wood, 85, -0.15, 122);
   solid(40, -6, 128, 135, 4, 145, MAT.hull, '#3a2b2b');
   for (let i = 0; i < 6; i++) deco(new THREE.BoxGeometry(6, 2.6 * (1 + (i % 3)), 12), contMats[i % contMats.length], 50 + i * 14, 4 + 1.3 * (1 + (i % 3)), 136);
-  // port warehouses (enterable: door gaps)
+  // port warehouses (enterable: door gaps). Windows are real openings with a registered
+  // breakable glass solid (windows.js): intact glass blocks people/bullets, shot-out holes vault.
+  const WINDOWS = [];
   const building = (cx, cz, w, d, h, opts = {}) => {
     const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, t = 0.4, door = opts.door || 2.6, mat = opts.mat || MAT.wall;
-    const wallX = (z, gaps) => { let x = x0; for (const gc of gaps.sort((a, b) => a - b)) { if (gc - door / 2 > x) solid(x, 0, z - t / 2, gc - door / 2, h, z + t / 2, mat); x = gc + door / 2; solid(gc - door / 2, 2.6, z - t / 2, gc + door / 2, h, z + t / 2, mat); } if (x < x1) solid(x, 0, z - t / 2, x1, h, z + t / 2, mat); };
-    const wallZ = (x, gaps) => { let z = z0; for (const gc of gaps.sort((a, b) => a - b)) { if (gc - door / 2 > z) solid(x - t / 2, 0, z, x + t / 2, h, gc - door / 2, mat); z = gc + door / 2; solid(x - t / 2, 2.6, gc - door / 2, x + t / 2, h, gc + door / 2, mat); } if (z < z1) solid(x - t / 2, 0, z, x + t / 2, h, z1, mat); };
-    wallX(z0, opts.n || [cx]); wallX(z1, opts.s || [cx]); wallZ(x0, opts.w || []); wallZ(x1, opts.e || []);
+    const metal = mat === MAT.metal;
+    // window layout (same spots islanddeco.js used to paint): houses get a reachable row,
+    // metal warehouses a high clerestory row (breakable, too high to vault from the ground)
+    const ww = metal ? 2.4 : 1.1, wh = metal ? 0.9 : 1.05, wy = metal ? h - 1.9 : 1.72;
+    const wallsDef = [['x', z0, x0, x1, opts.n || [cx], -1], ['x', z1, x0, x1, opts.s || [cx], 1],
+      ['z', x0, z0, z1, opts.w || [], -1], ['z', x1, z0, z1, opts.e || [], 1]];
+    const winDefs = [];
+    for (const [ax, fixed, a0, a1, gaps, sg] of wallsDef) {
+      for (let p = a0 + (metal ? 3 : 1.9); p <= a1 - (metal ? 3 : 1.9); p += metal ? 5 : 3) {
+        if (gaps.some(g => Math.abs(p - g) < door / 2 + ww / 2 + 0.6)) continue;
+        winDefs.push({ ax, fixed, p, sg });
+        const box = ax === 'x'
+          ? new THREE.Box3(new THREE.Vector3(p - ww / 2, wy - wh / 2, fixed - 0.07), new THREE.Vector3(p + ww / 2, wy + wh / 2, fixed + 0.07))
+          : new THREE.Box3(new THREE.Vector3(fixed - 0.07, wy - wh / 2, p - ww / 2), new THREE.Vector3(fixed + 0.07, wy + wh / 2, p + ww / 2));
+        solids.push(box);
+        WINDOWS.push({ axis: ax, cx: ax === 'x' ? p : fixed, cy: wy, cz: ax === 'x' ? fixed : p, w: ww, h: wh,
+          floorY: 0, inX: ax === 'z' ? -sg : 0, inZ: ax === 'x' ? -sg : 0, broken: false, solid: box });
+      }
+    }
+    // wall with door gaps (0..2.6) + window gaps, segmented on every gap edge
+    const wallSegs = (a0, a1, gaps) => {
+      const cuts = [a0, a1];
+      for (const g of gaps) cuts.push(Math.max(a0, g.c - g.w / 2), Math.min(a1, g.c + g.w / 2));
+      cuts.sort((a, b) => a - b);
+      const out = [];
+      for (let i = 0; i + 1 < cuts.length; i++) {
+        const a = cuts[i], b = cuts[i + 1]; if (b - a < 0.001) continue;
+        const mid = (a + b) / 2, cov = gaps.filter(g => mid > g.c - g.w / 2 && mid < g.c + g.w / 2);
+        const ys = [0, h];
+        for (const g of cov) ys.push(Math.max(0, g.y0), Math.min(h, g.y1));
+        ys.sort((p, q) => p - q);
+        for (let j = 0; j + 1 < ys.length; j++) {
+          const ya = ys[j], yb = ys[j + 1]; if (yb - ya < 0.001) continue;
+          const ym = (ya + yb) / 2;
+          if (!cov.some(g => ym > g.y0 && ym < g.y1)) out.push([a, ya, b, yb]);
+        }
+      }
+      return out;
+    };
+    for (const [ax, fixed, a0, a1, doorGaps] of wallsDef) {
+      const gaps = [...doorGaps.map(c => ({ c, w: door, y0: 0, y1: 2.6 })),
+        ...winDefs.filter(v => v.ax === ax && v.fixed === fixed).map(v => ({ c: v.p, w: ww, y0: wy - wh / 2, y1: wy + wh / 2 }))];
+      for (const [a, ya, b, yb] of wallSegs(a0, a1, gaps)) {
+        if (ax === 'x') solid(a, ya, fixed - t / 2, b, yb, fixed + t / 2, mat);
+        else solid(fixed - t / 2, ya, a, fixed + t / 2, yb, b, mat);
+      }
+    }
     solid(x0 - 0.3, h, z0 - 0.3, x1 + 0.3, h + 0.4, z1 + 0.3, opts.roof || MAT.roof);
     minimapRects.push({ x0, z0, x1, z1, c: opts.mm || '#b9b0a2' });
-    BLD.push({ x0, x1, z0, z1, h, t, door, metal: mat === MAT.metal, n: opts.n || [cx], s: opts.s || [cx], w: opts.w || [], e: opts.e || [] });
+    BLD.push({ x0, x1, z0, z1, h, t, door, metal, n: opts.n || [cx], s: opts.s || [cx], w: opts.w || [], e: opts.e || [],
+      windows: winDefs, ww, wh, wy });
     // a few crates inside for cover
     for (let i = 0; i < (opts.crates ?? 2); i++) { const px = rr(x0 + 2, x1 - 2), pz = rr(z0 + 2, z1 - 2); if (Math.abs(px - cx) < 2) continue; solid(px - 0.6, 0, pz - 0.6, px + 0.6, 1.2, pz + 0.6, MAT.crate); }
     G_DOORS.push(...(opts.n || [cx]).map(x => new THREE.Vector3(x, 0, z0)), ...(opts.s || [cx]).map(x => new THREE.Vector3(x, 0, z1)), ...(opts.w || []).map(z => new THREE.Vector3(x0, 0, z)), ...(opts.e || []).map(z => new THREE.Vector3(x1, 0, z)));
@@ -164,7 +211,7 @@ export function buildIsland(scene, quality) {
 
   const { nodes, covers, findPath, nearestNode, rayWorld, hasLOS, near } = navCore(solids, G_DOORS, G_ROOMS, ISLAND);
   const spawns = { blue: [], red: [] };
-  return { solids, nodes, covers, spawns, minimapRects, findPath, nearestNode, rayWorld, hasLOS, update() {}, walkY: 0, bounds: ISLAND, center: new THREE.Vector2(IC.x, IC.z), kind: 'island', near, decoStats, roads: ROADS, lod: (cam) => { OUT.lod(cam); lodUpdate(LODS, cam); } };
+  return { solids, windows: WINDOWS, nodes, covers, spawns, minimapRects, findPath, nearestNode, rayWorld, hasLOS, update() {}, walkY: 0, bounds: ISLAND, center: new THREE.Vector2(IC.x, IC.z), kind: 'island', near, decoStats, roads: ROADS, lod: (cam) => { OUT.lod(cam); lodUpdate(LODS, cam); } };
 }
 
 

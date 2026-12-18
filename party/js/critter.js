@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as BEAN from './bean.js?v=20261217b';
-import { Builder, M } from './soldier.js?v=20261217b';
-import { makeBow } from './bow.js?v=20261217b';
-import { STYLE } from './charstyle.js?v=20261217b';          // optional procedural look (null = the KayKit models as shipped)
-import { buildStyled, reshapeRig, makeGy } from './charkit.js?v=20261217b';
-import { BOT_CHARS, REG, pickedLook, skinTexUrl, skinAcc } from './roster.js?v=20261217b';
-export { toonRamp, critterMaterial, BODY_COLORS } from './bean.js?v=20261217b';
+import * as BEAN from './bean.js?v=20261218a';
+import { Builder, M } from './soldier.js?v=20261218a';
+import { makeBow } from './bow.js?v=20261218a';
+import { STYLE } from './charstyle.js?v=20261218a';          // optional procedural look (null = the KayKit models as shipped)
+import { buildStyled, reshapeRig, makeGy } from './charkit.js?v=20261218a';
+import { BOT_CHARS, REG, pickedLook, skinTexUrl, skinAcc } from './roster.js?v=20261218a';
+export { toonRamp, critterMaterial, BODY_COLORS } from './bean.js?v=20261218a';
 const { toonRamp, critterMaterial } = BEAN;
 
 const BASE = './assets/chars/';
@@ -612,7 +612,7 @@ export function createSoldier(skin = 'party', variant) {
 
   g.userData = {
     gunPivot, skin, char, look: lookTex ? look : '', hat, hatColor, exColor, gearKey: '0|0|0', gearMesh: null, gearOl: null, gun: gunId, root, model, bones, rest, mixer, A, meshes, outlines, extras, gunMesh: gun, bow, hatMesh, muzzle, blob, puffs,
-    mesh: meshes[0], phase: Math.random() * 6, moveK: 0, crouchK: 0, aimK: 0, fullK: 0, full: null, kick: 0, t: Math.random() * 10, pitch: 0, lo: false, acc: 0, relK: 0,
+    mesh: meshes[0], phase: Math.random() * 6, moveK: 0, crouchK: 0, proneK: 0, aimK: 0, fullK: 0, full: null, kick: 0, t: Math.random() * 10, pitch: 0, lo: false, acc: 0, relK: 0,
     tris: C.tris,
     // motion state (see animateSoldier): measured ground velocity, gait phase, run blend, hip twist for strafing, smoothed yaw / lean,
     // in-air tuck and landing squash, per-clip full-body weights, hit flinch
@@ -702,7 +702,12 @@ export function animateSoldier(g, dt, o) {
   u.moveK = ease(u.moveK, moving ? 1 : turning ? 0.5 : 0, 10, dt);
   const runAt = (L.walk.v + L.sprint.v) * 0.5;
   u.runK = ease(u.runK, gs > runAt * (u.runK > 0.5 ? 0.8 : 1) ? 1 : 0, 8, dt);
-  u.crouchK = ease(u.crouchK, o.crouch && !o.seat ? 1 : 0, 12, dt);
+  u.crouchK = ease(u.crouchK, o.crouch && !o.seat && !o.prone ? 1 : 0, 12, dt);
+  const proneTgt = o.prone && !o.seat && !o.air ? 1 : 0;
+  if (u.proneTgt !== proneTgt) { u.proneTgt = proneTgt; u.proneAnim = 0; u.proneDir = proneTgt; }
+  const pdt = Math.min(dt, 1 / 15);   // clamp: a low-fps frame must not eat the whole dive/push-up
+  u.proneAnim = Math.min(1, (u.proneAnim ?? 1) + pdt / 0.55);
+  u.proneK = ease(u.proneK || 0, proneTgt, proneTgt ? 7 : 6, pdt);
   u.aimK = ease(u.aimK, o.aim ? 1 : 0, o.aim ? 12 : 5, dt);
   u.kick = Math.max(0, u.kick - dt * 9);
   u.flinch = Math.max(0, u.flinch - dt * 5);
@@ -716,9 +721,10 @@ export function animateSoldier(g, dt, o) {
   for (const k of FULLFADE) { let w = ease(u.fullW[k], k === full ? 1 : 0, 9, dt); if (w < 0.01) w = 0; if (w > 0.99) w = 1; u.fullW[k] = w; fsum += w; }
   if (fsum > 1) { for (const k of FULLFADE) u.fullW[k] /= fsum; fsum = 1; }
   u.fullK = fsum;
-  const nf = 1 - fsum, mk = u.moveK, ck = u.crouchK;
-  const wCrouch = clamp(ck * (1 - 0.45 * mk) + 0.4 * u.airK + 0.6 * sq, 0, 1);
-  const wLoco = mk * (1 - u.airK) * (1 - wCrouch), wIdle = Math.max(0, 1 - wCrouch - wLoco);
+  const nf = 1 - fsum, mk = u.moveK, ck = u.crouchK, pk = u.proneK;
+  const wCrouch = clamp(ck * (1 - 0.45 * mk) + 0.4 * u.airK + 0.6 * sq, 0, 1) * (1 - pk);
+  // prone crawl reuses the walk gait for the legs (alternating kick) instead of freezing in idle
+  const wLoco = mk * (1 - u.airK) * (1 - wCrouch) * (1 - pk) + pk * mk * 0.85, wIdle = Math.max(0, 1 - wCrouch - wLoco);
   setW(u, wIdle, wLoco * (1 - u.runK), wLoco * u.runK, wCrouch, 1 - u.relK, u.relK, nf);
   // --- one shared gait phase for walk + sprint, advanced at the rate that matches the ground speed (no foot sliding)
   // (the chunky KayKit gait covers ~2 m/s at 1x while the game runs at 6-9 m/s: cadence goes up to 2.3x, the rest is hidden by
@@ -747,35 +753,42 @@ export function animateSoldier(g, dt, o) {
   u.acc += dt;
   if (u.lo && u.acc < 1 / 15) return;
   u.mixer.update(u.acc); u.acc = 0;
-  if (u.bones.head) { u.bones.head.scale.setScalar(PROP.head); u.bones.upperlegl.scale.setScalar(PROP.leg); u.bones.upperlegr.scale.setScalar(PROP.leg); }
+  if (u.bones.head) { const pk0 = u.proneK || 0; u.bones.head.scale.setScalar(PROP.head * (1 - 0.2 * pk0)); u.bones.upperlegl.scale.setScalar(PROP.leg * (1 + 0.25 * pk0)); u.bones.upperlegr.scale.setScalar(PROP.leg * (1 + 0.25 * pk0)); }
   // --- whole-body: yaw lag, lean into turns, a little forward lean when running, sky-dive tilt, landing squash
   u.diveK = ease(u.diveK, o.air === 'fall' ? 1 : 0, 8, dt);
   u.lean = ease(u.lean, moving ? clamp(u.yawRate * 0.05 * Math.min(1, gs / 4), -0.14, 0.14) : 0, 8, dt);
   u.fwdLean = ease(u.fwdLean, moving ? (u.back ? 0.04 : -0.07) * u.runK * Math.min(1, gs / (2 * L.sprint.v)) : 0, 6, dt);   // backpedal leans back
   const fl = u.flinch * u.flinch;
-  u.root.rotation.set(-1.1 * u.diveK + u.fwdLean * nf + fl * 0.06, yawOff * (1 - u.diveK), u.lean * nf + (o.air === 'chute' ? Math.sin(u.t * 2) * 0.08 : 0) + fl * 0.05 * u.flinchS);
-  u.root.position.set(0, 0, 0.6 * u.diveK);
-  u.root.scale.set(1 + 0.07 * sq, 1 - 0.13 * sq, 1 + 0.07 * sq);
+  const crawl = pk > 0.5 && moving ? Math.sin(u.gait * Math.PI * 2) * 0.09 * pk : 0;
+  const tr = Math.sin(Math.PI * (u.proneAnim ?? 1)), trIn = u.proneDir ? tr : 0, trOut = u.proneDir ? 0 : tr;   // PUBG dive-in / push-up-out
+  // prone (PUBG-style): pelvis low, torso propped up ~35deg on the elbows, legs trailing
+  // straight back along the ground. Root pitches only ~62deg; hips/spine/chest arch and the
+  // leg/arm offsets below finish the pose (a full 90deg root pitch read as a flat corpse).
+  u.root.rotation.set(-1.1 * u.diveK - 1.42 * pk - 0.3 * trIn - 0.18 * trOut + u.fwdLean * nf * (1 - pk) + fl * 0.06, yawOff * (1 - u.diveK), u.lean * nf * (1 - pk) + crawl + (o.air === 'chute' ? Math.sin(u.t * 2) * 0.08 : 0) + fl * 0.05 * u.flinchS);
+  u.root.position.set(0, 0.16 * pk + 0.15 * trIn + 0.07 * trOut, 0.6 * u.diveK + 0.3 * pk);
+  u.root.scale.set((1 + 0.07 * sq) * (1 - 0.04 * pk), (1 - 0.13 * sq) * (1 + 0.12 * pk), (1 + 0.07 * sq) * (1 + 0.02 * pk));
+  if (u.blob) { u.blob.scale.set(1 - 0.15 * pk, 1, 1 + 0.9 * pk); u.blob.position.z = -0.05 * pk; }
   if (nf < 0.02) return;
   // --- stride stretch: swing the thighs further than the clip at high speed (longer steps, less foot slide)
   const sk = 1 + (u.stride - 1) * nf;
-  stretchBone(u, 'upperlegl', sk); stretchBone(u, 'upperlegr', sk);
+  if (pk < 0.5) { stretchBone(u, 'upperlegl', sk); stretchBone(u, 'upperlegr', sk); }
   // --- layered offsets (one combined rotation per bone per frame)
   // hips turn toward the move direction, spine + chest turn back so the blaster keeps pointing where the character aims
-  const tw = u.twist * nf;
-  _q.setFromAxisAngle(_yA, tw); offsetBone(u, 'hips', _q);
-  _q.setFromAxisAngle(_yA, -0.55 * tw); offsetBone(u, 'spine', _q);
+  const tw = u.twist * nf * (1 - pk);
+  _q.setFromEuler(_e.set(-0.1 * pk, tw, 0)); offsetBone(u, 'hips', _q);
+  _q.setFromEuler(_e.set(-0.65 * pk - 0.25 * trOut, -0.55 * tw, 0)); offsetBone(u, 'spine', _q);   // prone: spine arches up toward the chest
   // chest: lowered <-> aimed pitch, recoil kick, hit flinch (game pitch + = up; a rotation of -p about X raises the chest)
-  const p = (lerp(-0.12, u.pitch, u.aimK) * (1 - u.relK) + u.kick * 0.16 + fl * 0.3) * nf;
+  const p = (lerp(-0.12, u.pitch, u.aimK) * (1 - u.relK) + u.kick * 0.16 + fl * 0.3) * nf + 1.35 * pk + 0.3 * trOut;   // prone: head/chest lifted, gun forward
   _q.setFromAxisAngle(_yA, -0.45 * tw); _q2.setFromEuler(_e.set(-p * 0.75, 0, 0)); _q.multiply(_q2); offsetBone(u, 'chest', _q);
   _q.setFromEuler(_e.set(p * 0.35 - fl * 0.15, 0, fl * 0.12 * u.flinchS)); offsetBone(u, 'head', _q);   // head stays a bit more level
+  if (pk > 0.01) proneLimbs(g, u, pk, mk, !!(o.bow && u.bow.visible));
   if (o.bow && u.bow.visible) bowPose(g, u, o.draw || 0);
   else if (u.bowArm) { u.bowArm = false; _q.identity(); offsetBone(u, 'upperarml', _q); offsetBone(u, 'upperarmr', _q); offsetBone(u, 'lowerarmr', _q); }
 }
 // archer stance, in model space (+Z forward, +Y up, +X = character's left): left arm swung out to the side holding the bow upright,
 // right arm pulls back toward the shoulder with the draw; then the string's nock follows the right fist
 // la/ra/fa: left upper arm, right upper arm, right forearm (Euler ZYX, radians; *K = extra at full draw); yaw/cant: bow in model space
-const BT = { la: [-0.6, 1.4, 0.2], ra: [-0.4, 1.1, 0], raK: [0, -1.8, 0], fa: [0, 0, 0], faK: [0, 1.4, 0], cant: 0, yaw: -0.7 };
+const BT = { la: [-0.6, 1.4, 0.2], ra: [-0.4, 1.1, 0], raK: [0, -1.8, 0], fa: [0, 0, 0], faK: [0, 1.4, 0], cant: 0, yaw: 0.1 };
 const _ea = new THREE.Euler(0, 0, 0, 'ZYX'), _mq = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _aq = new THREE.Quaternion(), _bq = new THREE.Quaternion(), _hp = new THREE.Vector3();
 function armOffset(u, name, ex, ey, ez) {      // rotate a bone about model-space axes (through its own pivot)
   const b = u.bones[name];
@@ -784,6 +797,26 @@ function armOffset(u, name, ex, ey, ez) {      // rotate a bone about model-spac
   _q.copy(_pq).invert().multiply(_aq).multiply(_pq);                                               // into the parent's frame
   offsetBone(u, name, _q);
   b.updateMatrixWorld(true);
+}
+// prone limbs, in body space (forward -Z, left -X, up +Y): legs straight back and spread,
+// toes pointing back, elbows planted out to the sides with forearms forward holding the gun.
+// Crawling swings arms and legs alternately (opposite arm/leg pairs) on the gait phase.
+function proneLimbs(g, u, pk, mk, bow) {
+  g.updateMatrixWorld(true); g.getWorldQuaternion(_mq);
+  const sw = Math.sin(u.gait * Math.PI * 2) * mk;          // crawl swing, + = left leg driving
+  // legs: spread (yaw), slight lift, knee bend on the driving leg, toes back
+  armOffset(u, 'upperlegl', (0.15 - Math.max(0, sw) * 0.3) * pk, -0.27 * pk, 0);
+  armOffset(u, 'upperlegr', (0.15 - Math.max(0, -sw) * 0.3) * pk, 0.27 * pk, 0);
+  if (u.bones.lowerlegl) armOffset(u, 'lowerlegl', (0.1 - Math.max(0, sw) * 0.45) * pk, -0.08 * pk, 0);
+  if (u.bones.lowerlegr) armOffset(u, 'lowerlegr', (0.1 - Math.max(0, -sw) * 0.45) * pk, 0.08 * pk, 0);
+  if (u.bones.footl) armOffset(u, 'footl', 0.35 * pk, -0.12 * pk, 0);
+  if (u.bones.footr) armOffset(u, 'footr', 0.35 * pk, 0.12 * pk, 0);
+  if (bow) return;                                          // bow arms keep the archer pose
+  // arms: upper arms out/down to planted elbows, forearms pitched forward; crawl reach alternates
+  armOffset(u, 'upperarml', (-1.1 + sw * 0.3) * pk, 0, -0.3 * pk);
+  armOffset(u, 'upperarmr', (-1.1 - sw * 0.3) * pk, 0, 0.3 * pk);
+  if (u.bones.lowerarml) armOffset(u, 'lowerarml', (0.4 - sw * 0.22) * pk, 0.1 * pk, 0);
+  if (u.bones.lowerarmr) armOffset(u, 'lowerarmr', (0.4 + sw * 0.22) * pk, -0.1 * pk, 0);
 }
 function bowPose(g, u, k) {
   u.bowArm = true;

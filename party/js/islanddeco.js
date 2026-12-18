@@ -171,7 +171,7 @@ export function decorateIsland(scene, { solids, HALF: HALF0, B: BD, BLD, TREES, 
   // ---------- buildings: windows, door frames, roof fascia, plinth, corner posts, barrels ----------
   for (const b of BLD) {
     const { x0, x1, z0, z1, h, t, door, metal } = b, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, B = S(cx, cz);
-    const frame = metal ? 0x3d4a57 : 0xffffff, glass = metal ? 0x5d86a8 : 0x4f7fa8, trim = metal ? 0x2b5f9e : 0xffffff;
+    const frame = metal ? 0x3d4a57 : 0xffffff, trim = metal ? 0x2b5f9e : 0xffffff;
     const plinth = metal ? 0x5b6470 : 0xa88a6a, post = metal ? 0x7b8794 : 0xd9c6a5;
     const shut = SHUTTER_COLS[(rnd() * SHUTTER_COLS.length) | 0];
     // walls: [axis, fixed coord, from, to, gaps, outward sign]
@@ -181,16 +181,16 @@ export function decorateIsland(scene, { solids, HALF: HALF0, B: BD, BLD, TREES, 
       else B.add(BOX, mat4(fixed + out, y, along, 0, 0, 0, depth, sy, sx), col);
     };
     for (const [ax, fixed, a0, a1, gaps, sg] of walls) {
-      const nearGap = (p, r) => gaps.some(g => Math.abs(p - g) < door / 2 + r);
-      // windows
-      const ww = metal ? 2.4 : 1.1, wh = metal ? 0.9 : 1.0, wy = metal ? h - 1.9 : 1.75, step = metal ? 5 : 3;
-      for (let p = a0 + (metal ? 3 : 1.9); p <= a1 - (metal ? 3 : 1.9); p += step) {
-        if (nearGap(p, ww / 2 + 0.6)) continue;
-        const fo = sg * (t / 2 + 0.015);
-        put(ax, fixed, p, wy, ww + 0.22, wh + 0.22, 0.03, fo, frame);                          // frame plate (outside)
-        put(ax, fixed, p, wy, ww, wh, t + 0.1, 0, glass);                                      // pane, through the wall: shows inside too
-        put(ax, fixed, p, wy, 0.07, wh, 0.04, sg * (t / 2 + 0.06), frame);                     // mullion
-        if (!metal) put(ax, fixed, p, wy, ww, 0.07, 0.04, sg * (t / 2 + 0.06), frame);
+      // windows: positions registered by island.js building() (real openings + breakable glass
+      // in windows.js); here only the perimeter frame / sill / shutters are drawn, no pane and
+      // no centre mullion, so a shot-out window is a clean hole to vault through
+      const ww = b.ww ?? (metal ? 2.4 : 1.1), wh = b.wh ?? (metal ? 0.9 : 1.05), wy = b.wy ?? (metal ? h - 1.9 : 1.72);
+      for (const v of (b.windows || []).filter(v => v.ax === ax && v.fixed === fixed)) {
+        const p = v.p;
+        put(ax, fixed, p, wy + wh / 2 + 0.06, ww + 0.24, 0.13, t + 0.14, 0, frame);             // head
+        put(ax, fixed, p, wy - wh / 2 - 0.06, ww + 0.24, 0.13, t + 0.14, 0, frame);             // sill rail
+        put(ax, fixed, p - ww / 2 - 0.06, wy, 0.13, wh + 0.24, t + 0.14, 0, frame);             // jambs
+        put(ax, fixed, p + ww / 2 + 0.06, wy, 0.13, wh + 0.24, t + 0.14, 0, frame);
         const o = sg * (t / 2 + 0.09);
         if (!metal) {
           put(ax, fixed, p, wy - wh / 2 - 0.13, ww + 0.3, 0.08, 0.18, o, 0xf4efe6);                                   // sill

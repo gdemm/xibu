@@ -1,8 +1,8 @@
 // 绝地求生 (battle royale) mode: free-for-all, no respawn, loot crates, shrinking safe zone, last one standing wins.
 import * as THREE from 'three';
-import { bowGeo } from './bow.js?v=20261217b';
+import { bowGeo } from './bow.js?v=20261218a';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { setupDrop, setupAirdrops, updateAirdrops, airdropGoal, airdropMinimap, dropMinimap, cleanupDrop } from './drop.js?v=20261217b';
+import { setupDrop, setupAirdrops, updateAirdrops, airdropGoal, airdropMinimap, dropMinimap, cleanupDrop } from './drop.js?v=20261218a';
 
 
 const NAMES = ['老K', '铁牙', '阿狼', '火锅', '刀疤', '石头', '阿飞', '老周', '小林', '阿杰', '大鱼', '海狗', '黑桃', '钢盔', '螺丝', '锚哥', '浪子', '船长', '水手', '灯塔'];
@@ -14,6 +14,14 @@ const PHASES_ISLAND = [
   { wait: 42, shrink: 30, r: 52, dps: 7 },
   { wait: 32, shrink: 22, r: 24, dps: 10 },
   { wait: 25, shrink: 15, r: 7, dps: 15 },
+  { wait: 20, shrink: 15, r: 1.5, dps: 25 },
+];
+const PHASES_SNOW = [   // 480x480 寒霜原: wider first circles, more rotate time
+  { wait: 85, shrink: 60, r: 235, dps: 2 },
+  { wait: 60, shrink: 48, r: 140, dps: 4 },
+  { wait: 50, shrink: 36, r: 75, dps: 7 },
+  { wait: 38, shrink: 26, r: 35, dps: 10 },
+  { wait: 28, shrink: 18, r: 10, dps: 15 },
   { wait: 20, shrink: 15, r: 1.5, dps: 25 },
 ];
 let PHASES;
@@ -226,7 +234,7 @@ export function setupBR(G, scene, h) {
   for (let i = 0; i < n - 1; i++) { const b = h.makeBot(names[i % names.length], 'b' + i, 'party'); b.skin = 'red'; b.armed = false; b.armor = 0; b.helmet = 0; bots.push(b); }
   G.bots = bots; G.entities = [p, ...bots];
   // spread spawns over deck nodes
-  PHASES = G.map.kind === 'island' ? PHASES_ISLAND : PHASES_SHIP;
+  PHASES = G.map.variant === 'snow' ? PHASES_SNOW : G.map.kind === 'island' ? PHASES_ISLAND : PHASES_SHIP;
   const deck = G.map.nodes.filter(x => x.deck && x.n.length).map(x => x.p);
   const insideSpots = G.map.nodes.filter(x => x.inside).map(x => x.p);
   const used = [];

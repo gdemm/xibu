@@ -1,32 +1,33 @@
 // 派对突击 (party build of 货轮突击) - main: renderer, match flow, player, input, settings
 import * as THREE from 'three';
-import { buildMap, moveEntity } from './map.js?v=20261217b';
-import { buildIsland } from './island.js?v=20261217b';
-import { buildNeonBay } from './neonbay.js?v=20261217b';
-import { buildSnow } from './snow.js?v=20261217b';
-import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js?v=20261217b';
-import { createBotMesh, updateBot, eyeOf } from './bots.js?v=20261217b';
-import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js?v=20261217b';
-import { toonRamp, HIT } from './critter.js?v=20261217b';
-import { lobbyChars } from './lobbychars.js?v=20261217b';
-import { openWardrobe } from './wardrobe.js?v=20261217b';
-import { pickedLook, FREE_LEADS, freeLeadIdx, setFreeLead } from './roster.js?v=20261217b';
-import { ensureChar } from './critter.js?v=20261217b';
-import { PED_LOOKS } from './pedmodels.js?v=20261217b';
-import { playerJump, airStep, updateDrop } from './drop.js?v=20261217b';
-import { partyLook, toonify } from './party.js?v=20261217b';
-import { spawnVehicles, driveVehicle, flyVehicle, poseVehicle, inFootprint, vehicleBox, exitSpot } from './vehicles.js?v=20261217b';
-import { autoDrive, resetAuto, routePath } from './autodrive.js?v=20261217b';
-import { lifePhone, lifeRadio } from './freelife.js?v=20261217b';
-import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js?v=20261217b';
-import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js?v=20261217b';
-import { sfx, unlockAudio } from './audio.js?v=20261217b';
-import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261217b';
-import * as HUD from './hud.js?v=20261217b';
-import { initArrows, clearArrows, shootArrow, updateArrows } from './bow.js?v=20261217b';
-import { setupBR, updateBR, brKilled, brResult, brBoardHTML, brGoal, cleanup as brCleanup, GEAR_RED, bagCap, gearName, dropBagItem, brNearby, brPickLoot, LV_COLOR } from './br.js?v=20261217b';
+import { buildMap, moveEntity } from './map.js?v=20261218a';
+import { buildIsland } from './island.js?v=20261218a';
+import { buildNeonBay } from './neonbay.js?v=20261218a';
+import { buildSnow } from './snow.js?v=20261218a';
+import { WEAPONS, ORDER, buildViewmodels, MUZZLE } from './weapons.js?v=20261218a';
+import { createBotMesh, updateBot, eyeOf } from './bots.js?v=20261218a';
+import { animateDeath, resetSoldier, animateSoldier, soldierTris, createSoldier, soldierHit, setSoldierGear } from './critter.js?v=20261218a';
+import { toonRamp, HIT } from './critter.js?v=20261218a';
+import { lobbyChars } from './lobbychars.js?v=20261218a';
+import { openWardrobe } from './wardrobe.js?v=20261218a';
+import { pickedLook, FREE_LEADS, freeLeadIdx, setFreeLead } from './roster.js?v=20261218a';
+import { ensureChar } from './critter.js?v=20261218a';
+import { PED_LOOKS } from './pedmodels.js?v=20261218a';
+import { playerJump, airStep, updateDrop } from './drop.js?v=20261218a';
+import { partyLook, toonify } from './party.js?v=20261218a';
+import { spawnVehicles, driveVehicle, flyVehicle, poseVehicle, inFootprint, vehicleBox, exitSpot, raycastVehicles, damageVehicle } from './vehicles.js?v=20261218a';
+import { autoDrive, resetAuto, routePath } from './autodrive.js?v=20261218a';
+import { lifePhone, lifeRadio } from './freelife.js?v=20261218a';
+import { setupFree, updateFree, freeKilled, freeShot, freeNoise, freeCleanup, crime as freeCrime, freeRobStart, freeRobStop, toggleMask } from './freeroam.js?v=20261218a';
+import { setupWanted, updateWanted, addStars, addCash, shotCops, canJack, jack, robStart, robStop, COP_ENTITY } from './wanted.js?v=20261218a';
+import { sfx, unlockAudio } from './audio.js?v=20261218a';
+import { pickWeather, setupWeather, updateWeather, WEATHERS, weatherKind } from './weather.js?v=20261218a';
+import * as HUD from './hud.js?v=20261218a';
+import { initArrows, clearArrows, shootArrow, updateArrows, arrowSpeed, ARROW_G } from './bow.js?v=20261218a';
+import { initWindows, updateWindows, rayWindow, breakWindow, findVault } from './windows.js?v=20261218a';
+import { setupBR, updateBR, brKilled, brResult, brBoardHTML, brGoal, cleanup as brCleanup, GEAR_RED, bagCap, gearName, dropBagItem, brNearby, brPickLoot, LV_COLOR } from './br.js?v=20261218a';
 
-import { createLand } from './land.js?v=20261217b';
+import { createLand } from './land.js?v=20261218a';
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 
@@ -114,6 +115,7 @@ function buildWorld(kind = 'ship') {
   const hemi = mia ? new THREE.HemisphereLight(MP.hs, MP.hg, MP.hi) : new THREE.HemisphereLight(0xeaf6ff, 0x8a7a5a, 1.9); scene.add(hemi);
   const sun = new THREE.DirectionalLight(mia ? MP.sun : 0xfff4dc, mia ? MP.si : 2.0); sun.position.set(-40, mia ? MP.sy : 60, 25); scene.add(sun);
   G.map = kind === 'island' ? buildIsland(scene, S.quality) : kind === 'neon' ? buildNeonBay(scene, S.quality, MP.sea) : kind === 'snow' ? buildSnow(scene, S.quality) : buildMap(scene, S.quality);
+  initWindows(scene, G.map);   // breakable glass panes (寒霜原/港口岛 houses; 霓虹湾/货轮 have none)
   builtQuality = null;   // rebuild every match: 迈阿密轮换天色 + 天气 change per match
   scene.fog = mia && kind !== 'neon' && kind !== 'snow' ? new THREE.Fog(MP.fog, 40, { low: 125, mid: 160, high: 230 }[S.quality]) : new THREE.Fog(mia ? MP.fog : 0xbfe6ff, 45, { low: 140, mid: 190, high: 260 }[S.quality]);   // 迈阿密: smaller, denser city -> shorter view, pink haze; 霓虹湾 is bigger (310x264) -> island view distance
   camera.far = Math.max(scene.fog.far + 25, 290); camera.updateProjectionMatrix();   // 开镜推雾后远景不被 far plane 切掉
@@ -146,7 +148,7 @@ function addSpark(p, color = 0xffd080) {
 function makeEntity(name, team, isPlayer) {
   return {
     name, team, isPlayer, hp: 100, alive: false, kills: 0, deaths: 0, pos: new THREE.Vector3(), vel: new THREE.Vector3(),
-    yaw: 0, pitch: 0, crouch: false, onGround: true, lastFired: -9, respawnAt: 0, protectUntil: 0, lastHurt: -9, lastAttacker: null,
+    yaw: 0, pitch: 0, crouch: false, prone: false, onGround: true, lastFired: -9, respawnAt: 0, protectUntil: 0, lastHurt: -9, lastAttacker: null,
   };
 }
 function makeBot(name, team, skin) {
@@ -165,7 +167,7 @@ function respawn(e) {
   let sp = list[0];
   for (const p of list) { if (!enemies.some(o => o.pos.distanceTo(p) < 12) && !G.entities.some(o => o !== e && o.alive && o.pos.distanceTo(p) < 1.2)) { sp = p; break; } }
   e.pos.copy(sp); e.pos.x += (Math.random() - 0.5) * 0.6; e.vel.set(0, 0, 0);
-  e.hp = 100; e.alive = true; e.crouch = false; e.onGround = true; e.protectUntil = G.now + 1.5;
+  e.hp = 100; e.alive = true; e.crouch = false; e.prone = false; e.onGround = true; e.protectUntil = G.now + 1.5;
   e.yaw = e.team === 'blue' ? -Math.PI / 2 : Math.PI / 2; e.pitch = 0;
   if (e.isPlayer) {
     for (const k of ORDER) G.ammo[k] = { mag: WEAPONS[k].mag, reserve: WEAPONS[k].reserve };
@@ -194,7 +196,7 @@ function startMatch(opts) {
   for (const v of G.vehicles || []) scene.remove(v.mesh);
   G.vehicles = opts.mode === 'br' ? spawnVehicles(scene, G.map) : [];
   for (const v of G.vehicles) toonify(v.mesh);
-  P.inCar = null; if (P.body) { scene.remove(P.body); P.body = null; }
+  P.inCar = null; P.vault = null; if (P.body) { scene.remove(P.body); P.body = null; }
   G.mode = opts.mode || 'tdm'; G.owned = null; P.runLock = false; P.sprint = false; G.scope = 0; P.draw = 0; clearArrows();
   G.quality = S.quality; G.peace = !!+S.peace; VM.setTeam(opts.mode === 'br' ? 'blue' : opts.team);
   if (G.mode === 'br') {
@@ -226,6 +228,7 @@ function startMatch(opts) {
   G.bots = bots; G.entities = [p, ...bots];
   for (const t of ['blue', 'red']) { const tb = bots.filter(b => b.team === t); if (tb.length >= 2) tb[1].gun = 'bow'; }   // one archer per team
   for (const e of G.entities) respawn(e);
+  p.prone = false; syncStanceBtns();   // 团队模式不用趴下: 进团队确保非趴下状态
   makeBody();
   $('target').textContent = `目标 ${G.target} 击杀`;
   $('lobby').classList.add('hidden'); $('endScr').classList.add('hidden'); $('scoreboard').classList.add('hidden');
@@ -278,11 +281,29 @@ const _ray = new THREE.Ray(), _hv = new THREE.Vector3();
 const _body = new THREE.Box3(), _head = new THREE.Box3();
 function hitBoxes(e) {
   // matches the drawn KayKit character (critter.js, measured): neck at 0.92 m (crouch 0.72), head ~0.80 m tall (crouch 0.84), ~0.8 m wide
-  const top = e.crouch ? HIT.ctop : HIT.top, hh = e.crouch ? HIT.chh : HIT.hh, hw = HIT.hw;
-  _body.min.set(e.pos.x - 0.36, e.pos.y, e.pos.z - 0.36); _body.max.set(e.pos.x + 0.36, e.pos.y + top, e.pos.z + 0.36);
+  const top = e.prone ? 0.3 : e.crouch ? HIT.ctop : HIT.top, hh = e.prone ? 0.26 : e.crouch ? HIT.chh : HIT.hh, hw = e.prone ? 0.3 : HIT.hw;
+  const bw = e.prone ? 0.55 : 0.36;   // prone: low, long target
+  _body.min.set(e.pos.x - bw, e.pos.y, e.pos.z - bw); _body.max.set(e.pos.x + bw, e.pos.y + top, e.pos.z + bw);
   _head.min.set(e.pos.x - hw, e.pos.y + top, e.pos.z - hw); _head.max.set(e.pos.x + hw, e.pos.y + top + hh, e.pos.z + hw);
 }
 G.hurt = (t, a, att) => damage(t, a, att || { name: "测试", team: "x", isPlayer: false, kills: 0, pos: t.pos }, { name: "测试" }, false, true);
+// 载具可枪击: shared context for damageVehicle (vehicles.js) — explosion ejects the driver and splashes everyone near
+function vehCtx(shooter, w, part, wheel) {
+  return { shooter, weapon: w, part, wheel, sfx, msg: (m, ms) => HUD.centerMsg(m, ms), damage, entities: G.entities, vehicles: G.vehicles,
+    onExplode(v, drv, attacker) {
+      const dCam = Math.hypot(v.pos.x - camera.position.x, v.pos.z - camera.position.z);
+      sfx.boom(Math.max(0.12, 1 - dCam / 85));
+      if (P.inCar === v) leaveCar(true);
+      const att = attacker && attacker !== drv ? attacker : { name: '载具爆炸', team: 'zone', isPlayer: false, kills: 0, pos: v.pos };
+      for (const e of G.entities) {
+        if (!e.alive || e.air) continue;
+        const d = Math.hypot(e.pos.x - v.pos.x, e.pos.z - v.pos.z);
+        if (d < 7.5) damage(e, Math.max(8, 92 * (1 - d / 7.5)) * (e === drv ? 0.8 : 1), att, { name: v.T.name + '爆炸' }, false, true);
+      }
+      if (attacker?.isPlayer) HUD.centerMsg('击毁' + v.T.name + '！', 1200);
+    } };
+}
+const VEH_DMG = { rifle: 0.55, sniper: 0.85, pistol: 0.45, bow: 0.5, knife: 0 };
 G.fire = function (shooter, origin, dir, weaponId, dmgScale = 1, muzzle) {
   const w = WEAPONS[weaponId];
   const worldD = G.map.rayWorld(origin, dir, w.range);
@@ -294,14 +315,36 @@ G.fire = function (shooter, origin, dir, weaponId, dmgScale = 1, muzzle) {
     let h = _ray.intersectBox(_head, _hv); if (h) { const d = h.distanceTo(origin); if (d < bd) { bd = d; best = e; head = true; } }
     h = _ray.intersectBox(_body, _hv); if (h) { const d = h.distanceTo(origin); if (d < bd - 0.001 || (best === e && d < bd + 0.05 && !head)) { if (d < bd) { bd = d; best = e; head = false; } } }
   }
-  const end = origin.clone().addScaledVector(dir, bd);
+  // intact glass stops the shot and shatters (no damage through it); a target in front still wins
+  const winHit = rayWindow(G.map, origin, dir, w.range);
+  if (winHit && winHit.d <= bd + 0.02) {
+    bd = winHit.d; best = null; head = false;
+    breakWindow(winHit.win, winHit.point, dir, sfx, Math.max(0.12, 1 - winHit.point.distanceTo(camera.position) / 60));
+  }
+  // vehicles block bullets and take damage (tires / engine / fuel classified in vehicles.js); own vehicle excluded
+  const vh = !w.melee && G.vehicles?.length ? raycastVehicles(G.vehicles, origin, dir, Math.min(bd, w.range), P.inCar && shooter === G.player ? P.inCar : null) : null;
+  const vehHit = vh && vh.d < bd ? vh : null;
+  const end = origin.clone().addScaledVector(dir, vehHit ? vehHit.d : bd);
   if (!w.melee) {
     addTracer(muzzle || origin.clone().addScaledVector(dir, 0.6), end);
-    if (best) addSpark(end, 0xff4a3a); else if (bd < w.range) addSpark(end);
+    if (vehHit) addSpark(end, vehHit.part === 'tire' ? 0xd8dde4 : 0xffe08a);
+    else if (best) addSpark(end, 0xff4a3a); else if (bd < w.range) addSpark(end);
   }
   shooter.lastFired = G.now;
   const vol = shooter.isPlayer ? 1 : Math.max(0.05, 1 - origin.distanceTo(camera.position) / 70) * 0.6;
   sfx.shot(weaponId, vol);
+  if (vehHit) {
+    const scale = VEH_DMG[weaponId] ?? 0.5;
+    if (scale > 0 && vehHit.part !== 'wreck') {
+      const res = damageVehicle(vehHit.v, w.dmg * dmgScale * (vehHit.part === 'tire' ? 1.15 : scale), end, vehCtx(shooter, w, vehHit.part, vehHit.wheel));
+      // closed cabin: a share of the round gets through to the driver
+      const drv = vehHit.v.driver;
+      if (drv && drv !== shooter && drv.alive && G.entities.includes(drv) && vehHit.part === 'body' && (vehHit.v.T.closed || ['jeep', 'truck', 'bus', 'heli', 'armored'].includes(vehHit.v.type)) && end.y > (vehHit.v.alt || 0) + 1.0)
+        damage(drv, w.dmg * dmgScale * 0.12, shooter, w, false);
+      if (shooter.isPlayer) { HUD.hitMarker(res.tirePopped || res.ignited ? 'head' : 'hit'); sfx.hit(); }
+    }
+    return { hit: null, head: false, point: end, veh: vehHit.v, part: vehHit.part };
+  }
   if (best) damage(best, w.dmg * (head ? w.head : 1) * dmgScale * (1 - (GEAR_RED[(head ? best.helmet : best.armor) | 0] || 0)), shooter, w, head);
   return { hit: best, head, point: end };
 };
@@ -316,6 +359,13 @@ G.traceSeg = function (shooter, origin, dir, len) {
     let h = _ray.intersectBox(_head, _hv); if (h) { const d = h.distanceTo(origin); if (d < bd) { bd = d; best = e; head = true; } }
     h = _ray.intersectBox(_body, _hv); if (h) { const d = h.distanceTo(origin); if (d < bd) { bd = d; best = e; head = false; } }
   }
+  const winHit = rayWindow(G.map, origin, dir, len);   // arrows shatter glass too, and stop there
+  if (winHit && winHit.d <= bd + 0.02) {
+    bd = winHit.d; best = null; head = false;
+    breakWindow(winHit.win, winHit.point, dir, sfx, Math.max(0.12, 1 - winHit.point.distanceTo(camera.position) / 60));
+  }
+  const vh = G.vehicles?.length ? raycastVehicles(G.vehicles, origin, dir, bd, P.inCar && shooter === G.player ? P.inCar : null) : null;
+  if (vh && vh.d < bd) { G._arrowVeh = { v: vh.v, part: vh.part, wheel: vh.wheel, point: origin.clone().addScaledVector(dir, vh.d) }; return { d: vh.d, ent: null, head: false, veh: vh }; }
   return { d: bd, ent: best, head };
 };
 const ARROW_H = {
@@ -326,7 +376,14 @@ const ARROW_H = {
     damage(ent, dmg * (head ? WEAPONS.bow.head : 1) * (1 - red), shooter, WEAPONS.bow, head);
     G.arrowHits = (G.arrowHits || 0) + 1;
   },
-  miss(point) { addSpark(point, 0xd9c79a); sfx.thunk(Math.max(0.05, 1 - point.distanceTo(camera.position) / 40) * 0.6); },
+  miss(point, shooter, dmg) {
+    addSpark(point, 0xd9c79a); sfx.thunk(Math.max(0.05, 1 - point.distanceTo(camera.position) / 40) * 0.6);
+    const av = G._arrowVeh; G._arrowVeh = null;
+    if (av && !av.v.dead && dmg && av.point.distanceTo(point) < 0.6) {
+      const res = damageVehicle(av.v, dmg * (av.part === 'tire' ? 1.15 : 0.5), point, vehCtx(shooter, WEAPONS.bow, av.part, av.wheel));
+      if (shooter?.isPlayer) { HUD.hitMarker(res.ignited ? 'head' : 'hit'); sfx.hit(); }
+    }
+  },
 };
 G.shootArrow = (shooter, origin, dir, k, dmgScale) => {
   const vol = shooter.isPlayer ? 1 : Math.max(0.03, 1 - origin.distanceTo(camera.position) / 40) * 0.6;
@@ -342,7 +399,7 @@ function damage(t, amount, attacker, w, head, zone) {
   if (t.hp <= 0) kill(t, attacker, w, head);
 }
 function kill(t, attacker, w, head) {
-  t.alive = false; t.hp = 0; t.deaths++; attacker.kills++; if (G.mode !== 'br') G.scores[attacker.team]++;
+  t.alive = false; t.hp = 0; t.deaths++; attacker.kills++; if (t.isPlayer) P.vault = null; if (G.mode !== 'br') G.scores[attacker.team]++;
   t.respawnAt = G.mode === 'br' ? Infinity : G.now + 3; t.deadT = G.now;
   HUD.killFeed(attacker, t, w.name, head);
   if (t.isPlayer) {
@@ -392,17 +449,22 @@ function poseBody(dt, mx, mz, speed, seated) {
   b.position.copy(G.player.pos);
   // 2026-11 转身: the body turns smoothly (shortest arc, fast exponential) instead of snapping to the camera yaw.
   // Aiming (firing / scope / bow draw / standing still) -> face the camera yaw; moving without aiming -> face the run direction.
-  const p = G.player, aiming = seated || P.scoped || P.draw > 0 || P.firing || G.now - (p.lastFired || -9) < 0.9 || G.reloading;
-  const mv = Math.hypot(mx, mz) > 0.1, faceMove = !aiming && mv && S.tp;
-  const tgt = faceMove ? Math.atan2(-mx, -mz) : p.yaw;
+  const p = G.player, vaulting = !!P.vault;
+  const aiming = !vaulting && (seated || P.scoped || P.draw > 0 || P.firing || G.now - (p.lastFired || -9) < 0.9 || G.reloading);
+  const mv = Math.hypot(mx, mz) > 0.1, faceMove = vaulting || (!aiming && mv && S.tp);
+  const tgt = vaulting ? P.vault.yaw : faceMove ? Math.atan2(-mx, -mz) : p.yaw;
   if (P.bodyYaw == null || !b.userData.yawInit) { P.bodyYaw = tgt; b.userData.yawInit = true; }
   let dy = tgt - P.bodyYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-  const rate = aiming ? 22 : faceMove ? 10 : 6;
+  const rate = vaulting ? 18 : aiming ? 22 : faceMove ? 10 : 6;
   if (!faceMove && !aiming && Math.abs(dy) < 1.2) dy = 0;    // idle: small camera turns don't swivel the body (no shuffle)
   P.bodyYaw += dy * Math.min(1, dt * rate);
   b.rotation.set(0, P.bodyYaw, 0);
+  if (vaulting) {   // 翻窗动作: lean over the sill, roll one leg across, tucked crouch pose
+    const k = Math.sin(Math.PI * Math.min(1, P.vault.t));
+    b.rotation.set(-0.58 * k, P.bodyYaw, 0.2 * k, 'YXZ');
+  }
   if (seated) { const v = P.inCar; b.rotation.set(0, v.yaw, v.lean, 'YXZ'); b.position.y += { jeep: 0.55, moto: 0.45, bike: 0.5, convert: 0.35 }[v.type] || 0.5; if (v.type === 'jeep' || v.type === 'convert') { b.position.x += Math.cos(v.yaw) * -0.45; b.position.z += -Math.sin(v.yaw) * -0.45; } }
-  animateSoldier(b, dt, { moveX: seated ? 0 : mx, moveZ: seated ? 0 : mz, speed, yaw: b.rotation.y, wep: G.weapon.id, firing: G.now - (G.player.lastFired || -9) < 0.6, crouch: !!seated || G.player.crouch, aim: !seated && !faceMove, seat: !!seated, bow: !!G.weapon.bow, draw: P.draw, nocked: G.ammo.bow?.mag > 0, pitch: G.player.pitch * 0.6, ground: seated ? true : G.player.onGround, vy: G.player.vel.y, reload: G.reloading ? 1 - Math.max(0, G.reloadEnd - G.now) / G.weapon.reload : -1 });
+  animateSoldier(b, dt, { moveX: seated ? 0 : mx, moveZ: seated ? 0 : mz, speed, yaw: b.rotation.y, wep: G.weapon.id, firing: !vaulting && G.now - (G.player.lastFired || -9) < 0.6, crouch: !!seated || vaulting || G.player.crouch, prone: !seated && !vaulting && G.player.prone, aim: !seated && !vaulting && !faceMove, seat: !!seated, bow: !!G.weapon.bow, draw: P.draw, nocked: G.ammo.bow?.mag > 0, pitch: G.player.pitch * 0.6, ground: seated ? true : vaulting ? false : G.player.onGround, vy: G.player.vel.y, reload: G.reloading ? 1 - Math.max(0, G.reloadEnd - G.now) / G.weapon.reload : -1 });
 }
 const _cd = new THREE.Vector3(), _cp = new THREE.Vector3(), _cr = new THREE.Vector3(), _cu = new THREE.Vector3(), _co = new THREE.Vector3();
 function chaseCam(x, y, z, dist, side, up) {
@@ -442,12 +504,28 @@ function nearestCar() {
   for (const v of G.vehicles || []) { if (v.dead || (v.driver && !canJack(v))) continue; if (!inFootprint(v, p.pos.x, p.pos.z, v.T.water ? 4.4 : 2.2)) continue; const d = v.pos.distanceTo(p.pos); if (d < bd) { bd = d; best = v; } }
   return best;
 }
+// 翻窗: facing a shot-out window at climbable sill height -> vault through to the far side.
+// Intact glass never vaults (findVault only returns broken panes); jump / F / the interact
+// button all route here first when a broken window is in front of the player.
+function tryVault() {
+  const p = G.player;
+  if (G.state !== 'playing' || !p?.alive || P.inCar || p.air || P.vault || !p.onGround) return false;
+  const v = findVault(G.map, p.pos, p.yaw, (q) => G.solidsNear(q));
+  if (!v) return false;
+  p.crouch = false; p.prone = false; syncStanceBtns();
+  P.firing = false; P.scoped = false; P.draw = 0; P.jumpQ = false;
+  P.vault = { ...v, t: 0, dur: 0.62, from: p.pos.clone(), yaw: Math.atan2(-v.dir.x, -v.dir.z) };
+  p.vel.set(0, 0, 0); p.onGround = false; p.moving = true;
+  HUD.centerMsg('翻窗', 700);
+  return true;
+}
 function toggleCar() {
   if (G.state !== 'playing' || !G.player?.alive) return;
   if (P.inCar) { leaveCar(); return; }
+  if (tryVault()) return;
   const v = nearestCar(); if (!v) return;
   if (v.driver) { const civ = v.civ; jack(G, WH, v); HUD.centerMsg(civ ? '抢车！把司机拽了下来' : '抢车！把警察拽了下来', 1200); }
-  P.inCar = v; v.driver = G.player; P.scoped = false; P.firing = false; G.reloading = false; G.player.crouch = false;
+  P.inCar = v; v.driver = G.player; P.scoped = false; P.firing = false; G.reloading = false; G.player.crouch = false; G.player.prone = false; syncStanceBtns();
   G.player.yaw = v.yaw; G.player.pitch = -0.18; HUD.centerMsg(v.T.name + (v.T.fly ? ' · 按住「升」「降」控制高度，摇杆前进转向' : ' · 摇杆前后油门刹车，左右转向'), 2000);
 }
 function leaveCar(force) {
@@ -492,9 +570,12 @@ function pickNear(id) {
 $('nearList').addEventListener('click', (e) => { const r = e.target.closest('.nl'); if (r) { e.preventDefault(); pickNear(+r.dataset.id); } });
 function updateCarButton() {
   const b = $('bCar'); if (!b) return;
-  const show = G.player?.alive && !G.player.air && (P.inCar || nearestCar());
-  b.classList.toggle('hidden', !show); if (show) b.textContent = P.inCar ? '下车' : nearestCar()?.driver ? '抢车' : '上车';
-  const hint = $('carHint'); if (hint) { hint.classList.toggle('hidden', !show || isTouch); if (show) hint.textContent = (P.inCar ? 'F 下车' : 'F 上车 ' + nearestCar()?.T.name); }
+  const car = !P.inCar && G.player?.alive && !G.player.air ? nearestCar() : null;
+  const vault = !P.inCar && !car && G.player?.alive && !G.player.air && G.player.onGround && !P.vault
+    ? findVault(G.map, G.player.pos, G.player.yaw, (q) => G.solidsNear(q)) : null;
+  const show = G.player?.alive && !G.player.air && (P.inCar || car || vault);
+  b.classList.toggle('hidden', !show); if (show) b.textContent = P.inCar ? '下车' : vault ? '翻窗' : car?.driver ? '抢车' : '上车';
+  const hint = $('carHint'); if (hint) { hint.classList.toggle('hidden', !show || isTouch); if (show) hint.textContent = (P.inCar ? 'F 下车' : vault ? 'F / 跳跃 翻窗' : 'F 上车 ' + car?.T.name); }
   document.body.classList.toggle('driving', !!P.inCar); document.body.classList.toggle('heli', !!P.inCar?.T.fly);
   const jobOn = G.free && G.life?.job;
   const ab = $('bAuto'); if (ab) { ab.classList.toggle('hidden', !(G.player?.alive && ((P.inCar && !P.inCar.T.fly && (G.br || (jobOn && !P.inCar.T.water))) || (!P.inCar && jobOn)))); if (!P.auto) ab.textContent = P.inCar ? '自动驾驶' : '自动寻路'; ab.classList.toggle('foot', !P.inCar); }
@@ -523,6 +604,8 @@ function updateDriving(dt) {
   const lift = (P.liftUp || P.keys.Space ? 1 : 0) - (P.liftDown || P.keys.KeyC ? 1 : 0);
   const hit = v.T.fly ? flyVehicle(v, dt, Math.abs(thr) > 0.15 ? thr : 0, Math.abs(st) > 0.1 ? st : 0, lift, G.map) : driveVehicle(v, dt, Math.abs(thr) > 0.15 ? thr : 0, Math.abs(st) > 0.1 ? st : 0, G.map, G.vehicles);
   if (hit > 12) damage(p, (hit - 12) * 3, p, { name: '撞车' }, false, true);
+  if (hit > 9 && !v.dead) damageVehicle(v, (hit - 9) * 5.5, v.pos.clone().setY(0.7), vehCtx(p, { name: '撞车' }, 'body', -1));
+  if (v.dead && P.inCar === v) leaveCar(true);
   p.yaw += v.yaw - prevYaw; // camera follows the turn
   p.pos.set(v.pos.x, v.alt || 0, v.pos.z); p.vel.set(0, 0, 0); p.onGround = true; p.moving = Math.abs(v.speed) > 0.5;
   // run over
@@ -595,11 +678,43 @@ function startReload() {
   G.reloading = true; G.reloadEnd = G.now + w.reload; P.scoped = false; sfx.reload();
 }
 function toggleScope() { if (!G.player?.alive) return; if (G.weapon.scope || G.weapon.id === 'rifle' || G.weapon.bow) P.scoped = !P.scoped; }
+// stance: stand / crouch / prone (mutually exclusive); prone = low profile, slow crawl, steadiest aim
+function syncStanceBtns() { $('bCrouch')?.classList.toggle('on', !!G.player?.crouch); $('bProne')?.classList.toggle('on', !!G.player?.prone); }
+function setStance(st) {
+  const p = G.player; if (!p?.alive || P.inCar || p.air) return;
+  if (st === 'prone' && G.mode !== 'br') st = 'stand';   // 趴下只在吃鸡模式: 团队模式 Z/按钮都进不了趴下
+  p.crouch = st === 'crouch'; p.prone = st === 'prone'; syncStanceBtns();
+}
+G.setStance = setStance;
+// bow trajectory preview: dotted arc while drawing, so drop is readable before loosing
+let trajLine = null;
+function updateTraj() {
+  const on = G.weapon?.bow && P.draw > 0.05 && G.player?.alive && !P.inCar;
+  if (!trajLine) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 42), 3));
+    trajLine = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0xffd23a, dashSize: 0.55, gapSize: 0.4, transparent: true, opacity: 0.9, depthTest: false }));
+    trajLine.frustumCulled = false; trajLine.renderOrder = 9; scene.add(trajLine);
+  }
+  trajLine.visible = !!on; if (!on) return;
+  const p = G.player; _q.set(p.pitch, p.yaw, 0); _dir.set(0, 0, -1).applyEuler(_q);
+  const pos = new THREE.Vector3(p.pos.x, p.pos.y + P.eye, p.pos.z).addScaledVector(_dir, 0.5);
+  const vel = _dir.clone().multiplyScalar(arrowSpeed(P.draw));
+  const arr = trajLine.geometry.attributes.position.array; let n = 0;
+  for (let i = 0; i < 42; i++) {
+    arr[n++] = pos.x; arr[n++] = pos.y; arr[n++] = pos.z;
+    const step = 0.09, len = vel.length() * step, d = vel.clone().normalize();
+    if (G.map.rayWorld(pos, d, len) < len) { pos.addScaledVector(d, G.map.rayWorld(pos, d, len)); break; }
+    pos.addScaledVector(vel, step); vel.y -= ARROW_G * step;
+    if (pos.y < p.pos.y - 2) break;
+  }
+  for (; n < arr.length; n += 3) { arr[n] = pos.x; arr[n + 1] = pos.y; arr[n + 2] = pos.z; }
+  trajLine.geometry.attributes.position.needsUpdate = true; trajLine.computeLineDistances();
+}
 // scope overlay (black circle): sniper always; rifle / bow with a 4x or 8x scope picked up
 const scopeOverlay = () => P.scoped && (G.weapon.scope || (G.scope | 0) >= 4);
 function scopeFov() {
   const w = G.weapon, sc = G.scope | 0, k = baseFov / 75;
-  if (!P.scoped) return (w.bow && P.draw > 0 ? 75 - 7 * P.draw : 75) * k;
+  if (!P.scoped) return (w.bow && P.draw > 0 ? 75 - 13 * P.draw : 75) * k;   // drawing zooms in a touch, steadier aim
   if (w.scope) return sc >= 8 ? 75 / 8 : 20;   // 狙镜固定货轮突击的 20° FOV, 不随横屏 baseFov 再放大 (放大低清画面会糊)
   return (sc ? 75 / sc : (w.bow ? 60 : 52)) * k;
 }
@@ -613,14 +728,14 @@ function bowTick(dt) {
     P.draw = Math.min(1, P.draw + dt / w.charge);
   } else if (P.draw > 0) {
     const k = P.draw; P.draw = 0;
-    if (k >= 0.12 && a.mag > 0 && G.state === 'playing') playerLoose(k);
+    if (k >= 0.08 && a.mag > 0 && G.state === 'playing') playerLoose(k);
   }
 }
 function playerLoose(k) {
   const w = G.weapon, a = G.ammo.bow, p = G.player;
   const moving = Math.hypot(P.joyX, P.joyY) > 0.2 || keysMoving();
   let spread = w.spread * (1.6 - k) + (moving ? w.moveSpread : 0) + (p.onGround ? 0 : 0.05);
-  if (P.scoped) spread *= 0.4; if (p.crouch) spread *= 0.7;
+  if (P.scoped) spread *= 0.4; if (p.crouch) spread *= 0.7; if (p.prone) spread *= 0.45;
   _q.set(p.pitch + (Math.random() - 0.5) * 2 * spread, p.yaw + (Math.random() - 0.5) * 2 * spread, 0);
   _dir.set(0, 0, -1).applyEuler(_q);
   let origin = camera.position.clone();
@@ -631,7 +746,7 @@ function playerLoose(k) {
   G.shootArrow(p, origin.addScaledVector(_dir, 0.4), _dir.clone(), k, 1);
   a.mag--; P.nextShot = G.now + w.rate; P.kick = 0.5; P.lastShotT = G.now;
   G.arrowsShot = (G.arrowsShot || 0) + 1;
-  if (a.mag === 0 && a.reserve > 0) setTimeout(() => { if (G.weapon.bow) startReload(); }, 150);
+  if (a.mag === 0 && a.reserve > 0) setTimeout(() => { if (G.weapon.bow) startReload(); }, 80);
 }
 
 const _dir = new THREE.Vector3(), _q = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -643,7 +758,7 @@ function playerShoot() {
   let spread = w.spread + (moving ? w.moveSpread : 0) + (p.onGround ? 0 : 0.06);
   if (w.id === 'sniper' && P.scoped) spread = w.scopedSpread + (moving ? 0.01 : 0);
   if (w.id === 'rifle') spread += Math.min(0.025, P.streak * 0.0025) * (P.scoped ? 0.5 : 1);
-  if (p.crouch) spread *= 0.6;
+  if (p.crouch) spread *= 0.6; if (p.prone) spread *= 0.35;   // prone = steadiest shot
   _q.set(p.pitch + (Math.random() - 0.5) * 2 * spread, p.yaw + (Math.random() - 0.5) * 2 * spread, 0);
   _dir.set(0, 0, -1).applyEuler(_q);
   let origin = camera.position.clone(), muzzle = camera.position.clone().add(new THREE.Vector3(0.18, -0.15, -0.6).applyEuler(_q));
@@ -660,7 +775,7 @@ function playerShoot() {
   P.nextShot = G.now + w.rate;
   if (!w.auto) P.fireLatch = true;
   // recoil
-  const k = w.kick * (P.scoped ? 0.6 : 1) * (p.crouch ? 0.7 : 1);
+  const k = w.kick * (P.scoped ? 0.6 : 1) * (p.prone ? 0.45 : p.crouch ? 0.7 : 1);
   p.pitch += k; P.recoil += k; p.yaw += (Math.random() - 0.5) * k * 0.6;
   P.kick = w.melee ? 0.6 : 1;
   if (!w.melee) { VM.flash.visible = true; VM.flash.rotation.z = Math.random() * 3; P.flashT = 0.04; }
@@ -698,6 +813,22 @@ function updatePlayer(dt) {
   p.pitch = Math.max(-1.45, Math.min(1.45, p.pitch));
   if (p.air) { updateAir(dt); return; }
   if (P.inCar) { updateDriving(dt); return; }
+  if (P.vault) {   // 翻窗: arc over the sill to the far side, no firing / steering mid-vault
+    const V = P.vault; V.t += dt / V.dur;
+    const k = Math.min(1, V.t), e = k * k * (3 - 2 * k);
+    p.pos.lerpVectors(V.from, V.to, e);
+    const peak = Math.max(V.from.y, V.to.y, V.win.sill + 0.06);
+    p.pos.y = V.from.y + (V.to.y - V.from.y) * e + Math.sin(Math.PI * k) * Math.max(0.12, peak - Math.max(V.from.y, V.to.y));
+    let dy = V.yaw - p.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); p.yaw += dy * Math.min(1, dt * 14);
+    p.vel.set(0, 0, 0); p.moving = true; P.firing = false; P.jumpQ = false;
+    P.eye += (1.08 - P.eye) * Math.min(1, dt * 10);
+    camera.position.set(p.pos.x, p.pos.y + P.eye, p.pos.z); camera.rotation.set(p.pitch, p.yaw, 0);
+    if (thirdPerson()) chaseCam(p.pos.x, p.pos.y + P.eye, p.pos.z, 3.6, 1.0, 0.32);
+    poseBody(dt, V.dir.x * 3, V.dir.z * 3, 3);
+    $('scope').style.display = 'none'; $('cross').style.display = 'block';
+    if (k >= 1) { p.pos.copy(V.to); p.vel.set(0, 0, 0); p.onGround = false; P.vault = null; }
+    return;
+  }
   // move
   let fx = 0, fz = 0;
   if (P.keys.KeyW) fz += 1; if (P.keys.KeyS) fz -= 1; if (P.keys.KeyD) fx += 1; if (P.keys.KeyA) fx -= 1;
@@ -718,20 +849,22 @@ function updatePlayer(dt) {
   const l = Math.hypot(fx, fz); if (l > 1) { fx /= l; fz /= l; }
   const sy = Math.sin(p.yaw), cy = Math.cos(p.yaw);
   let speed = G.weapon.melee ? 6.8 : G.weapon.id === 'sniper' ? 5.4 : 6.0;
-  const running = (P.sprint || P.runLock || P.keys.ShiftLeft || (P.auto && !P.inCar)) && fz > 0.5 && !p.crouch && !P.scoped;
+  const running = (P.sprint || P.runLock || P.keys.ShiftLeft || (P.auto && !P.inCar)) && fz > 0.5 && !p.crouch && !p.prone && !P.scoped;
   if (running) speed *= 1.45; p.running = running;
-  if (p.crouch) speed *= 0.5; if (P.scoped) speed *= 0.55; if (P.draw > 0) speed *= 0.7;
+  if (p.crouch) speed *= 0.5; if (p.prone) speed *= 0.26; if (P.scoped) speed *= 0.55; if (P.draw > 0) speed *= 0.75;   // prone crawl
   const mx = (-sy * fz + cy * fx) * speed * dt, mz = (-cy * fz - sy * fx) * speed * dt;
-  if (P.jumpQ && p.onGround) { p.vel.y = 6.8; }
+  if (P.jumpQ && p.onGround) { if (p.prone) setStance('stand'); else if (!tryVault()) p.vel.y = 6.8; }   // jump at a broken window = vault; prone = get up
   P.jumpQ = false;
   moveEntity(p, mx, mz, dt, G.solidsNear(p.pos));
   p.moving = l > 0.1;
   // eye / camera
-  const eyeT = p.crouch ? 0.86 : 1.32; P.eye += (eyeT - P.eye) * Math.min(1, dt * 12);
+  const eyeT = p.prone ? 0.55 : p.crouch ? 0.86 : 1.32; P.eye += (eyeT - P.eye) * Math.min(1, dt * 12);
   P.bob += dt * (p.moving && p.onGround ? speed * 1.6 : 0);
   camera.position.set(p.pos.x, p.pos.y + P.eye + Math.sin(P.bob * 2) * 0.03, p.pos.z);
   camera.rotation.set(p.pitch, p.yaw, 0);
-  if (thirdPerson()) chaseCam(p.pos.x, p.pos.y + P.eye, p.pos.z, 3.6, 1.0, 0.32);
+  // prone camera: closer and a bit higher/side so head, back and both legs fill the frame
+  P.proneCam = (P.proneCam || 0) + ((p.prone && !P.inCar ? 1 : 0) - (P.proneCam || 0)) * Math.min(1, dt * 6);
+  if (thirdPerson()) chaseCam(p.pos.x, p.pos.y + P.eye, p.pos.z, 3.6 - 0.55 * P.proneCam, 1.0 + 0.2 * P.proneCam, 0.32 + 0.38 * P.proneCam);
   poseBody(dt, l > 0.1 ? (-sy * fz + cy * fx) : 0, l > 0.1 ? (-cy * fz - sy * fx) : 0, speed);
   const wantFov = scopeFov();
   if (Math.abs(camera.fov - wantFov) > 0.1) { camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 18); camera.updateProjectionMatrix(); }
@@ -744,6 +877,7 @@ function updatePlayer(dt) {
   if (!P.firing) P.fireLatch = false;
   if (G.weapon.bow) bowTick(dt);
   else if (P.firing && !P.fireLatch && G.now >= P.nextShot && !G.reloading && G.state === 'playing') playerShoot();
+  updateTraj();
   const bb = $('bowBar'); if (bb) { const on = G.weapon.bow && P.draw > 0; bb.style.display = on ? 'block' : 'none'; if (on) { bb.firstChild.style.width = (P.draw * 100).toFixed(0) + '%'; bb.classList.toggle('full', P.draw >= 1); } }
   if (G.weapon.bow) { const a = G.ammo.bow, nk = a.mag > 0 && (!G.reloading || G.reloadEnd - G.now < 0.3); VM.models.bow.userData.setDraw(P.draw, nk); }
   // viewmodel
@@ -826,7 +960,7 @@ G.debugCloseup = function (pose = 'idle', ang = 0, dist = 4.6) {
 };
 G.showcaseTick = function (dt) {
   for (const b of G.showcase) { const p = G.showcasePose; b.mesh.rotation.set(0, b.yaw, 0);
-    animateSoldier(b.mesh, dt, { moveX: 0, moveZ: 0, speed: 0, yaw: b.yaw, crouch: p === 'crouch', aim: p === 'aim' || p === 'crouch' || p === 'bow', pitch: 0, reload: p === 'reload' ? 0.3 : -1, bow: p === 'bow', draw: G.showcaseDraw ?? 1 }); }
+    animateSoldier(b.mesh, dt, { moveX: 0, moveZ: 0, speed: 0, yaw: b.yaw, crouch: p === 'crouch', prone: p === 'prone', aim: p === 'aim' || p === 'crouch' || p === 'bow' || p === 'prone', pitch: 0, reload: p === 'reload' ? 0.3 : -1, bow: p === 'bow', draw: G.showcaseDraw ?? 1 }); }
 };
 G.vmTris = () => Object.fromEntries(ORDER.map(k => [k, VM.models[k].userData.tris]));
 G.setVmTeam = (t) => VM.setTeam(t);
@@ -837,7 +971,8 @@ addEventListener('keydown', (e) => {
   P.keys[e.code] = true;
   if (G.state !== 'playing') return;
   if (e.code === 'Space') { P.jumpQ = true; e.preventDefault(); }
-  if (e.code === 'KeyC' || e.code === 'ControlLeft') G.player.crouch = true;
+  if ((e.code === 'KeyC' || e.code === 'ControlLeft') && !e.repeat) setStance(G.player.crouch ? 'stand' : 'crouch');
+  if (e.code === 'KeyZ' && !e.repeat) setStance(G.player.prone ? 'stand' : 'prone');
   if (e.code === 'KeyR') startReload();
   const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(e.code); if (n >= 0 && (!G.owned || G.owned.has(ORDER[n]))) setWeapon(ORDER[n]);
   if (e.code === 'KeyQ') cycleWeapon(1);
@@ -856,7 +991,6 @@ addEventListener('keyup', (e) => {
   if (e.code === 'KeyH' && !e.repeat && G.free && G.state === 'playing') swapLead();
   P.keys[e.code] = false;
   if (e.code === 'Tab') showScoreboard(false);
-  if ((e.code === 'KeyC' || e.code === 'ControlLeft') && G.player) G.player.crouch = false;
 });
 canvas.addEventListener('mousedown', (e) => {
   unlockAudio();
@@ -877,7 +1011,8 @@ function btnDown(btn, el) {
   el?.classList.add('pressed');
   if (btn === 'fire') P.firing = true;
   else if (btn === 'jump') P.jumpQ = true;
-  else if (btn === 'crouch') { G.player.crouch = !G.player.crouch; el.classList.toggle('on', G.player.crouch); }
+  else if (btn === 'crouch') setStance(G.player.crouch ? 'stand' : 'crouch');
+  else if (btn === 'prone') setStance(G.player.prone ? 'stand' : 'prone');
   else if (btn === 'reload') startReload();
   else if (btn === 'switch') cycleWeapon(1);
   else if (btn === 'scope') toggleScope();
@@ -1198,7 +1333,7 @@ function loop(ts) {
     for (const b of G.bots) updateBot(b, dt, G);
     for (const e of G.entities) { if (!e._pp) { e._pp = e.pos.clone(); e.hv = new THREE.Vector3(); } _hvT.subVectors(e.pos, e._pp).divideScalar(Math.max(dt, 1e-3)); _hvT.y = 0; if (_hvT.length() > 10) _hvT.set(0, 0, 0); e.hv.lerp(_hvT, 0.25); e._pp.copy(e.pos); }
   }
-  if ((G.state === 'playing' && !G.paused) || G.state === 'ended') updateArrows(dt, ARROW_H);
+  if ((G.state === 'playing' && !G.paused) || G.state === 'ended') { updateArrows(dt, ARROW_H); updateWindows(dt); }
   // dead bot animation
   for (const b of G.bots) if (!b.alive && b.mesh.visible) {
     animateDeath(b.mesh, G.now - b.deadT);

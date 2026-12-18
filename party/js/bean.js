@@ -1,7 +1,7 @@
 // 派对突击 - original cute "bean critter" characters (chubby capsule body, big eyes, assorted hats).
 // Same API as soldier.js (createSoldier / animateSoldier / animateDeath / resetSoldier ...), simple group animation.
 import * as THREE from 'three';
-import { Builder, M, between } from './soldier.js?v=20261217b';
+import { Builder, M, between } from './soldier.js?v=20261218a';
 
 // 3-step toon ramp shared by every toon material in the game
 let RAMP = null;
@@ -120,6 +120,12 @@ export function createSoldier(skin = 'party', variant) {
   const body = new THREE.Mesh(bodyGeo(color, hat, hatColor), mat); root.add(body);
   const footL = new THREE.Mesh(footGeo(color), mat), footR = new THREE.Mesh(footGeo(color), mat);
   footL.position.set(-0.22, 0.08, 0); footR.position.set(0.22, 0.08, 0); root.add(footL, footR);
+  // prone-only legs (hip -> foot capsules in root space, grown by proneK) so the feet never float detached
+  const legs = [-1, 1].map(s => {
+    const t = between(new THREE.Vector3(0, 0, 0), new THREE.Vector3(s * 0.28, -0.52, 0.14));
+    const B = new Builder(); B.add(new THREE.CapsuleGeometry(0.13, Math.max(0.01, t.len), 3, 8), t.m, mix(color, 0x33402a, 0.45));
+    const m = new THREE.Mesh(B.build(false), mat); m.position.set(s * 0.28, 0.18, 0.2); m.visible = false; root.add(m); return m;
+  });
   const arms = new THREE.Group(); arms.position.set(0, 0.8, 0); root.add(arms);
   const armMesh = new THREE.Mesh(armGeo(color), mat); arms.add(armMesh);
   const muzzle = new THREE.Mesh(flashGeo(), flashMat); muzzle.position.set(0.42, 0.02, -1.07); muzzle.visible = false; arms.add(muzzle);
@@ -127,7 +133,7 @@ export function createSoldier(skin = 'party', variant) {
   const puffs = new THREE.Group(); puffs.visible = false; g.add(puffs);
   for (let i = 0; i < 7; i++) { const p = new THREE.Mesh(puffGeo, puffMat); const a = i / 7 * Math.PI * 2; p.userData.d = new THREE.Vector3(Math.cos(a), 0.6 + Math.random() * 0.8, Math.sin(a)); puffs.add(p); }
   for (const m of [body, footL, footR, armMesh]) m.frustumCulled = true;
-  g.userData = { skin, color, hat, hatColor, root, body, footL, footR, arms, armMesh, muzzle, blob, puffs, mesh: body, phase: Math.random() * 6, moveK: 0, crouchK: 0, aimK: 0, kick: 0, t: Math.random() * 10, pitch: 0, tris: body.geometry.userData.tris };
+  g.userData = { skin, color, hat, hatColor, root, body, footL, footR, legs, arms, armMesh, muzzle, blob, puffs, mesh: body, phase: Math.random() * 6, moveK: 0, crouchK: 0, proneK: 0, aimK: 0, kick: 0, t: Math.random() * 10, pitch: 0, tris: body.geometry.userData.tris };
   return g;
 }
 export function soldierTris(team) { return bodyGeo(BODY_COLORS[0], 'cone', HAT_COLORS[0]).userData.tris; }
@@ -140,7 +146,12 @@ export function animateSoldier(g, dt, o) {
   u.t += dt;
   const ml = Math.hypot(o.moveX, o.moveZ), moving = ml > 0.1;
   u.moveK += ((moving ? 1 : 0) - u.moveK) * Math.min(1, dt * 8);
-  u.crouchK += ((o.crouch ? 1 : 0) - u.crouchK) * Math.min(1, dt * 10);
+  u.crouchK += (((o.crouch && !o.prone) ? 1 : 0) - u.crouchK) * Math.min(1, dt * 10);
+  const proneTgt = o.prone ? 1 : 0;
+  if (u.proneTgt !== proneTgt) { u.proneTgt = proneTgt; u.proneAnim = 0; u.proneDir = proneTgt; }
+  const pdt = Math.min(dt, 1 / 15);
+  u.proneAnim = Math.min(1, (u.proneAnim ?? 1) + pdt / 0.55);
+  u.proneK = (u.proneK || 0) + (proneTgt - (u.proneK || 0)) * Math.min(1, pdt * (proneTgt ? 7 : 6));
   u.aimK += ((o.aim ? 1 : 0) - u.aimK) * Math.min(1, dt * (o.aim ? 12 : 4));
   u.kick = Math.max(0, u.kick - dt * 10);
   u.pitch += ((o.aim ? o.pitch : 0) - u.pitch) * Math.min(1, dt * 10);
@@ -149,18 +160,28 @@ export function animateSoldier(g, dt, o) {
   const ph = u.phase, w = Math.sin(ph);
   const breathe = Math.sin(u.t * 2.2) * 0.025 * (1 - mk);
   // waddle: side-to-side rock + hop
-  u.root.rotation.set(o.air === 'fall' ? -1.1 : 0, 0, w * 0.16 * mk + (o.air === 'chute' ? Math.sin(u.t * 2) * 0.08 : 0));
-  u.root.position.set(0, Math.abs(Math.cos(ph)) * 0.07 * mk, o.air === 'fall' ? 0.6 : 0);
+  const pk = u.proneK;
+  // prone (PUBG-style): torso propped up ~35deg, feet trailing back on the ground
+  const tr = Math.sin(Math.PI * (u.proneAnim ?? 1)), trIn = u.proneDir ? tr : 0, trOut = u.proneDir ? 0 : tr;
+  u.root.rotation.set((o.air === 'fall' ? -1.1 : 0) - 1.05 * pk - 0.35 * trIn - 0.18 * trOut, 0, w * 0.16 * mk * (1 - pk) + w * 0.1 * pk * mk + (o.air === 'chute' ? Math.sin(u.t * 2) * 0.08 : 0));
+  u.root.position.set(0, Math.abs(Math.cos(ph)) * 0.07 * mk * (1 - pk) + 0.06 * pk + 0.15 * trIn + 0.07 * trOut, (o.air === 'fall' ? 0.6 : 0) + 0.38 * pk);
+  if (u.legs) for (const m of u.legs) { m.visible = pk > 0.03; m.scale.setScalar(Math.max(0.01, pk)); }
   const sy = lerp(1, 0.76, ck) * (1 + breathe), sxz = lerp(1, 1.1, ck) * (1 - breathe * 0.5);
-  u.body.scale.set(sxz, sy, sxz);
-  // feet step forward/back and lift
-  const air = !!o.air;
-  u.footL.position.set(-0.22, 0.08 + Math.max(0, Math.cos(ph)) * 0.09 * mk + (air ? -0.02 : 0), w * 0.2 * mk + (air ? 0.12 : 0));
-  u.footR.position.set(0.22, 0.08 + Math.max(0, -Math.cos(ph)) * 0.09 * mk + (air ? -0.02 : 0), -w * 0.2 * mk + (air ? 0.12 : 0));
-  // arms + blaster: lowered <-> aimed, recoil, reload tilt
+  u.body.scale.set(sxz * (1 - 0.14 * pk), sy * (1 + 0.22 * pk), sxz * (1 + 0.05 * pk));
+  if (u.blob) { u.blob.scale.set(1 - 0.1 * pk, 1, 1 + 0.9 * pk); u.blob.position.z = -0.05 * pk; }
+  // feet: standing step; prone = legs spread straight back, toes pointing back, crawl kicks alternate
+  const air = !!o.air, kickL = Math.max(0, w) * pk * mk, kickR = Math.max(0, -w) * pk * mk;
+  u.footL.position.set(-0.22 - 0.22 * pk, lerp(0.08 + Math.max(0, Math.cos(ph)) * 0.09 * mk + (air ? -0.02 : 0), -0.34 + kickL * 0.2, pk),
+    lerp(w * 0.2 * mk + (air ? 0.12 : 0), 0.34 + kickL * 0.12, pk));
+  u.footR.position.set(0.22 + 0.22 * pk, lerp(0.08 + Math.max(0, -Math.cos(ph)) * 0.09 * mk + (air ? -0.02 : 0), -0.34 + kickR * 0.2, pk),
+    lerp(-w * 0.2 * mk + (air ? 0.12 : 0), 0.34 + kickR * 0.12, pk));
+  u.footL.rotation.set(-0.55 * pk, 0.3 * pk, 0); u.footR.rotation.set(-0.55 * pk, -0.3 * pk, 0);
+  u.footL.scale.set(1 + 0.15 * pk, 1 + 0.15 * pk, 1 + 0.45 * pk); u.footR.scale.set(1 + 0.15 * pk, 1 + 0.15 * pk, 1 + 0.45 * pk);
+  // arms + blaster: lowered <-> aimed, recoil, reload tilt; prone counter-rotates so the gun
+  // stays level and forward with elbows planted, and sways opposite the leg kicks while crawling
   const rl = o.reload >= 0 ? Math.sin(Math.PI * o.reload) : 0;
-  u.arms.position.set(0, lerp(0.8, 0.66, ck) + Math.abs(Math.cos(ph)) * 0.03 * mk, u.kick * 0.06);
-  u.arms.rotation.set(air ? (o.air === 'chute' ? 1.9 : 0.4) : lerp(-0.55, u.pitch, ak) + u.kick * 0.18 - rl * 0.5, lerp(0.25, 0, ak), rl * 0.7);
+  u.arms.position.set(w * 0.07 * pk * mk, lerp(lerp(0.8, 0.66, ck) + Math.abs(Math.cos(ph)) * 0.03 * mk, 1.15, pk), u.kick * 0.06 + 0.05 * pk);
+  u.arms.rotation.set(air ? (o.air === 'chute' ? 1.9 : 0.4) : lerp(-0.55, u.pitch, ak) + u.kick * 0.18 - rl * 0.5 + 1.25 * pk, lerp(0.25, 0, ak) * (1 - pk), rl * 0.7 + w * 0.14 * pk * mk);
 }
 export function soldierFired(g) { g.userData.kick = 1; }
 

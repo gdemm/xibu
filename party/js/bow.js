@@ -1,19 +1,19 @@
 // 弓箭: procedural low-poly bow (original, no external asset), first-person viewmodel, arrow projectiles with gravity drop,
 // travel time and arrows that stick where they land. Frame convention for the bow: grip at origin, +Z = shooting direction, +Y = up.
 import * as THREE from 'three';
-import { Builder, M, between } from './soldier.js?v=20261217b';
-import { critterMaterial } from './bean.js?v=20261217b';
+import { Builder, M, between } from './soldier.js?v=20261218a';
+import { critterMaterial } from './bean.js?v=20261218a';
 
-export const ARROW_G = 9.0;                   // m/s² gravity on arrows
-export const arrowSpeed = (k) => 25 + 50 * k;  // charge 0..1 -> m/s
-export const arrowDmg = (k) => 35 + 35 * k;    // body damage, headshot x2
+export const ARROW_G = 6.5;                   // m/s² gravity on arrows
+export const arrowSpeed = (k) => 38 + 52 * k;  // charge 0..1 -> m/s
+export const arrowDmg = (k) => 45 + 40 * k;    // body damage, headshot x2
 
 const WOOD = 0x9b5a2a, WOOD2 = 0x7a4420, WRAP = 0x3b2a20, TIP = 0xffd166, SHAFT = 0xe9d8b4, HEAD = 0xb8c2cc, FLETCH = 0xff4d6d;
 const LIMB_H = 0.55, TIP_BACK = 0.16, BRACE = 0.05, DRAW_LEN = 0.42, ARROW_LEN = 0.72;
 
 function limbPoints() {
   const pts = [];
-  for (let i = 0; i <= 12; i++) { const y = -LIMB_H + (2 * LIMB_H * i) / 12, t = Math.abs(y) / LIMB_H; pts.push(new THREE.Vector3(0, y, -TIP_BACK * t * t + (t > 0.85 ? (t - 0.85) * 0.25 : 0))); }
+  for (let i = 0; i <= 12; i++) { const y = -LIMB_H + (2 * LIMB_H * i) / 12, t = Math.abs(y) / LIMB_H; pts.push(new THREE.Vector3(0, y, TIP_BACK * t * t + (t > 0.85 ? (t - 0.85) * 0.25 : 0))); }
   return pts;
 }
 // bow body (limbs + grip + tips), merged and vertex-coloured; string is separate (it moves)
@@ -24,7 +24,7 @@ export function bowGeometry(th = 1) {
   B.add(new THREE.TubeGeometry(curve, 24, 0.017 * th, 6, false), new THREE.Matrix4(), WOOD);
   B.add(new THREE.CylinderGeometry(0.026 * th, 0.026 * th, 0.16, 8), M(0, 0, 0.004), WRAP);   // grip wrap
   B.add(new THREE.BoxGeometry(0.03 * th, 0.05, 0.05), M(0, 0.1, 0.01), WOOD2);                 // arrow shelf
-  for (const s of [-1, 1]) B.add(new THREE.SphereGeometry(0.026 * th, 8, 6), M(0, s * LIMB_H, -TIP_BACK + 0.04), TIP);
+  for (const s of [-1, 1]) B.add(new THREE.SphereGeometry(0.026 * th, 8, 6), M(0, s * LIMB_H, TIP_BACK + 0.04), TIP);
   return B.build(false);
 }
 export function arrowGeometry() {
@@ -49,9 +49,9 @@ export function makeBow(scale = 1, th = 1) {
   const str = new THREE.Line(sg, stringMat); str.frustumCulled = false; g.add(str);
   const arrow = new THREE.Mesh(arrowGeo(), critterMaterial()); g.add(arrow);
   g.scale.setScalar(scale);
-  const tipZ = -TIP_BACK + 0.04;
+  const tipZ = TIP_BACK + 0.04;   // tips forward of grip; string rests behind grip (brace)
   g.userData.setDraw = (k) => {
-    const nz = tipZ - BRACE - DRAW_LEN * k, p = sg.attributes.position.array;
+    const nz = -BRACE - DRAW_LEN * k, p = sg.attributes.position.array;
     p[0] = 0; p[1] = LIMB_H; p[2] = tipZ; p[3] = 0; p[4] = 0.1; p[5] = nz; p[6] = 0; p[7] = -LIMB_H; p[8] = tipZ;
     sg.attributes.position.needsUpdate = true;
     arrow.position.set(0.02, 0.1, nz);
@@ -60,7 +60,7 @@ export function makeBow(scale = 1, th = 1) {
   // third person: pull the nock from rest toward a bow-local point t (the drawing hand) by k; the arrow aims through the shelf
   const _n = new THREE.Vector3(), _sh = new THREE.Vector3(0.02, 0.1, 0.03), _z = new THREE.Vector3(0, 0, 1), _a = new THREE.Vector3();
   g.userData.setDrawTo = (k, t) => {
-    _n.set(0, 0.1, tipZ - BRACE).lerp(t, k);
+    _n.set(0, 0.1, -BRACE).lerp(t, k);
     const p = sg.attributes.position.array;
     p[0] = 0; p[1] = LIMB_H; p[2] = tipZ; p[3] = _n.x; p[4] = _n.y; p[5] = _n.z; p[6] = 0; p[7] = -LIMB_H; p[8] = tipZ;
     sg.attributes.position.needsUpdate = true;
@@ -132,7 +132,7 @@ export function updateArrows(dt, H) {
         a.pos.addScaledVector(_d, r.d);
         a.state = 2; a.t = 0;
         if (r.ent) { a.ent = r.ent; a.off = a.pos.clone().sub(r.ent.pos); a.life = 3; H.hit(r.ent, r.head, a.dmg, a.shooter, a.pos); }
-        else { a.life = 6; H.miss(a.pos, a.shooter); }
+        else { a.life = 6; H.miss(a.pos, a.shooter, a.dmg); }
         a.pos.addScaledVector(_d, 0.12);    // bury the head a little
         a.m.position.copy(a.pos); a.m.lookAt(_l.copy(a.pos).add(_d)); a.m.position.addScaledVector(_d, -ARROW_LEN);
         continue;
