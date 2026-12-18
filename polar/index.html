@@ -38,9 +38,9 @@
  background:radial-gradient(circle at 50% 35%,#1d3a4c,#06121a);box-shadow:0 0 0 2px #000a,0 2px 8px #000c;color:#f0e6d2;font-size:12px;font-weight:800;cursor:pointer;padding:0}
 #sys button:active{transform:scale(.92);border-color:#f0e6d2}
 #sys #closeB{background:radial-gradient(circle at 50% 35%,#a83232,#5c1010)}
-#fpsBox{top:calc(env(safe-area-inset-top) + 54px);right:calc(env(safe-area-inset-right) + 40px);display:none;font:700 11px/1.5 ui-monospace,monospace;color:#bfe8ff;text-shadow:0 1px 3px #000;text-align:right;z-index:8}
+#fpsBox{top:calc(env(safe-area-inset-top) + 168px);right:calc(env(safe-area-inset-right) + 4px);display:none;font:700 9px/1.4 ui-monospace,monospace;color:#bfe8ff;opacity:.75;text-shadow:0 1px 2px #000;text-align:right;z-index:8;pointer-events:none}
 /* 击杀播报照搬 hx #qhFeed：左列 left8 top150，行高26，蓝/红渐变，只头像+✕ */
-#killfeed{left:calc(8px + env(safe-area-inset-left));top:calc(150px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:3px;z-index:30}
+#killfeed{left:calc(8px + env(safe-area-inset-left));top:calc(146px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:3px;z-index:30}
 .kf{align-self:flex-start;display:flex;align-items:center;gap:3px;height:26px;padding:1px 3px;border-radius:3px;transition:opacity .5s}
 .kf.a{background:linear-gradient(90deg,#1b4a78e6,#1b4a7866)}
 .kf.e{background:linear-gradient(90deg,#7a1f22e6,#7a1f2266)}
@@ -90,7 +90,7 @@
  background:radial-gradient(circle at 40% 35%,#3a5a2a,#14280f);color:#ffe9a3;font-size:16px;font-weight:900;
  display:none;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 12px #f0c64e88;animation:upPulse 1s infinite alternate}
 @keyframes upPulse{from{transform:scale(1)}to{transform:scale(1.14)}}
-#recallB{left:calc(78px + env(safe-area-inset-left));bottom:calc(178px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:19px}
+#recallB{left:calc(146px + env(safe-area-inset-left));bottom:calc(178px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:19px}
 #shopPanel,#boardPanel{position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);display:none;
  width:min(680px,94vw);max-height:88vh;overflow:auto;padding:16px 18px;
  background:linear-gradient(180deg,rgba(10,20,40,.97),rgba(1,10,19,.97));border:1px solid var(--gold2);
@@ -139,10 +139,10 @@
 #lhB{right:calc(114px + env(safe-area-inset-right));bottom:calc(2px + env(safe-area-inset-bottom))}
 #twB{right:calc(4px + env(safe-area-inset-right));bottom:calc(114px + env(safe-area-inset-bottom))}
 /* ===== 摇杆：hx .joy/.knob ===== */
-#joy{position:fixed;z-index:6;left:calc(30px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(10,25,35,.35);
- border:2px solid rgba(200,170,110,.5);display:none;pointer-events:auto;touch-action:none}
+#joy{position:fixed;z-index:6;left:calc(30px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:rgba(10,25,35,.18);
+ border:1.5px solid rgba(200,170,110,.35);display:none;pointer-events:auto;touch-action:none}
 @media (pointer:coarse){#joy{display:block}}
-#joy i{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(200,170,110,.75);pointer-events:none}
+#joy i{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:rgba(200,170,110,.55);pointer-events:none}
 /* ===== 设置 ===== */
 #setPanel{position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 38px);display:none;width:228px;
  background:linear-gradient(180deg,#0a1428f2,#010a13f2);border:1px solid var(--gold2);box-shadow:0 0 0 1px #010a13,0 8px 26px #000c;padding:12px 14px}
@@ -279,13 +279,13 @@
 #undoShopB:disabled{opacity:.4;cursor:default}
 #goldChip.pulse{animation:goldPulse .7s infinite alternate;border-color:#ffe9a3}
 @keyframes goldPulse{from{box-shadow:0 0 2px #c89b3c}to{box-shadow:0 0 14px #ffd76f}}
-#invHud{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));display:none;gap:4px;pointer-events:auto}
-#invHud .invSlot{width:38px;height:38px;font-size:18px;background:rgba(10,20,40,.85)}
+#invHud{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(4px + env(safe-area-inset-bottom));display:none;gap:3px;pointer-events:auto}
+#invHud .invSlot{width:26px;height:26px;font-size:14px;border:1px solid #785a28;border-radius:3px;background:#06121acc;color:#f0e6d2;padding:0;cursor:pointer}
 #invHud .invSlot small{position:absolute;right:2px;bottom:0;font-size:9px;color:#cdbe91}
 #invHud .invSlot{position:relative}
 #targetChip{position:fixed;z-index:6;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:4px 12px;background:rgba(10,20,40,.88);border:1px solid #be1e37;color:#f0e6d2;font-size:12px;font-weight:800;pointer-events:none}
 #targetChip .tbar{width:110px;height:8px;background:#000a;border:1px solid #000}.tbar i{display:block;height:100%;background:linear-gradient(#ff8a6a,#c22)}
-#pingB{left:calc(8px + env(safe-area-inset-left));bottom:calc(178px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:18px}
+#pingB{left:calc(96px + env(safe-area-inset-left));bottom:calc(178px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:18px}
 #masteryB{right:calc(4px + env(safe-area-inset-right));bottom:calc(166px + env(safe-area-inset-bottom));width:44px;height:44px;font-size:18px}
 #helpPanel,#replayPanel{position:fixed;z-index:14;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(640px,94vw);max-height:88vh;overflow:auto;padding:16px 18px;background:linear-gradient(180deg,rgba(10,20,40,.97),rgba(1,10,19,.97));border:1px solid var(--gold2);box-shadow:0 14px 44px #000d;color:#cdbe91;font-size:13px;line-height:1.9}
 #helpPanel h3,#replayPanel h3{margin:0 0 6px;color:#f0e6d2;letter-spacing:.15em}
@@ -84435,9 +84435,9 @@ function buildMap(){
       const bx=b.x+Math.cos(a)*r*b.rx*.92,bz=b.z+Math.sin(a)*r*b.rz*.92,h=rnd(.9,1.9);
       (Math.random()<.55?bladesA:bladesB).push({x:bx,y:h/2,z:bz,sx:.13,sy:h,sz:.13,
         rx:rnd(-.22,.22),rz:rnd(-.22,.22)});}}
-  inst(SPH(1,14),mat(0x5f8a7c,.92),mounds);
-  inst(CONE(1,1,6),mat(0x2e6a58,.88),bladesA,true);
-  inst(CONE(1,1,6),mat(0xa8c8bc,.9),bladesB,true);
+  for(const im of[inst(SPH(1,14),mat(0x2c4258,.92),mounds),
+    inst(CONE(1,1,6),mat(0x4d7d96,.88),bladesA,true),
+    inst(CONE(1,1,6),mat(0x9fc4d8,.9),bladesB,true)])im.userData.brush=1;
   /* broken pillars + robed statues along the bridge */
   for(const[sx,sd,hgt]of[[-44,1,3.4],[-31,-1,2.2],[-13,1,4.1],[13,-1,2.6],[31,1,3.6],[44,-1,2.4]]){
     const st=new THREE.Group();st.position.set(sx,0,sd*(laneHalf(sx)+.9));const bag=partBag();
@@ -84552,6 +84552,8 @@ async function fetchModelTemplate(name){
   bm.update(.3);gltf.scene.updateMatrixWorld(true);
   const box=new THREE.Box3();
   gltf.scene.traverse(o=>{if(!o.isMesh)return;
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    if(mats.every(m=>m.visible===false))return;
     if(o.isSkinnedMesh){o.computeBoundingBox();
       box.union(o.boundingBox.clone().applyMatrix4(o.matrixWorld));}
     else{o.geometry.computeBoundingBox();
@@ -84668,11 +84670,11 @@ async function loadOriginalMap(onProg){
      ha-brush 贴图 + tint, 不透明 DoubleSide, 不乘顶点色, 无雾 */
   const grassTex=await new THREE.TextureLoader().loadAsync(base+'ha-brush.png');
   grassTex.colorSpace=THREE.SRGBColorSpace;grassTex.flipY=false;
-  grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;
+  grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.anisotropy=8;
   const grassMat=new THREE.MeshBasicMaterial({
     name:'Maps/KitPieces/Howling_Abyss/Base/Materials/Default/Wall_of_Grass',
-    map:grassTex,color:new THREE.Color().fromArray([0.6363622546195984,0.6408178806304932,0.7227283120155334]),
-    opacity:1,transparent:false,side:THREE.DoubleSide,depthWrite:true,
+    map:grassTex,color:new THREE.Color().fromArray([0.30,0.36,0.46]),
+    opacity:.88,transparent:true,side:THREE.DoubleSide,depthWrite:true,
     forceSinglePass:true,fog:false,toneMapped:false,vertexColors:false});
   /* baked lightmaps: emissiveTexture (UV1) -> lightMap x2, like hx original-map.js */
   const lights=await Promise.all(json.materials.map(async m=>{
@@ -84684,7 +84686,7 @@ async function loadOriginalMap(onProg){
     const conv=m=>{
       const assoc=gltf.parser.associations.get(m);
       const lm=assoc&&assoc.materials!==undefined?lights[assoc.materials]:null;
-      if(/Wall_of_Grass/.test(m.name||''))return grassMat;
+      if(/Wall_of_Grass/.test(m.name||'')){const hm=grassMat.clone();hm.visible=false;return hm;}
       const nm=new THREE.MeshBasicMaterial({name:m.name,map:m.map||null,
         color:0xffffff,alphaTest:m.alphaTest||0,
         transparent:!!m.transparent,opacity:m.opacity===undefined?1:m.opacity,
@@ -84696,7 +84698,7 @@ async function loadOriginalMap(onProg){
   const g=new THREE.Group();g.add(gltf.scene);scene.add(g);
   ORIG.mapGroup=g;applyMapAlign();
   /* procedural map: keep only sky/aurora/clouds/snow/brush atmosphere */
-  for(const child of procMap.children)if(!child.userData.atmo)child.visible=false;
+  for(const child of procMap.children)if(!child.userData.atmo&&!child.userData.brush)child.visible=false;
   /* brush zones marked only by the original grass walls; no green ground decal */
   sun.castShadow=false; // unlit originals + blob shadows; no shadow-map pass
   scene.background=new THREE.Color(0x24394f);
@@ -85818,8 +85820,8 @@ const P={joy:null,vec:{x:0,y:0},atk:false,keys:{}};
 const joyEl=$('joy');
 addEventListener('pointerdown',()=>initAudio());
 function joyMove(e){const r=joyEl.getBoundingClientRect();
-  let dx=e.clientX-(r.left+70),dy=e.clientY-(r.top+70);
-  const m=Math.hypot(dx,dy),max=50;if(m>max){dx*=max/m;dy*=max/m;}
+  let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  const m=Math.hypot(dx,dy),max=38;if(m>max){dx*=max/m;dy*=max/m;}
   joyEl.firstElementChild.style.transform=`translate(${dx}px,${dy}px)`;
   P.vec={x:dx/max,y:dy/max};}
 joyEl.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();
@@ -86346,10 +86348,9 @@ function drawHud(){
   /* 装备栏 HUD (照 hx player-hud equipment) */
   const invSig=p.items.join(',');
   if($('invHud').dataset.sig!==invSig){$('invHud').dataset.sig=invSig;
-    $('invHud').style.display='flex';
-    $('invHud').innerHTML=[0,1,2,3,4,5].map(i=>{const it=p.items[i]?ITEMS.find(x=>x.id===p.items[i]):null;
-      return it?`<button class="invSlot" data-use="${i}" title="${it.name}${it.id==='potion'?' 点击使用':' 点击开商店'}">${it.ic}<small>${i+1}</small></button>`
-        :'<span class="invSlot empty"></span>';}).join('');
+    $('invHud').style.display=p.items.length?'flex':'none';
+    $('invHud').innerHTML=p.items.map((id,i)=>{const it=ITEMS.find(x=>x.id===id);
+      return it?`<button class="invSlot" data-use="${i}" title="${it.name}${it.id==='potion'?' 点击使用':' 点击开商店'}">${it.ic}<small>${i+1}</small></button>`:'';}).join('');
     $('invHud').querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>useItem(p,+b.dataset.use));}
   /* 目标面板 (照 hx native-target-panel) */
   const tc=$('targetChip');
@@ -86509,7 +86510,7 @@ requestAnimationFrame(frame);
   frameMsEma=frameMsEma*.92+Math.min(rawMs,100)*.08;fpsFrames++;
   if(now-fpsLast>=500){const fps=Math.round(fpsFrames*1000/(now-fpsLast));
     fpsFrames=0;fpsLast=now;
-    if(showFps)$('fpsBox').textContent='FPS '+fps+' · 帧延迟 '+frameMsEma.toFixed(1)+' ms';}
+    if(showFps)$('fpsBox').textContent=fps+' FPS · '+Math.round(frameMsEma)+'ms';}
   if(!G.paused&&!G.over&&!ORIG.loading)step(dt);
   const p=G.player,portrait=innerWidth<innerHeight;
   /* 观战: 阵亡时镜头跟随存活队友 (照 hx spectating) */
