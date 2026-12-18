@@ -1,0 +1,6 @@
+/*
+  X-Robots-Tag: noindex, nofollow
+/assets/*
+  Cache-Control: public, max-age=2592000
+/cannon/*
+  Cache-Control: public, max-age=2592000
