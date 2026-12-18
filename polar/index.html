@@ -1,42 +1,114 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b1e33"><title>极地大乱斗 · 冰桥单线</title>
+<meta name="theme-color" content="#0b1e33"><title>极地大乱斗 · 嚎哭深渊</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0a141f;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;touch-action:none;user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;z-index:5;pointer-events:none}
-#top{top:0;left:42%;right:0;background:linear-gradient(180deg,rgba(6,32,38,.92),rgba(6,32,38,.78));border-bottom:1px solid rgba(201,162,77,.5);padding:calc(env(safe-area-inset-top) + 7px) 120px 8px 18px;font-weight:800;font-size:16px;color:#e8d9a8;white-space:nowrap;text-align:center}
-#top .b,#top .r{color:#f2e3ae}#top .vs{color:#c9a24d;font-style:italic;margin:0 4px}#top small{opacity:.9;font-weight:700;margin:0 14px;color:#e8d9a8}
-#feed{top:52px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .3s;white-space:nowrap}
-#map{top:calc(env(safe-area-inset-top) + 8px);left:8px;width:132px;height:132px;background:#05090f;border:2px solid rgba(201,162,77,.75);border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.55)}
-#sys{top:calc(env(safe-area-inset-top) + 6px);right:8px;display:flex;gap:6px;pointer-events:auto}
-#sys button{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(201,162,77,.8);background:rgba(10,24,32,.72);color:#e8d9a8;font-size:16px;font-weight:800;cursor:pointer}
-#sys #closeB{background:rgba(200,30,30,.85)}
-#me{left:10px;top:calc(env(safe-area-inset-top) + 148px);width:168px;background:rgba(8,20,30,.62);border:1px solid rgba(201,162,77,.55);border-radius:6px;padding:7px 10px}
-#me .nm{font-weight:900;font-size:14px}#me .nm span{color:#ffd76f}
-.bar{height:11px;border-radius:2px;background:rgba(0,0,0,.55);border:1px solid rgba(201,162,77,.6);overflow:hidden;margin-top:5px}
-.bar i{display:block;height:100%;border-radius:6px;transition:width .15s}
-#hpF{background:repeating-linear-gradient(90deg,#4fe05a 0 14px,#35b846 14px 16px)}#mpF{background:linear-gradient(90deg,#3fa9f5,#7ee0ff);height:100%}
-.bar.mp{height:7px}.bar.xp{height:5px}.bar.xp i{background:#c792ff}
-#me .st{font-size:11px;opacity:.85;margin-top:4px}
-#btns{right:14px;bottom:calc(env(safe-area-inset-bottom) + 16px);width:230px;height:210px;pointer-events:auto}
-.ab{position:absolute;border-radius:50%;border:2px solid rgba(201,162,77,.9);color:#f2e3ae;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 0 18px rgba(0,0,0,.45);overflow:hidden;text-shadow:0 1px 3px #000}
-.ab:active{transform:scale(.93)}
-#atkB{right:0;bottom:8px;width:96px;height:96px;font-size:30px;background:radial-gradient(circle at 38% 32%,#2a4258,#101f2e 72%)}
-.sk{width:62px;height:62px;font-size:12px}
-#sk1{right:104px;bottom:2px;background:radial-gradient(circle at 38% 30%,#3d6a8a,#12283e 74%)}
-#sk2{right:88px;bottom:82px;background:radial-gradient(circle at 38% 30%,#2e7a6a,#0f2c2a 74%)}
-#sk3{right:14px;bottom:122px;width:70px;height:70px;background:radial-gradient(circle at 38% 30%,#6a4a9a,#241238 74%)}
-.ab .cd{position:absolute;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;font-size:19px}
-.ab .key{position:absolute;top:3px;left:0;right:0;font-size:9px;opacity:.85}
-#joy{position:fixed;z-index:6;width:150px;height:150px;border-radius:50%;border:2px solid rgba(201,162,77,.65);background:rgba(10,22,34,.22);display:none;pointer-events:none}
+:root{--gold:#c8aa6e;--gold2:#785a28;--panel:linear-gradient(180deg,rgba(9,20,26,.94),rgba(5,13,18,.92));--blue:#2f9dff;--red:#ff5a3c}
+.port{background-image:url(assets/ui/portraits_sq.webp);background-size:900% 100%;background-repeat:no-repeat;background-color:#102234}
+.skic{background-image:url(assets/ui/icons.webp);background-size:400% 1000%;background-repeat:no-repeat;background-color:#101820}
+/* ===== 顶部中央比分条（原版） ===== */
+#top{top:0;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;background:var(--panel);
+ border:1px solid var(--gold2);border-top:0;box-shadow:0 4px 18px rgba(0,0,0,.6),inset 0 0 0 1px rgba(200,170,110,.25);
+ clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%);padding:5px 22px 6px;gap:10px}
+.team{display:flex;gap:3px;align-items:center}
+.tp{position:relative;width:34px;height:34px;border:1.5px solid var(--blue);box-shadow:0 0 0 1px #000,inset 0 0 8px rgba(0,0,0,.4)}
+.team.r .tp{border-color:var(--red)}
+.tp.dead{filter:grayscale(1) brightness(.45)}
+.tp .lv{position:absolute;left:0;bottom:0;background:rgba(0,0,0,.78);color:#f0e6d2;font-size:9px;font-weight:800;padding:0 3px;line-height:1.5}
+.tp .rs{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 4px #000}
+.tp.dead .rs{display:flex}
+.tp .hpmini{position:absolute;left:0;right:0;top:-4px;height:3px;background:rgba(0,0,0,.7)}
+.tp .hpmini i{display:block;height:100%;background:#3fe05a}
+.team.r .hpmini i{background:#ff6a4d}
+#mid{text-align:center;min-width:118px}
+#scoreLine{font-size:21px;font-weight:900;line-height:1.05;color:#f0e6d2;text-shadow:0 2px 5px #000}
+#scoreLine .b{color:#7ac8ff}#scoreLine .r{color:#ff8a70}#scoreLine .vs{font-size:12px;color:var(--gold);margin:0 6px;font-style:italic}
+#subLine{font-size:11px;font-weight:700;color:#cdbb8a;white-space:nowrap}
+#subLine b{color:#f0e6d2}
+/* ===== 右上：系统键 / FPS / 击杀播报 ===== */
+#sys{top:calc(env(safe-area-inset-top) + 6px);right:8px;display:flex;gap:6px;pointer-events:auto;z-index:8}
+#sys button{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(200,170,110,.85);background:rgba(8,18,24,.8);color:#e8d9a8;font-size:15px;font-weight:800;cursor:pointer}
+#sys #closeB{background:rgba(200,30,30,.88);color:#fff}
+#fpsBox{top:calc(env(safe-area-inset-top) + 46px);right:10px;display:none;font:700 11px/1.5 ui-monospace,monospace;color:#bfe8ff;text-shadow:0 1px 3px #000;text-align:right;z-index:8}
+#killfeed{top:calc(env(safe-area-inset-top) + 66px);right:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:7}
+.kf{display:flex;align-items:center;gap:5px;background:linear-gradient(90deg,transparent,rgba(5,13,18,.88) 22%);border-right:2px solid var(--gold2);
+ padding:3px 7px 3px 16px;font-size:12px;font-weight:800;transition:opacity .6s;text-shadow:0 1px 3px #000}
+.kf.out{opacity:0}
+.kf .port{display:block;flex:none;width:26px;height:26px;border:1.5px solid var(--blue);box-shadow:0 0 0 1px #000}
+.kf .port.r{border-color:var(--red)}
+.kf .sw{color:#f0e6d2}
+#feed{top:64px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:800;text-shadow:0 1px 5px #000,0 0 14px rgba(80,180,255,.6);opacity:0;transition:opacity .3s;white-space:nowrap;color:#ffe9a3}
+/* ===== 底部中央英雄面板（原版） ===== */
+#me{left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-56%);display:flex;align-items:flex-end;gap:8px;
+ background:var(--panel);border:1px solid var(--gold2);box-shadow:0 6px 22px rgba(0,0,0,.65),inset 0 0 0 1px rgba(200,170,110,.22);
+ padding:7px 12px 7px 8px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 100%,0 100%);pointer-events:none}
+#mePortWrap{position:relative;width:64px;height:64px;flex:none}
+#mePort{width:64px;height:64px;border:2px solid var(--gold);box-shadow:0 0 0 1px #000,inset 0 0 12px rgba(0,0,0,.45)}
+#mePort.dead{filter:grayscale(1) brightness(.5)}
+#meLv{position:absolute;left:-4px;bottom:-4px;min-width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#3a4a52,#0a141c 75%);
+ border:1.5px solid var(--gold);color:#f0e6d2;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+#xpBar{position:absolute;left:0;right:0;bottom:-7px;height:4px;background:rgba(0,0,0,.75);border:1px solid rgba(200,170,110,.5)}
+#xpF{display:block;height:100%;width:0;background:linear-gradient(90deg,#9a5cff,#d0a2ff)}
+#meMain{display:flex;flex-direction:column;gap:4px}
+#meName{font-size:12px;font-weight:900;color:#f0e6d2;letter-spacing:.04em;text-shadow:0 1px 3px #000}
+#meName span{color:#cdbb8a;font-weight:700;font-size:11px}
+.bar{position:relative;width:238px;height:17px;background:#0a0f0c;border:1px solid var(--gold2);box-shadow:inset 0 0 0 1px #000;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;display:block;transition:width .15s}
+#hpF{background:repeating-linear-gradient(90deg,#35c94e 0 23px,#278f3a 23px 25px),linear-gradient(180deg,#5fe878,#2da544)}
+#shF{background:rgba(235,245,255,.85)}
+.bar.mp{height:13px}
+#mpF{background:repeating-linear-gradient(90deg,#2b7fe0 0 23px,#1d5cab 23px 25px),linear-gradient(180deg,#57b0ff,#2268c4)}
+.bar .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;letter-spacing:.03em}
+#skills{display:flex;gap:6px;align-items:flex-end;pointer-events:auto}
+.slot{position:relative;flex:none;padding:0;cursor:pointer;color:#fff;font-family:inherit;
+ border:2px solid var(--gold);box-shadow:0 0 0 1px #000,0 3px 9px rgba(0,0,0,.6),inset 0 0 10px rgba(0,0,0,.35);overflow:visible}
+.slot:active{transform:scale(.94)}
+.slot.qwe{width:58px;height:58px}
+.slot.sum{width:44px;height:44px;border-color:#8a744a;cursor:default}
+.slot .key{position:absolute;left:2px;top:1px;font-size:11px;font-weight:900;color:#f0e6d2;text-shadow:0 1px 3px #000,0 0 4px #000;z-index:3}
+.slot .cost{position:absolute;right:2px;top:1px;font-size:11px;font-weight:900;color:#8fd0ff;text-shadow:0 1px 3px #000,0 0 4px #000;z-index:3}
+.slot .cost.no{color:#ff7a6a}
+.slot .cdmask{position:absolute;inset:0;z-index:2;display:none;background:conic-gradient(from -90deg,rgba(4,8,12,.68) calc(var(--p,0)*360deg),rgba(4,8,12,.12) 0)}
+.slot .cdnum{position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;text-shadow:0 2px 6px #000}
+.slot.nomana{filter:saturate(.35) brightness(.75)}
+.slot .pips{position:absolute;left:0;right:0;bottom:-9px;display:flex;gap:2px;justify-content:center;z-index:3}
+.slot .pips i{width:9px;height:4px;background:#2a343c;border:1px solid rgba(200,170,110,.55)}
+.slot .pips i.on{background:var(--gold)}
+.slot .skname{display:none}
+#meSide{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;color:#cdbb8a;white-space:nowrap;padding-bottom:2px}
+#meSide b{color:#f0e6d2}
+#goldLine{color:#ffd76f}
+/* ===== 右下小地图 + 普攻 ===== */
+#map{right:calc(env(safe-area-inset-right) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);width:138px;height:138px;
+ background:#05090f;border:2px solid var(--gold2);box-shadow:0 0 0 1px #000,0 5px 18px rgba(0,0,0,.6)}
+#atkB{position:fixed;z-index:6;right:calc(env(safe-area-inset-right) + 158px);bottom:calc(env(safe-area-inset-bottom) + 16px);
+ width:92px;height:92px;border-radius:50%;border:2.5px solid var(--gold);cursor:pointer;color:#f0e6d2;font-size:34px;font-weight:900;
+ background:radial-gradient(circle at 38% 30%,#35506a,#0e1e2e 74%);box-shadow:0 5px 16px rgba(0,0,0,.6),inset 0 0 20px rgba(0,0,0,.5);text-shadow:0 2px 5px #000}
+#atkB:active{transform:scale(.93)}
+/* ===== 左下聊天占位 ===== */
+#chat{left:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);width:218px;font-size:11.5px;line-height:1.55;color:#d8e6f2;text-shadow:0 1px 3px #000}
+#chat .ln{background:rgba(4,10,16,.42);padding:1px 7px}
+#chat .sys2{color:#8fd0ff}#chat .ally{color:#7ac8ff;font-weight:800}
+#chatIn{margin-top:3px;background:rgba(4,10,16,.62);border:1px solid rgba(200,170,110,.45);padding:4px 8px;color:#9db4c6}
+/* ===== 设置面板 ===== */
+#setPanel{position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 48px);right:8px;display:none;width:228px;
+ background:var(--panel);border:1px solid var(--gold2);box-shadow:0 8px 26px rgba(0,0,0,.65);padding:12px 14px}
+#setPanel h3{margin:0 0 10px;font-size:14px;color:#f0e6d2;letter-spacing:.1em}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;padding:6px 0}
+.setRow small{display:block;font-size:10.5px;color:#9db4c6;font-weight:600;margin-top:2px}
+.tgl{position:relative;width:46px;height:26px;flex:none;border-radius:999px;border:1.5px solid var(--gold2);background:#16222c;cursor:pointer;padding:0}
+.tgl i{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#7d8b96;transition:all .18s}
+.tgl.on{background:#1d5cab}.tgl.on i{left:22px;background:#cfe9ff}
+#joy{position:fixed;z-index:6;width:150px;height:150px;border-radius:50%;border:2px solid rgba(200,170,110,.65);background:rgba(10,22,34,.22);display:none;pointer-events:none}
 #joy i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d8bd8a,#a8895a)}
-#banner{top:20%;left:0;right:0;text-align:center;font-size:clamp(24px,6vw,44px);font-weight:900;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .3s}
+#banner{top:19%;left:0;right:0;text-align:center;font-size:clamp(24px,6vw,44px);font-weight:900;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .3s}
 #over{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(4,14,28,.62)}
-#over .card{background:rgba(10,32,56,.94);border:1px solid rgba(160,220,255,.55);border-radius:20px;padding:26px 34px;text-align:center;max-width:88vw}
-#over h1{margin:0 0 8px;font-size:34px}#over p{margin:6px 0;opacity:.9}
-#over button{margin:12px 5px 0;padding:11px 26px;border:0;border-radius:999px;background:linear-gradient(180deg,#57c8ff,#1f7fd0);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+#over .card{background:rgba(8,20,28,.95);border:1px solid var(--gold2);padding:26px 34px;text-align:center;max-width:88vw;box-shadow:0 10px 34px rgba(0,0,0,.7)}
+#over h1{margin:0 0 8px;font-size:34px;color:#f0e6d2}#over p{margin:6px 0;opacity:.9}
+#over button{margin:12px 5px 0;padding:11px 26px;border:1px solid var(--gold);background:linear-gradient(180deg,#1e3a4a,#0e2233);color:#f0e6d2;font-size:16px;font-weight:900;cursor:pointer}
 #grade{position:fixed;inset:0;z-index:3;pointer-events:none;
  background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(4,12,24,.52) 100%),
  linear-gradient(180deg,rgba(30,60,90,.14),transparent 26%,transparent 74%,rgba(4,14,28,.34))}
@@ -45,31 +117,62 @@
 #dmg{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 .dmg{position:absolute;transform:translate(-50%,-50%);font-weight:900;color:#fff;
  text-shadow:0 2px 5px rgba(0,0,0,.75),0 0 12px rgba(120,200,255,.5);white-space:nowrap}
-#hint{bottom:calc(env(safe-area-inset-bottom) + 8px);left:50%;transform:translateX(-50%);font-size:11px;opacity:.75;text-shadow:0 1px 3px #000;white-space:nowrap}
 #load{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 38%,#16324e,#081726 72%)}
 #load h1{margin:0;font-size:clamp(26px,6vw,42px);letter-spacing:.14em;color:#e8d9a8;text-shadow:0 3px 16px #000}
 #load .sub{font-size:13px;opacity:.85}
-#loadBar{width:min(420px,78vw);height:14px;border:1.5px solid rgba(201,162,77,.8);border-radius:8px;background:rgba(0,0,0,.5);overflow:hidden}
+#loadBar{width:min(420px,78vw);height:14px;border:1.5px solid rgba(200,170,110,.8);border-radius:8px;background:rgba(0,0,0,.5);overflow:hidden}
 #loadBar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#3fa9f5,#9fe8ff);transition:width .25s}
 #loadTxt{font-size:13px;font-weight:700;color:#cfe6f5;text-shadow:0 1px 4px #000}
-@media (max-height:500px){#me{width:190px;padding:6px 9px}#btns{transform:scale(.86);transform-origin:bottom right}#hint{display:none}}
-@media (orientation:portrait){#map{width:104px;height:104px}#top{left:32%;padding-right:112px;font-size:12px}#top small{margin:0 5px}#me{top:calc(env(safe-area-inset-top) + 120px);width:150px}#me .nm{font-size:13px;white-space:nowrap}}
+@media (max-width:980px){
+ .tp{width:27px;height:27px}#mid{min-width:96px}#scoreLine{font-size:17px}
+ #me{transform:translateX(-60%) scale(.82);transform-origin:bottom center}
+ #map{width:112px;height:112px}#atkB{width:80px;height:80px;right:calc(env(safe-area-inset-right) + 130px);font-size:29px}
+ #chat{display:none}}
+@media (max-height:500px){#chat{display:none}.slot .skname{display:none}}
+@media (orientation:portrait){
+ #top{padding:4px 14px 5px;gap:6px}.tp{width:24px;height:24px}#mid{min-width:84px}#scoreLine{font-size:15px}#subLine{font-size:10px}
+ #me{transform:translateX(-50%) scale(.72);transform-origin:bottom center}
+ #map{width:96px;height:96px}#atkB{width:72px;height:72px;right:calc(env(safe-area-inset-right) + 112px);bottom:calc(env(safe-area-inset-bottom) + 118px)}
+ #killfeed{top:calc(env(safe-area-inset-top) + 108px)}}
 </style></head><body>
 <canvas id="c"></canvas><div id="grade"></div><div id="hurt"></div><div id="dmg"></div>
-<div class="hud" id="top"><span class="b" id="kb">0</span><span class="vs">vs</span><span class="r" id="kr">0</span><small>⚔ <span id="kda">0 / 0 / 0</span></small><small>◷ <span id="clock">00:00</span></small></div>
-<canvas class="hud" id="map" width="280" height="280"></canvas>
+<div class="hud" id="top">
+ <div class="team b" id="teamB"></div>
+ <div id="mid"><div id="scoreLine"><span class="b" id="kb">0</span><span class="vs">VS</span><span class="r" id="kr">0</span></div>
+ <div id="subLine">◷ <b id="clock">00:00</b> · 🪙 <b id="goldTop">1400</b></div></div>
+ <div class="team r" id="teamR"></div>
+</div>
 <div class="hud" id="feed"></div><div class="hud" id="banner"></div>
-<div class="hud" id="sys"><button id="landB" title="横屏">⇋</button><button id="fsB" title="全屏">⤢</button><button id="closeB" title="菜单">✕</button></div>
-<div class="hud" id="me"><div class="nm">凛雪 · 冰桥守望者 <span id="lv">Lv.1</span></div>
-<div class="bar"><i id="hpF"></i></div><div class="bar mp"><i id="mpF"></i></div><div class="bar xp"><i id="xpF"></i></div>
-<div class="st" id="stat">击杀 0 · 死亡 0</div></div>
-<div class="hud" id="btns">
-<button class="ab sk" id="sk1"><span class="cd" style="display:none"></span><span class="key">Q</span>雪球</button>
-<button class="ab sk" id="sk2"><span class="cd" style="display:none"></span><span class="key">W</span>冰甲</button>
-<button class="ab sk" id="sk3"><span class="cd" style="display:none"></span><span class="key">E</span>暴风雪</button>
-<button class="ab" id="atkB">⚔</button></div>
+<div class="hud" id="killfeed"></div>
+<div class="hud" id="sys"><button id="setB" title="设置">⚙</button><button id="landB" title="横屏">⇋</button><button id="fsB" title="全屏">⤢</button><button id="closeB" title="菜单">✕</button></div>
+<div class="hud" id="fpsBox">FPS -- · 帧延迟 -- ms</div>
+<div id="setPanel"><h3>设置</h3>
+ <div class="setRow"><div>帧率 / 延迟显示<small>FPS + 帧延迟（单机无网络延迟）</small></div><button class="tgl" id="fpsTgl" aria-label="帧率显示开关"><i></i></button></div>
+</div>
+<div class="hud" id="chat">
+ <div class="ln sys2">[系统] 欢迎来到嚎哭深渊</div>
+ <div class="ln"><span class="ally">[队伍] 拉克丝:</span> 推掉对面主水晶！</div>
+ <div id="chatIn">按回车键聊天…</div>
+</div>
+<div class="hud" id="me">
+ <div id="mePortWrap"><div id="mePort" class="port"></div><div id="meLv">1</div><div id="xpBar"><i id="xpF"></i></div></div>
+ <div id="meMain">
+  <div id="meName">拉克丝 <span>光辉女郎</span></div>
+  <div class="bar"><i id="hpF"></i><i id="shF"></i><span class="num" id="hpNum">700 / 700</span></div>
+  <div class="bar mp"><i id="mpF"></i><span class="num" id="mpNum">100 / 100</span></div>
+ </div>
+ <div id="skills">
+  <button class="slot qwe skic" id="sk1"><span class="cdmask"></span><span class="cdnum"></span><span class="key">Q</span><span class="cost">26</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="skname"></span></button>
+  <button class="slot qwe skic" id="sk2"><span class="cdmask"></span><span class="cdnum"></span><span class="key">W</span><span class="cost">32</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="skname"></span></button>
+  <button class="slot qwe skic" id="sk3"><span class="cdmask"></span><span class="cdnum"></span><span class="key">E</span><span class="cost">68</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="skname"></span></button>
+  <button class="slot sum skic" id="sum1" title="闪现"><span class="key">D</span></button>
+  <button class="slot sum skic" id="sum2" title="雪球"><span class="key">F</span></button>
+ </div>
+ <div id="meSide"><div>⚔ <b id="kda">0 / 0 / 0</b></div><div id="goldLine">🪙 <b id="goldMe">1400</b></div><div id="stat">Lv.1</div></div>
+</div>
+<canvas class="hud" id="map" width="280" height="280"></canvas>
+<button id="atkB" title="普攻">⚔</button>
 <div id="joy"><i></i></div>
-<div class="hud" id="hint">左半屏拖动移动 · 普攻自动索敌 · Q/W/E 技能 · 推掉熔红水晶获胜</div>
 <div id="load"><h1>极地大乱斗</h1><div class="sub">嚎哭深渊 · 冰桥单线 5v5</div><div id="loadBar"><i></i></div><div id="loadTxt">正在载入…</div></div>
 <div id="over"><div class="card"><h1 id="ovT">胜利</h1><p id="ovP"></p><button id="againB">再来一局</button><button id="contB" style="display:none">继续战斗</button></div></div>
 <script>
@@ -84661,26 +84764,28 @@ function setBar(bar,frac){const{fg,w}=bar.userData,f=clamp(frac,0,1);
 
 /* ---------- heroes (original) ---------- */
 const HEROES=[
- {name:'凛雪',title:'冰桥守望者',col:0x3fa9f5,weapon:'staff',hp:700,ad:68,as:.72,range:5.6,ms:4.6,sk:['霜星雪球','冰甲疾行','极地暴风雪']},
- {name:'沧澜',title:'寒潮枪手',col:0x2aa198,weapon:'blade',hp:680,ad:66,as:.78,range:5.0,ms:4.9,sk:['破冰突刺','潮汐护盾','寒潮席卷']},
- {name:'岩松',title:'雪原壁垒',col:0x5a8a5e,weapon:'shield',hp:920,ad:58,as:.62,range:1.6,ms:4.3,sk:['震地重击','松涛壁垒','雪崩领域']},
- {name:'雾凇',title:'极光射手',col:0x9be37a,weapon:'bow',hp:600,ad:66,as:.85,range:6.2,ms:4.7,sk:['穿云冰箭','雾隐疾步','极光箭雨']},
- {name:'炉火',title:'暖冬锻匠',col:0xff9a3c,weapon:'hammer',hp:820,ad:74,as:.6,range:1.8,ms:4.4,sk:['熔火飞锤','炉心护体','锻炉爆发']},
- {name:'赤狐',title:'雪夜猎手',col:0xff5a3c,weapon:'blade',hp:660,ad:72,as:.82,range:1.7,ms:5.0,sk:['狐火突袭','雪影疾行','赤焰围猎']},
- {name:'寒鸦',title:'暮雪巫者',col:0x7a5fd0,weapon:'staff',hp:610,ad:60,as:.7,range:5.8,ms:4.6,sk:['鸦羽冰锥','暮雪护幕','鸦群风暴']},
- {name:'铁砧',title:'熔炉守卫',col:0xb06a4a,weapon:'shield',hp:940,ad:56,as:.6,range:1.6,ms:4.25,sk:['重锤震荡','铁壁冰封','熔心领域']},
- {name:'雪豹',title:'冰原游侠',col:0xd8d8e8,weapon:'bow',hp:620,ad:68,as:.88,range:6.0,ms:4.85,sk:['豹袭冰箭','雪地潜行','万箭穿心']},
- {name:'极光',title:'天幕歌者',col:0x51ffb0,weapon:'staff',hp:630,ad:64,as:.74,range:5.5,ms:4.65,sk:['极光束','天幕屏障','极昼降临']},
+ {name:'拉克丝',title:'光辉女郎',col:0xffe9a3,weapon:'staff',hp:700,ad:68,as:.72,range:5.6,ms:4.6,kit:'lux',sk:['光之束缚','曲光屏障','透光奇点'],ic:['✧','⛨','☀'],cd:[8,11,10],wDef:1},
+ {name:'伊泽瑞尔',title:'探险家',col:0xffd76f,weapon:'blade',hp:680,ad:66,as:.78,range:5.0,ms:4.9,kit:'ez',sk:['秘术射击','精华跃动','奥术跃迁'],ic:['➶','✦','⇪'],cd:[4.5,9,13]},
+ {name:'盖伦',title:'德玛西亚之力',col:0x7ab8ff,weapon:'shield',hp:920,ad:58,as:.62,range:1.6,ms:4.3,kit:'garen',sk:['致命打击','勇气','审判'],ic:['⚔','⛨','↻'],cd:[7,13,9],wDef:1},
+ {name:'艾希',title:'寒冰射手',col:0x9fe8ff,weapon:'bow',hp:600,ad:66,as:.85,range:6.2,ms:4.7,kit:'ashe',sk:['万箭齐发','鹰击长空','魔法水晶箭'],ic:['❄','🦅','➹'],cd:[7,18,42]},
+ {name:'瑟提',title:'腕豪',col:0xff9a3c,weapon:'hammer',hp:820,ad:74,as:.6,range:1.8,ms:4.4,kit:'sett',sk:['屈人之威','蓄意轰拳','叹为观止'],ic:['👊','💥','🤼'],cd:[7,13,40]},
+ {name:'阿狸',title:'九尾妖狐',col:0xff8ac2,weapon:'blade',hp:660,ad:72,as:.82,range:5.2,ms:5.0,kit:'ahri',sk:['欺诈宝珠','妖异狐火','魅惑妖术'],ic:['🔮','🦊','💗'],cd:[6,8,11]},
+ {name:'提莫',title:'迅捷斥候',col:0x9be37a,weapon:'staff',hp:610,ad:60,as:.7,range:5.0,ms:4.6,kit:'teemo',sk:['致盲吹箭','小莫快跑','种蘑菇'],ic:['🎯','💨','🍄'],cd:[7,12,16],wDef:1},
+ {name:'铁砧',title:'熔炉守卫',col:0xb06a4a,weapon:'shield',hp:940,ad:56,as:.6,range:1.6,ms:4.25,kit:'garen',sk:['致命打击','勇气','审判'],ic:['⚔','⛨','↻'],cd:[7,13,9],wDef:1},
+ {name:'金克丝',title:'暴走萝莉',col:0x51c8ff,weapon:'bow',hp:620,ad:68,as:.88,range:6.0,ms:4.85,kit:'jinx',sk:['嚼火者手雷','震荡电磁波','超究极死神飞弹'],ic:['🦈','⚡','🚀'],cd:[11,7,45]},
+ {name:'亚索',title:'疾风剑豪',col:0xd8e8ff,weapon:'blade',hp:630,ad:64,as:.74,range:1.7,ms:4.85,kit:'yasuo',sk:['斩钢闪','风之障壁','踏前斩'],ic:['🗡','🌪','💨'],cd:[3.5,16,5]},
 ];
 const MINION={melee:{hp:520,ad:13,as:1.2,range:1.15,radius:.42,xp:38},
  caster:{hp:330,ad:25,as:.68,range:4.6,radius:.38,xp:30},
  siege:{hp:1050,ad:46,as:.9,range:3.2,radius:.66,xp:85}};
 const WAVE_EVERY=26,TOWER={range:7.6,ad:155,as:.85},FOUNTAIN_X=52.5;
-const SK_CD=[5.5,10,42],SK_COST=[26,32,68];
+const SK_COST=[26,32,68];
+const SPR={'阿狸':0,'艾希':1,'伊泽瑞尔':2,'盖伦':3,'铁砧':3,'金克丝':4,'拉克丝':5,'瑟提':6,'提莫':7,'亚索':8};
+const portPos=h=>(SPR[h.name]??5)*12.5+'% 0';
 
 /* ---------- state ---------- */
 const G={t:0,heroes:[],minions:[],structs:[],proj:[],shots:[],zones:[],fx:[],kills:[0,0],
- nextWave:2.5,wave:0,spawnQ:[],player:null,over:false,paused:false,relics:[],pending:[],focus:[null,null],focusT:0};
+ nextWave:2.5,wave:0,spawnQ:[],player:null,over:false,paused:false,relics:[],pending:[],traps:[],walls:[],auras:[],focus:[null,null],focusT:0};
 window.__polar={G,THREE,scene,camera,renderer,BRUSH,inBrush,ORIG,applyMapAlign,procMap};
 const targetable=e=>e.alive&&(!e.isStruct||!e.prev||!e.prev.alive);
 function*enemiesOf(team){
@@ -84742,17 +84847,25 @@ function initAudio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioCo
   if(AC.state==='suspended')AC.resume();}catch(_){}}
 let feedT=0;
 function feed(msg){const f=$('feed');f.textContent=msg;f.style.opacity=1;feedT=2.6;}
+function killFeed(src,t){
+  const d=document.createElement('div');d.className='kf';
+  const port=(h,cls)=>`<span class="port ${cls}" style="background-position:${portPos(h)}"></span>`;
+  d.innerHTML=(src?port(src,src.team?'r':'')+'<span>'+src.name+'</span>':'')+
+    '<span class="sw">⚔</span>'+port(t,t.team?'r':'')+'<span>'+t.name+'</span>';
+  const box=$('killfeed');box.prepend(d);
+  setTimeout(()=>d.classList.add('out'),3800);setTimeout(()=>d.remove(),4500);
+  while(box.children.length>5)box.lastChild.remove();}
 function banner(msg){const b=$('banner');b.textContent=msg;b.style.opacity=1;
   clearTimeout(banner._t);banner._t=setTimeout(()=>b.style.opacity=0,1900);}
 
 /* ---------- spawning ---------- */
 function makeStructs(){
   for(const team of[0,1]){const s=team?1:-1;let prev=null;
-    for(const[kind,x,hp,r]of[['tower',19,3200,1.5],['tower',30,3200,1.5],['crystal',37.5,2600,1.9],['nexus',45,4200,2.9]]){
+    for(const[kind,x,hp,r,colR]of[['tower',19,3200,1.5,1.8],['tower',30,3200,1.5,1.8],['crystal',37.5,2600,1.9,2.2],['nexus',45,4200,2.9,3.35]]){
       const made=ORIG.ready?origForStruct(kind,team):null;
       const grp=made?made.grp:structMesh(kind,team);grp.position.set(s*x,0,0);scene.add(grp);
       const bar=makeBar(kind==='nexus'?3.4:2.6,team);bar.position.set(s*x,kind==='tower'?7.5:kind==='nexus'?8.3:6.4,0);scene.add(bar);
-      const e={kind,team,x:s*x,z:0,hp,maxHp:hp,radius:r,alive:true,grp,bar,prev,atkCd:0,target:null,isStruct:true,flash:0,orb:grp.userData.orb,orbY:grp.userData.orbY,orbit:grp.userData.orbit,ramp:0,rampT:null,anim:made?made.anim:null,base:1};
+      const e={kind,team,x:s*x,z:0,hp,maxHp:hp,radius:r,colR,alive:true,grp,bar,prev,atkCd:0,target:null,isStruct:true,flash:0,orb:grp.userData.orb,orbY:grp.userData.orbY,orbit:grp.userData.orbit,ramp:0,rampT:null,anim:made?made.anim:null,base:1};
       if(made){bar.position.y=kind==='tower'?5.6:kind==='nexus'?3.95:3.45;playAnim(e,'idle',0);}
       G.structs.push(e);prev=e;}}}
 function spawnHero(def,team,slot,isPlayer){
@@ -84762,7 +84875,7 @@ function spawnHero(def,team,slot,isPlayer){
   const e={kind:'hero',def,name:def.name,team,slot,isPlayer,grp,bar,x:0,z:0,yaw:0,
     hp:def.hp,maxHp:def.hp,mp:100,maxMp:100,ad:def.ad,as:def.as,range:def.range,ms:def.ms,
     radius:.55,alive:true,respawnT:0,atkCd:0,windT:0,pend:null,target:null,moving:false,
-    level:1,xp:0,k:0,d:0,cd:[0,0,0],shield:0,shieldT:0,slowT:0,slow:0,hasteT:0,stunT:0,
+    level:1,xp:0,k:0,d:0,cs:0,gold:1400,cd:[0,0,0],shield:0,shieldT:0,slowT:0,slow:0,hasteT:0,stunT:0,rootT:0,blindT:0,silenceT:0,charmT:0,charmSrc:null,emp:0,empN:0,qStack:0,dashMark:null,
     laneZ:(slot-2)*1.7,think:rnd(0,.25),skT:rnd(.4,1.2),retreat:false,flash:0,walkPh:rnd(0,6),castT:0,base:made?1:1.12,vx:0,vz:0,streak:0,anim:made?made.anim:null,animSerial:0,deathT:0};
   placeAtFountain(e);G.heroes.push(e);return e;}
 function placeAtFountain(e){
@@ -84830,7 +84943,8 @@ function kill(t,src){
   if(t.kind==='hero'){
     t.bar.visible=false;t.respawnT=6+Math.min(11,G.t/55)+t.level*.6;t.d++;
     if(t.anim){t.deathT=2.4;playAnim(t,'death',++t.animSerial);}else t.grp.visible=false;
-    if(src&&src.kind==='hero'){src.k++;G.kills[src.team]++;src.streak=(src.streak||0)+1;
+    killFeed(src&&src.kind==='hero'?src:null,t);
+    if(src&&src.kind==='hero'){src.k++;G.kills[src.team]++;src.streak=(src.streak||0)+1;src.gold+=300;
       gainXp(src,85+t.level*12);
       if(t.streak>=3){gainXp(src,90+t.streak*25);feed('终结! '+src.name+' 击杀 '+t.name);}
       else feed(src.name+' 击杀 '+t.name);
@@ -84845,7 +84959,7 @@ function kill(t,src){
     if(t.anim&&t.anim.actions.has('death')){t.deathT=1.15;playAnim(t,'death',++t.animSerial);}
     else t.grp.visible=false;
     for(const h of G.heroes)if(h.alive&&h.team!==t.team&&dist2(h,t)<110)gainXp(h,t.xp/2);
-    if(src&&src.kind==='hero')gainXp(src,t.xp/2);
+    if(src&&src.kind==='hero'){gainXp(src,t.xp/2);src.gold+=20;src.cs++;}
   }else{
     if(t.anim&&t.anim.actions.has('death')){
       t.grp.children.forEach(c=>{if(c!==t.grp.userData.modelRoot)c.visible=false;});
@@ -84856,7 +84970,7 @@ function kill(t,src){
     t.bar.visible=false;
     const nm={tower:'防御塔',crystal:'水晶',nexus:'主水晶'}[t.kind];
     banner((t.team===0?'我方':'敌方')+nm+'被摧毁');
-    if(src&&src.kind==='hero')gainXp(src,220);
+    if(src&&src.kind==='hero'){gainXp(src,220);src.gold+=150;}
     if(t.kind==='nexus')endGame(1-t.team);
   }}
 function homing(src,t,dmg,col,sp=15,r=.2,crit){
@@ -84868,26 +84982,48 @@ function startAttack(u,t){
   if(u.anim)playAnim(u,'attack',++u.animSerial);}
 function landAttack(u){
   const t=u.pend;u.pend=null;if(!t||!t.alive||!u.alive)return;
-  const crit=u.kind==='hero'&&Math.random()<.15,dmg=u.ad*(crit?1.65:1);
+  if(u.blindT>0){spawnFloat(u.x,2.7,u.z,'致盲','#9be37a');return;}
+  const crit=u.kind==='hero'&&Math.random()<.15;let dmg=u.ad*(crit?1.65:1);
+  if(u.empN>0){dmg+=u.emp;u.empN--;if(u.empSilence)applyCc(t,{silence:u.empSilence});
+    burst(t.x,1.4,t.z,0xffd76f,10,3,.45,1);}
   if(u.range>2.2)homing(u,t,dmg,u.kind==='hero'?u.def.col:TEAM_COL[u.team],17,.19,crit);
   else{damage(t,dmg,u,crit);burst(t.x,1.2,t.z,crit?0xffb35c:0xffffff,crit?9:4,2.4,.32,.75);}}
+/* 建筑圆形碰撞：塔/抑制器/主水晶（双队都挡）+ 泉水中心。colR 按模型基座实测。 */
+const FOUNTAIN_COL=[{x:-FOUNTAIN_X,z:0,colR:1.0},{x:FOUNTAIN_X,z:0,colR:1.0}];
+function*colliders(){for(const s of G.structs)if(s.alive)yield s;yield*FOUNTAIN_COL;}
 function moveTo(u,tx,tz,dt,stopAt=.1){
+  if(u.rootT>0||u.stunT>0)return false;
   const dx=tx-u.x,dz=tz-u.z,d=Math.hypot(dx,dz);
   if(d<=stopAt)return false;
+  let vx=dx/d,vz=dz/d;
+  /* 绕行：前方建筑挡路时加切线分量滑过去，不 head-on 卡死；
+     目标点就在建筑内（打塔/回泉水）时不绕，直走靠碰撞停在边缘 */
+  for(const c of colliders()){
+    if((tx-c.x)**2+(tz-c.z)**2<c.colR*c.colR)continue;
+    const ox=u.x-c.x,oz=u.z-c.z,rr=c.colR+u.radius,od=Math.hypot(ox,oz);
+    if(od>rr+1.3||od<.001)continue;
+    const ahead=-(ox*vx+oz*vz)/od; // 朝向建筑中心的程度
+    if(ahead<.25)continue;
+    const side=(ox*vz-oz*vx)>=0?1:-1; // 从离目标更近的一侧绕
+    const w=ahead*1.6*(1-Math.max(0,od-rr)/1.3);
+    vx+=(-oz/od)*side*w;vz+=(ox/od)*side*w;}
+  const vd=Math.hypot(vx,vz)||1;vx/=vd;vz/=vd;
   const mul=(u.slowT>0?1-u.slow:1)*(u.hasteT>0?1.38:1);
-  const s=Math.min(d,u.ms*mul*dt);u.x+=dx/d*s;u.z+=dz/d*s;
-  u.yaw=Math.atan2(dx,dz);u.moving=true;return true;}
+  const s=Math.min(d,u.ms*mul*dt);u.x+=vx*s;u.z+=vz*s;
+  u.yaw=Math.atan2(vx,vz);u.moving=true;return true;}
 function chaseAttack(u,t,dt){
   if(u.stunT>0)return;
   if(inRange(u,t)){u.yaw=Math.atan2(t.x-u.x,t.z-u.z);
     if(u.atkCd<=0&&u.windT<=0)startAttack(u,t);}
   else moveTo(u,t.x,t.z,dt,u.range*.82);}
 
-/* ---------- skills: 3 per hero, role-templated originals ---------- */
+/* ---------- skills: 原版 Q/W/E per hero ---------- */
 function shot(u,dx,dz,o){
   const m=mesh(SPH(o.r||.34,10),new THREE.MeshBasicMaterial({color:o.col}),u.x+dx,1.3,u.z+dz,false);scene.add(m);
+  if(o.glow)m.add(glowSprite(o.col,(o.r||.34)*6,.65));
   G.shots.push({m,x:u.x+dx,z:u.z+dz,dx,dz,sp:o.sp||16,len:o.len||9,trav:0,dmg:o.dmg,src:u,
-    cc:o.cc,hits:new Set(),w:o.w||.85});}
+    cc:o.cc,hits:new Set(),w:o.w||.85,maxHits:o.maxHits||99,onHit:o.onHit,onEnd:o.onEnd,
+    boom:o.boom,back:false,explode:o.explode,heroOnly:o.heroOnly});}
 function zone(u,x,z,r,dur,col,dps,slow){
   const m=mesh(CYL(r,r,.16,28),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.3,depthWrite:false}),x,.12,z,false);
   scene.add(m);const ring=mesh(new THREE.TorusGeometry(r,.1,6,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9}),x,.2,z,false);
@@ -84899,35 +85035,147 @@ function aoe(u,x,z,r,dmg,cc,col){
     damage(e,dmg,u);applyCc(e,cc);}}
 function applyCc(t,cc){if(!cc||!t.alive)return;
   if(cc.slow){t.slow=Math.max(t.slow||0,cc.slow);t.slowT=Math.max(t.slowT||0,cc.slowT||1.6);}
-  if(cc.stun&&t.kind!=='struct'&&!t.isStruct)t.stunT=Math.max(t.stunT||0,cc.stun);}
+  if(cc.stun&&!t.isStruct)t.stunT=Math.max(t.stunT||0,cc.stun);
+  if(cc.root&&!t.isStruct)t.rootT=Math.max(t.rootT||0,cc.root);
+  if(cc.blind&&!t.isStruct)t.blindT=Math.max(t.blindT||0,cc.blind);
+  if(cc.silence&&!t.isStruct)t.silenceT=Math.max(t.silenceT||0,cc.silence);}
+function coneHit(u,dx,dz,len,cosA,dmg,cc,col){
+  burst(u.x+dx*1.6,1.2,u.z+dz*1.6,col,16,3.6,.5,1.1);ringFx(u.x+dx*len*.5,u.z+dz*len*.5,len*.55,col,.45);
+  for(const e of[...enemiesOf(u.team)]){const ex=e.x-u.x,ez=e.z-u.z,d=Math.hypot(ex,ez);
+    if(d<len+e.radius&&(d<1.2||(ex*dx+ez*dz)/d>cosA)){damage(e,dmg,u);applyCc(e,cc);}}}
+function trap(u,x,z,kind,col){
+  const m=mesh(SPH(kind==='shroom'?.34:.3,10),new THREE.MeshBasicMaterial({color:col}),x,.32,z,false);scene.add(m);
+  m.add(glowSprite(col,1.5,.5));ringFx(x,z,.85,col,.6);
+  G.traps.push({x,z,src:u,kind,col,m,dur:kind==='shroom'?40:4.5,arm:.55});}
 function castSkill(u,i){
-  if(!u.alive||u.cd[i]>0||u.mp<SK_COST[i]||u.stunT>0||G.over)return false;
-  const foe=nearestEnemy(u,11,['hero','minion']);
+  if(!u.alive||u.cd[i]>0||u.mp<SK_COST[i]||u.stunT>0||u.silenceT>0||u.charmT>0||G.over)return false;
+  const foe=nearestEnemy(u,12,['hero','minion']);
   let dx=Math.sin(u.yaw),dz=Math.cos(u.yaw);
   if(foe){const d=Math.hypot(foe.x-u.x,foe.z-u.z)||1;dx=(foe.x-u.x)/d;dz=(foe.z-u.z)/d;u.yaw=Math.atan2(dx,dz);}
-  const col=u.def.col,lv=u.level;u.revealT=2.5;
-  if(i===0){ // Q 弹道 (预判走位)
-    if(foe){const lead=Math.hypot(foe.x-u.x,foe.z-u.z)/19;
-      const px=foe.x+(foe.vx||0)*lead*.85-u.x,pz=foe.z+(foe.vz||0)*lead*.85-u.z;
-      const pd=Math.hypot(px,pz)||1;dx=px/pd;dz=pz/pd;u.yaw=Math.atan2(dx,dz);}
-    shot(u,dx,dz,{dmg:92+lv*16,col,len:10,sp:19,r:.37,cc:{slow:.35,slowT:1.4}});
-    burst(u.x+dx,1.5,u.z+dz,col,7,2.2,.35,.9);
-    if(u.isPlayer)tone(880,520,.14,'sine',.045);
-  }else if(i===1){ // W 护盾+加速+解减速 (近战附带短突进)
-    u.shield=115+lv*27;u.shieldT=3.2;u.hasteT=2.6;u.slow=0;u.slowT=0;
-    ringFx(u.x,u.z,1.15,col,.6);
-    if(u.isPlayer)tone(520,780,.16,'sine',.045);
-    burst(u.x,1.2,u.z,col,12,2.6,.5,1);
-    if(u.range<2.2&&foe&&dist2(u,foe)<36){u.x+=dx*2.6;u.z+=dz*2.6;clampLane(u);
-      burst(u.x,1,u.z,col,10,3,.45,1);}
-  }else{ // E 大招区域
-    const tx=foe?foe.x+(foe.vx||0)*.4:u.x+dx*4,tz=foe?foe.z+(foe.vz||0)*.4:u.z+dz*4;
-    ringFx(tx,tz,4.2,col,.5);ringFx(tx,tz,2.2,0xffffff,.5);
-    G.pending.push({t:.45,u,x:tx,z:tz,col,lv});
-    if(u.isPlayer){banner(u.def.sk[2]+'!');shake=Math.min(.4,shake+.14);
-      tone(300,900,.3,'sawtooth',.035);}
+  const lead=sp=>{if(!foe)return[dx,dz];const t=Math.hypot(foe.x-u.x,foe.z-u.z)/sp;
+    const px=foe.x+(foe.vx||0)*t*.85-u.x,pz=foe.z+(foe.vz||0)*t*.85-u.z,d=Math.hypot(px,pz)||1;
+    u.yaw=Math.atan2(px/d,pz/d);return[px/d,pz/d];};
+  const col=u.def.col,lv=u.level,kit=u.def.kit;u.revealT=2.5;
+  const shield=(amt,dur)=>{u.shield=Math.max(u.shield,amt);u.shieldT=dur;};
+  if(kit==='lux'){
+    if(i===0){const[a,b]=lead(17); // 光之束缚: 定身至多2个
+      shot(u,a,b,{dmg:85+lv*15,col:0xffe9a3,len:10.5,sp:17,r:.36,w:.8,maxHits:2,glow:1,cc:{root:1.3}});
+    }else if(i===1){ // 曲光屏障: 自己+附近队友护盾
+      shield(105+lv*24,3);
+      for(const h of G.heroes)if(h.alive&&h.team===u.team&&h!==u&&dist2(h,u)<42){
+        h.shield=Math.max(h.shield,85+lv*19);h.shieldT=3;ringFx(h.x,h.z,1,0xffe9a3,.55);}
+      ringFx(u.x,u.z,1.2,0xffe9a3,.6);burst(u.x,1.4,u.z,0xffe9a3,12,2.6,.5,1);
+    }else{ // 透光奇点: 减速区域后引爆
+      const tx=foe?foe.x+(foe.vx||0)*.35:u.x+dx*5,tz=foe?foe.z+(foe.vz||0)*.35:u.z+dz*5;
+      zone(u,tx,tz,3.1,1.15,0xffe9a3,8,.5);ringFx(tx,tz,3.1,0xffffff,.5);
+      G.pending.push({t:1.15,kind:'burst',u,x:tx,z:tz,col:0xffe9a3,dmg:130+lv*22,r:3.1});}
+  }else if(kit==='ez'){
+    if(i===0){const[a,b]=lead(22); // 秘术射击: 命中首个, 命中返还冷却
+      shot(u,a,b,{dmg:82+lv*14,col:0xffd76f,len:10,sp:22,r:.3,w:.65,maxHits:1,glow:1,
+        onHit:()=>{u.cd[0]=Math.max(0,u.cd[0]-1.4);u.cd[1]=Math.max(0,u.cd[1]-1);u.cd[2]=Math.max(0,u.cd[2]-1);}});
+    }else if(i===1){const[a,b]=lead(19); // 精华跃动: 穿透法球
+      shot(u,a,b,{dmg:78+lv*14,col:0x9fe8ff,len:9.5,sp:19,r:.42,w:.85,glow:1,cc:{slow:.25,slowT:1.2},
+        onHit:e=>{if(e.kind==='hero')u.hasteT=Math.max(u.hasteT,1.6);}});
+    }else{ // 奥术跃迁: 闪烁+自动箭
+      const away=u.hp<u.maxHp*.4&&foe?-1:1;
+      burst(u.x,1.2,u.z,0xffd76f,14,3,.45,1);
+      u.x+=dx*4.4*away;u.z+=dz*4.4*away;clampLane(u);
+      ringFx(u.x,u.z,1.1,0xffd76f,.55);burst(u.x,1.2,u.z,0xffd76f,14,3,.45,1);
+      const t=nearestEnemy(u,7,['hero','minion']);if(t)homing(u,t,95+lv*16,0xffd76f,19,.3);}
+  }else if(kit==='garen'){
+    if(i===0){ // 致命打击: 加速+下次普攻沉默
+      u.hasteT=2.6;u.slow=0;u.slowT=0;u.emp=55+lv*11;u.empN=1;u.empSilence=1.4;
+      ringFx(u.x,u.z,1.1,col,.55);burst(u.x,1.5,u.z,col,10,2.6,.45,1);
+    }else if(i===1){ // 勇气: 大护盾
+      shield(150+lv*32,3.6);ringFx(u.x,u.z,1.3,col,.65);burst(u.x,1.3,u.z,col,14,2.8,.55,1.1);
+    }else{ // 审判: 旋转剑刃
+      G.auras.push({u,r:2.7,dur:2.6,dps:78+lv*15,col,acc:0});
+      ringFx(u.x,u.z,2.7,col,.6);burst(u.x,1.2,u.z,col,18,4,.6,1.1);}
+  }else if(kit==='ashe'){
+    if(i===0){ // 万箭齐发: 扇形冰箭
+      const[a,b]=lead(18),base=Math.atan2(a,b);
+      for(let k=-3;k<=3;k++){const an=base+k*.17;
+        shot(u,Math.sin(an),Math.cos(an),{dmg:52+lv*9,col:0x9fe8ff,len:8.5,sp:18,r:.24,w:.55,glow:1,cc:{slow:.4,slowT:1.6}});}
+    }else if(i===1){ // 鹰击长空: 全图显形
+      for(const h of G.heroes)if(h.alive&&h.team!==u.team)h.revealT=Math.max(h.revealT||0,6);
+      burst(u.x,2.4,u.z,0x9fe8ff,18,4.5,.7,1.1);ringFx(u.x,u.z,2,0x9fe8ff,.7);
+      if(u.isPlayer)feed('鹰击长空: 敌方已显形');
+    }else{const[a,b]=lead(17); // 魔法水晶箭: 长眩晕大箭
+      shot(u,a,b,{dmg:170+lv*26,col:0xbfefff,len:26,sp:17,r:.55,w:.95,maxHits:1,glow:1,
+        cc:{stun:1.7},explode:3});}
+  }else if(kit==='sett'){
+    if(i===0){ // 屈人之威: 加速+下两拳强化
+      u.hasteT=2.4;u.emp=42+lv*9;u.empN=2;u.empSilence=0;
+      burst(u.x,1.2,u.z,0xff9a3c,12,3,.45,1);ringFx(u.x,u.z,1.1,0xff9a3c,.55);
+    }else if(i===1){ // 蓄意轰拳: 护盾+锥形真伤(按已损生命)
+      shield(120+lv*26,2.6);
+      const lost=1-u.hp/u.maxHp;
+      coneHit(u,dx,dz,4.6,.55,80+lv*14+lost*170,{slow:.45,slowT:1.2},0xffc46f);
+    }else{ // 叹为观止: 抱摔最近英雄
+      const t=nearestEnemy(u,4.2,['hero']);
+      if(t){const lx=u.x+dx*4.6,lz=u.z+dz*4.6;
+        burst(t.x,1.2,t.z,0xff9a3c,16,4,.55,1.1);
+        t.x=lx;t.z=lz;clampLane(t);u.x=lx-dx*.8;u.z=lz-dz*.8;clampLane(u);
+        aoe(u,lx,lz,3,165+lv*24,{stun:.9},0xff9a3c);}
+      else{u.x+=dx*3.4;u.z+=dz*3.4;clampLane(u);aoe(u,u.x,u.z,2.6,120+lv*18,{stun:.6},0xff9a3c);}}
+  }else if(kit==='ahri'){
+    if(i===0){const[a,b]=lead(18); // 欺诈宝珠: 去回穿透
+      shot(u,a,b,{dmg:66+lv*12,col:0xff8ac2,len:9,sp:18,r:.42,w:.8,glow:1,boom:1});
+    }else if(i===1){ // 妖异狐火: 三团追踪狐火
+      for(let k=0;k<3;k++){const t=nearestEnemy(u,8.5,['hero','minion']);
+        if(t)homing(u,t,52+lv*10,0xff6fae,13+k*2,.3);}
+      burst(u.x,1.5,u.z,0xff8ac2,14,3,.5,1);
+      if(!nearestEnemy(u,8.5,['hero','minion']))u.cd[1]=1;
+    }else{const[a,b]=lead(17); // 魅惑妖术
+      shot(u,a,b,{dmg:70+lv*12,col:0xff5fa2,len:9.5,sp:17,r:.36,w:.75,maxHits:1,glow:1,
+        onHit:e=>{if(e.kind==='hero'){e.charmT=1.25;e.charmSrc=u;}}});}
+  }else if(kit==='teemo'){
+    if(i===0){ // 致盲吹箭
+      const t=nearestEnemy(u,7.5,['hero','minion']);
+      if(t)homing(u,t,85+lv*15,0x9be37a,18,.28);
+      if(t&&t.kind==='hero')applyCc(t,{blind:2});
+      burst(u.x,1.4,u.z,0x9be37a,8,2.4,.4,.9);
+    }else if(i===1){ // 小莫快跑
+      u.hasteT=3.4;u.slow=0;u.slowT=0;ringFx(u.x,u.z,1,0x9be37a,.55);
+      burst(u.x,.8,u.z,0x9be37a,12,3,.45,.9);
+    }else{ // 种蘑菇
+      trap(u,u.x+dx*1.6,u.z+dz*1.6,'shroom',0xff5a4a);ringFx(u.x+dx*1.6,u.z+dz*1.6,.8,0x9be37a,.5);}
+  }else if(kit==='jinx'){
+    if(i===0){ // 嚼火者手雷: 三个夹子
+      for(let k=-1;k<=1;k++){const an=Math.atan2(dx,dz)+k*.42;
+        trap(u,u.x+Math.sin(an)*4.2,u.z+Math.cos(an)*4.2,'chomp',0x51c8ff);}
+    }else if(i===1){const[a,b]=lead(24); // 震荡电磁波
+      shot(u,a,b,{dmg:92+lv*16,col:0x7ee0ff,len:11,sp:24,r:.26,w:.55,maxHits:1,glow:1,
+        cc:{slow:.55,slowT:1.5},onHit:e=>{e.revealT=3;}});
+    }else{const[a,b]=lead(15); // 超究极死神飞弹: 爆炸+斩杀
+      shot(u,a,b,{dmg:150+lv*24,col:0xff5a3c,len:30,sp:15,r:.62,w:1,glow:1,explode:3.6,
+        onHit:e=>{if(e.kind==='hero')damage(e,(1-e.hp/e.maxHp)*190,u);}});}
+  }else if(kit==='yasuo'){
+    if(i===0){ // 斩钢闪: 第三次旋风
+      u.qStack=(u.qStack||0)+1;
+      if(u.qStack>=3){u.qStack=0;const[a,b]=lead(16);
+        shot(u,a,b,{dmg:95+lv*16,col:0xd8e8ff,len:9.5,sp:16,r:.5,w:1,glow:1,cc:{stun:.85}});}
+      else coneHit(u,dx,dz,3.1,.72,78+lv*14,null,0xd8e8ff);
+    }else if(i===1){ // 风之障壁: 挡弹道
+      const wx=u.x+dx*2.1,wz=u.z+dz*2.1;
+      const m=mesh(new THREE.PlaneGeometry(4.6,2.6),
+        new THREE.MeshBasicMaterial({color:0xbfe6fa,transparent:true,opacity:.38,side:THREE.DoubleSide,depthWrite:false}),
+        wx,1.35,wz,false);
+      m.rotation.y=Math.atan2(dx,dz);scene.add(m);
+      G.walls.push({x:wx,z:wz,r:2.3,team:u.team,dur:3.2,m});
+      burst(wx,1.4,wz,0xd8e8ff,16,3.6,.55,1);
+    }else{ // 踏前斩: 穿身突进
+      const t=nearestEnemy(u,5.2,['hero','minion']);
+      burst(u.x,1.1,u.z,0xd8e8ff,12,3,.45,1);
+      if(t){const d=Math.hypot(t.x-u.x,t.z-u.z)||1;
+        u.x=t.x+(t.x-u.x)/d*1.1;u.z=t.z+(t.z-u.z)/d*1.1;clampLane(u);
+        damage(t,72+lv*13,u);u.yaw=Math.atan2(t.x-u.x,t.z-u.z);}
+      else{u.x+=dx*3.6;u.z+=dz*3.6;clampLane(u);}
+      ringFx(u.x,u.z,1,0xd8e8ff,.5);}
   }
-  u.cd[i]=SK_CD[i];u.mp-=SK_COST[i];u.castT=.35;
+  u.cd[i]=u.def.cd[i];u.mp-=SK_COST[i];u.castT=.35;
+  if(u.isPlayer&&i===2&&['ashe','sett','jinx'].includes(kit)){banner(u.def.sk[2]+'!');shake=Math.min(.4,shake+.14);}
+  if(u.isPlayer)tone(700+i*160,420+i*160,.15,'sine',.04);
   if(u.anim)playAnim(u,['q','w','e'][i],++u.animSerial);return true;}
 
 /* ---------- AI (兵线前推 / 塔下安全 / 残血撤退, 参考 hexq botThink) ---------- */
@@ -84958,7 +85206,8 @@ function botThink(u,dt){
     if(r&&!(u.target&&u.target.kind==='hero'&&inRange(u,u.target)&&u.target.hp<u.hp)){
       moveTo(u,r.x,r.z,dt,.2);return;}}
   if(u.retreat){if(u.hp>=u.maxHp*.92)u.retreat=false;
-    else{if(foeNear&&u.cd[1]<=0)castSkill(u,1);
+    else{if(foeNear&&u.cd[1]<=0&&u.def.wDef)castSkill(u,1);
+      else if(foeNear&&u.def.kit==='ez'&&u.cd[2]<=0)castSkill(u,2);
       const r=relicFor(u);
       if(r&&dist2(u,r)<dist2(u,{x:s*FOUNTAIN_X,z:0})&&u.hp<u.maxHp*.55)
         moveTo(u,r.x,r.z,dt,.2);
@@ -84986,9 +85235,12 @@ function botThink(u,dt){
     const foe=nearestEnemy(u,9,['hero']);
     if(foe&&towerSafe(u,u.x,u.z)){
       const cluster=heroesNear(1-u.team,foe.x,foe.z,4.4);
-      if(u.cd[2]<=0&&(cluster>=2||foe.hp<foe.maxHp*.34)&&Math.random()<.8)castSkill(u,2);
+      const kit=u.def.kit;
+      if(u.cd[2]<=0&&((cluster>=2||foe.hp<foe.maxHp*.34)&&Math.random()<.8
+        ||(kit==='teemo'&&Math.random()<.5)||(kit==='yasuo'&&dist2(u,foe)>6&&dist2(u,foe)<30)
+        ||(kit==='lux'&&cluster>=1&&Math.random()<.6)))castSkill(u,2);
       else if(u.cd[0]<=0&&Math.random()<.85)castSkill(u,0);
-      else if(u.cd[1]<=0&&(u.hp<u.maxHp*.55||(u.range<2.2&&dist2(u,foe)<20)))castSkill(u,1);}}
+      else if(u.cd[1]<=0&&(u.def.wDef?(u.hp<u.maxHp*.6||dist2(u,foe)<25):dist2(u,foe)<110))castSkill(u,1);}}
   if(u.target&&u.target.alive){
     const t=u.target,td=Math.sqrt(dist2(u,t));
     if(u.range>2.2&&t.kind==='hero'&&td<u.range*.52&&t.hp>u.ad*3&&u.atkCd>0){
@@ -85063,6 +85315,17 @@ $('closeB').onclick=()=>{if(G.over)return;G.paused=true;
   $('contB').style.display='';$('over').style.display='flex';};
 $('contB').onclick=()=>{G.paused=false;$('over').style.display='none';};
 $('againB').onclick=()=>location.reload();
+/* 设置: 帧率/帧延迟显示开关 (默认关, 记住选择) */
+let showFps=false;try{showFps=localStorage.getItem('polar-fps')==='1';}catch(_){}
+function applyFpsTgl(){$('fpsTgl').classList.toggle('on',showFps);
+  $('fpsBox').style.display=showFps?'block':'none';}
+$('setB').onclick=()=>{const p=$('setPanel');
+  p.style.display=p.style.display==='block'?'none':'block';};
+$('setPanel').addEventListener('pointerdown',e=>e.stopPropagation());
+$('fpsTgl').onclick=()=>{showFps=!showFps;
+  try{localStorage.setItem('polar-fps',showFps?'1':'0');}catch(_){}
+  applyFpsTgl();};
+applyFpsTgl();
 function playerThink(u,dt){
   let vx=P.vec.x,vz=P.vec.y;
   if(P.keys['a']||P.keys['arrowleft'])vx-=1;
@@ -85070,7 +85333,7 @@ function playerThink(u,dt){
   if(P.keys['arrowup'])vz-=1;
   if(P.keys['s']||P.keys['arrowdown'])vz+=1;
   const d=Math.hypot(vx,vz);
-  if(d>.18&&u.stunT<=0){vx/=Math.max(1,d);vz/=Math.max(1,d);
+  if(d>.18&&u.stunT<=0&&!(u.rootT>0)){vx/=Math.max(1,d);vz/=Math.max(1,d);
     const mul=(u.slowT>0?1-u.slow:1)*(u.hasteT>0?1.38:1);
     u.x+=vx*u.ms*mul*dt;u.z+=vz*u.ms*mul*dt;u.yaw=Math.atan2(vx,vz);u.moving=true;u.target=null;}
   else if(P.atk&&u.stunT<=0){
@@ -85113,8 +85376,9 @@ function step(dt){
   G.t+=dt;
   for(let i=G.pending.length-1;i>=0;i--){const q=G.pending[i];q.t-=dt;
     if(q.t<=0){G.pending.splice(i,1);if(q.u.alive){
-      zone(q.u,q.x,q.z,4.2,4,q.col,52+q.lv*10,.45);
-      aoe(q.u,q.x,q.z,2.3,72+q.lv*13,{stun:.7},q.col);}}}
+      if(q.kind==='burst')aoe(q.u,q.x,q.z,q.r,q.dmg,null,q.col);
+      else{zone(q.u,q.x,q.z,4.2,4,q.col,52+q.lv*10,.45);
+      aoe(q.u,q.x,q.z,2.3,72+q.lv*13,{stun:.7},q.col);}}}}
   G.focusT-=dt;
   if(G.focusT<=0){G.focusT=.4;
     for(const team of[0,1]){let best=null,bf=9;
@@ -85141,15 +85405,16 @@ function step(dt){
       if(h.anim&&h.deathT>0){h.deathT-=dt;h.anim.mixer.update(dt);
         if(!h.anim.actions.has('death'))h.grp.rotation.x=-Math.min(1,(2.4-h.deathT)/.55)*Math.PI/2*.92;
         if(h.deathT<=0)h.grp.visible=false;}
-      if(h.isPlayer)$('stat').textContent='复活倒计时 '+Math.ceil(h.respawnT)+' 秒';
       if(h.respawnT<=0){placeAtFountain(h);if(h.isPlayer)banner('已复活');}
       continue;}
     h.atkCd-=dt;for(let i=0;i<3;i++)h.cd[i]=Math.max(0,h.cd[i]-dt);
     h.revealT=Math.max(0,(h.revealT||0)-dt);
     h.slowT=Math.max(0,h.slowT-dt);if(h.slowT<=0)h.slow=0;
     h.hasteT=Math.max(0,h.hasteT-dt);h.stunT=Math.max(0,h.stunT-dt);
+    h.rootT=Math.max(0,(h.rootT||0)-dt);h.blindT=Math.max(0,(h.blindT||0)-dt);
+    h.silenceT=Math.max(0,(h.silenceT||0)-dt);h.charmT=Math.max(0,(h.charmT||0)-dt);
     h.shieldT-=dt;if(h.shieldT<=0)h.shield=0;
-    h.mp=Math.min(h.maxMp,h.mp+dt*7);
+    h.mp=Math.min(h.maxMp,h.mp+dt*7);h.gold+=dt*4; // 被动金币
     const behind=clamp((G.kills[1-h.team]-G.kills[h.team])*.07,0,.55);
     h.hp=Math.min(h.maxHp,h.hp+dt*h.maxHp*(.004+behind*.006));
     gainXp(h,dt*4.5*(1+behind)); // 被动经验 + 落后方追赶
@@ -85158,7 +85423,9 @@ function step(dt){
     if((h.x+s*FOUNTAIN_X)**2+h.z**2<36)damage(h,650*dt,null);
     if(h.windT>0){h.windT-=dt;if(h.windT<=0)landAttack(h);}
     const ox=h.x,oz=h.z;
-    if(h.isPlayer)playerThink(h,dt);else botThink(h,dt);
+    if(h.charmT>0&&h.charmSrc&&h.charmSrc.alive){const cs=h.charmSrc;
+      moveTo(h,cs.x,cs.z,dt,1.6);h.target=null;}
+    else if(h.isPlayer)playerThink(h,dt);else botThink(h,dt);
     clampLane(h);h.vx=(h.x-ox)/dt;h.vz=(h.z-oz)/dt;}
   for(const m of G.minions){m.moving=false;
     if(!m.alive){if(m.anim&&m.deathT>0){m.deathT-=dt;m.anim.mixer.update(dt);
@@ -85177,9 +85444,13 @@ function step(dt){
     const a=units[i],b=units[j],dx=b.x-a.x,dz=b.z-a.z,rr=a.radius+b.radius,d2=dx*dx+dz*dz;
     if(d2>0.0001&&d2<rr*rr){const d=Math.sqrt(d2),push=(rr-d)/2/d;
       a.x-=dx*push;a.z-=dz*push;b.x+=dx*push;b.z+=dz*push;}}
-  for(const u of units){for(const s of G.structs){if(!s.alive||s.team===u.team)continue;
-      const dx=u.x-s.x,dz=u.z-s.z,rr=s.radius+u.radius,d2=dx*dx+dz*dz;
-      if(d2>0.0001&&d2<rr*rr){const d=Math.sqrt(d2);u.x=s.x+dx/d*rr;u.z=s.z+dz/d*rr;}}
+  for(const u of units){
+    /* 建筑碰撞双队都挡（自己塔/水晶也不能穿）；推到圆外，摇杆移动靠切线分量沿边滑 */
+    for(let pass=0;pass<2;pass++)for(const c of colliders()){
+      const dx=u.x-c.x,dz=u.z-c.z,rr=c.colR+u.radius,d2=dx*dx+dz*dz;
+      if(d2>=rr*rr)continue;
+      if(d2>0.0001){const d=Math.sqrt(d2);u.x=c.x+dx/d*rr;u.z=c.z+dz/d*rr;}
+      else{u.x=c.x+(u.team?-rr:rr);u.z=c.z;}} // 正中心（闪现/抱摔落点）往中路侧弹出
     clampLane(u);syncUnit(u,dt);}
   for(const d of ORIG.decor)d.anim.mixer.update(dt);
   for(const s of G.structs){
@@ -85192,6 +85463,8 @@ function step(dt){
   // homing projectiles
   for(let i=G.proj.length-1;i>=0;i--){const p=G.proj[i];
     if(!p.t.alive){scene.remove(p.m);G.proj.splice(i,1);continue;}
+    if(p.src&&G.walls.some(w=>w.team!==p.src.team&&dist2(p,w)<w.r*w.r)){
+      burst(p.x,p.y,p.z,0xd8e8ff,8,2.6,.4,.9);scene.remove(p.m);G.proj.splice(i,1);continue;}
     const tx=p.t.x,ty=p.t.isStruct?3.4:1.25,tz=p.t.z;
     const dx=tx-p.x,dy=ty-p.y,dz=tz-p.z,d=Math.hypot(dx,dy,dz),step=p.sp*dt;
     if(d<=step+.25){damage(p.t,p.dmg,p.src,p.crit);burst(tx,ty,tz,0xffffff,5,2.4,.35,.8);
@@ -85201,15 +85474,49 @@ function step(dt){
         burst(p.x,p.y,p.z,p.col||0xffffff,1,.25,.3,.65);}}}
   // skillshots
   for(let i=G.shots.length-1;i>=0;i--){const s=G.shots[i];
+    if(s.boom&&!s.back&&s.trav>=s.len){s.back=true;s.hits.clear();}
+    if(s.back){const dx=s.src.x-s.x,dz=s.src.z-s.z,d=Math.hypot(dx,dz)||1;
+      s.dx=dx/d;s.dz=dz/d;if(d<.9){scene.remove(s.m);G.shots.splice(i,1);continue;}}
     s.x+=s.dx*s.sp*dt;s.z+=s.dz*s.sp*dt;s.trav+=s.sp*dt;
     s.m.position.set(s.x,1.3,s.z);s.m.scale.setScalar(1+Math.sin(G.t*18)*.15);
-    for(const e of[...enemiesOf(s.src.team)]){
-      if(s.hits.has(e))continue;
+    let dead=false;
+    for(const w of G.walls)if(w.team!==s.src.team&&dist2(s,w)<w.r*w.r){
+      burst(s.x,1.4,s.z,0xd8e8ff,10,3,.45,1);dead=true;break;}
+    if(!dead)for(const e of[...enemiesOf(s.src.team)]){
+      if(s.hits.has(e)||(s.heroOnly&&e.kind!=='hero'))continue;
       if((e.x-s.x)**2+(e.z-s.z)**2<(s.w+e.radius)**2){
-        s.hits.add(e);damage(e,s.dmg,s.src);applyCc(e,s.cc);
-        burst(e.x,1.3,e.z,0xbfe6fa,8,3,.45,.9);}}
-    if(s.trav>=s.len||Math.abs(s.x)>57){burst(s.x,1.2,s.z,0xbfe6fa,10,3,.45,1);
+        s.hits.add(e);
+        if(s.explode){aoe(s.src,s.x,s.z,s.explode,s.dmg,s.cc,0xffc46f);
+          if(s.onHit)s.onHit(e,s);dead=true;break;}
+        damage(e,s.dmg,s.src);applyCc(e,s.cc);
+        if(s.onHit)s.onHit(e,s);
+        burst(e.x,1.3,e.z,0xbfe6fa,8,3,.45,.9);
+        if(s.hits.size>=s.maxHits){dead=true;break;}}}
+    if(dead||(!s.boom&&s.trav>=s.len)||Math.abs(s.x)>57){
+      if(!dead&&s.explode&&s.trav>=s.len)aoe(s.src,s.x,s.z,s.explode,s.dmg,s.cc,0xffc46f);
+      burst(s.x,1.2,s.z,0xbfe6fa,10,3,.45,1);
       scene.remove(s.m);G.shots.splice(i,1);}}
+  // traps / walls / auras
+  for(let i=G.traps.length-1;i>=0;i--){const t=G.traps[i];t.dur-=dt;t.arm-=dt;
+    t.m.position.y=.32+Math.sin(G.t*5+i)*.05;
+    let trig=false;
+    if(t.arm<=0)for(const e of[...enemiesOf(t.src.team)])
+      if(!e.isStruct&&dist2(e,t)<1.15**2){trig=true;break;}
+    if(trig){
+      if(t.kind==='shroom'){aoe(t.src,t.x,t.z,2.6,110+t.src.level*18,{slow:.5,slowT:2},0xff5a4a);
+        zone(t.src,t.x,t.z,2.6,2.5,0x9be37a,34,.35);}
+      else aoe(t.src,t.x,t.z,1.3,70+t.src.level*12,{root:1.1},0x51c8ff);
+      scene.remove(t.m);G.traps.splice(i,1);}
+    else if(t.dur<=0){scene.remove(t.m);G.traps.splice(i,1);}}
+  for(let i=G.walls.length-1;i>=0;i--){const w=G.walls[i];w.dur-=dt;
+    w.m.material.opacity=Math.min(.38,w.dur*.3);
+    if(w.dur<=0){scene.remove(w.m);G.walls.splice(i,1);}}
+  for(let i=G.auras.length-1;i>=0;i--){const a=G.auras[i];a.dur-=dt;a.acc+=dt;
+    if(!a.u.alive||a.dur<=0){G.auras.splice(i,1);continue;}
+    ringFx(a.u.x,a.u.z,a.r,a.col,.28);
+    if(a.acc>=.4){a.acc=0;
+      for(const e of[...enemiesOf(a.u.team)])
+        if(dist2(e,a.u)<(a.r+e.radius)**2)damage(e,a.dps*.4,a.u);}}
   // zones
   for(let i=G.zones.length-1;i>=0;i--){const z=G.zones[i];z.dur-=dt;z.acc+=dt;
     z.m.material.opacity=.22+Math.sin(G.t*7)*.08;
@@ -85242,20 +85549,61 @@ function step(dt){
 /* ---------- HUD / minimap ---------- */
 const mapCtx=$('map').getContext('2d');
 const SKBTNS=[$('sk1'),$('sk2'),$('sk3')];
+const TP=[[],[]]; // 顶部头像列 refs
 function drawHud(){
   const p=G.player;
+  if(!SKBTNS[0].dataset.init){SKBTNS[0].dataset.init=1;
+    const spr=SPR[p.name]??5;
+    $('mePort').style.backgroundPosition=portPos(p);
+    $('meName').innerHTML=p.name+' <span>'+p.def.title+'</span>';
+    SKBTNS.forEach((b,i)=>{
+      b.style.backgroundPosition=(i*100/3)+'% '+(spr*100/9)+'%';
+      b.title=p.def.sk[i];
+      b.querySelector('.skname').textContent=p.def.sk[i];
+      b.querySelector('.cost').textContent=SK_COST[i];});
+    $('sum1').style.backgroundPosition='0% 100%';       // 闪现
+    $('sum2').style.backgroundPosition=(100/3)+'% 100%'; // 雪球
+    for(const team of[0,1]){const box=$(team?'teamR':'teamB');
+      for(const h of G.heroes.filter(h=>h.team===team)){
+        const d=document.createElement('div');d.className='port tp';
+        d.style.backgroundPosition=portPos(h);d.title=h.name;
+        d.innerHTML='<span class="hpmini"><i></i></span><span class="lv">1</span><span class="rs"></span>';
+        box.appendChild(d);TP[team].push({h,d,lv:d.querySelector('.lv'),
+          rs:d.querySelector('.rs'),hp:d.querySelector('.hpmini i')});}}}
   $('kb').textContent=G.kills[0];$('kr').textContent=G.kills[1];
   const mm=String(Math.floor(G.t/60)).padStart(2,'0'),ss=String(Math.floor(G.t%60)).padStart(2,'0');
   $('clock').textContent=mm+':'+ss;
-  $('hpF').style.width=clamp(p.hp/p.maxHp*100,0,100)+'%';
+  const gold=Math.floor(p.gold);
+  $('goldTop').textContent=gold;$('goldMe').textContent=gold;
+  for(const team of[0,1])for(const o of TP[team]){
+    o.d.classList.toggle('dead',!o.h.alive);
+    o.lv.textContent=o.h.level;
+    o.rs.textContent=o.h.alive?'':Math.ceil(o.h.respawnT);
+    o.hp.style.width=clamp(o.h.hp/o.h.maxHp*100,0,100)+'%';}
+  const hpPct=clamp(p.hp/p.maxHp*100,0,100);
+  $('hpF').style.width=hpPct+'%';
+  const sh=$('shF');sh.style.left=hpPct+'%';
+  sh.style.width=clamp(p.shield/p.maxHp*100,0,100-hpPct)+'%';
+  $('hpNum').textContent=Math.max(0,Math.ceil(p.hp))+' / '+p.maxHp+(p.shield>0?' (+'+Math.ceil(p.shield)+')':'');
   $('mpF').style.width=clamp(p.mp/p.maxMp*100,0,100)+'%';
+  $('mpNum').textContent=Math.floor(p.mp)+' / '+p.maxMp;
+  $('meLv').textContent=p.level;
+  $('mePort').classList.toggle('dead',!p.alive);
   $('xpF').style.width=clamp(p.xp/(90+p.level*70)*100,0,100)+'%';
-  $('lv').textContent='Lv.'+p.level;$('kda').textContent=p.k+' / '+p.d+' / 0';
-  if(p.alive)$('stat').textContent=`击杀 ${p.k} · 死亡 ${p.d} · 生命 ${Math.ceil(p.hp)}/${p.maxHp}`+(p.shield>0?` · 护盾 ${Math.ceil(p.shield)}`:'');
-  SKBTNS.forEach((b,i)=>{const cd=b.firstElementChild;
-    if(p.cd[i]>0){cd.style.display='flex';cd.textContent=Math.ceil(p.cd[i]);}
-    else cd.style.display='none';
-    b.style.opacity=p.mp<SK_COST[i]?.55:1;});
+  $('kda').textContent=p.k+' / '+p.d+' / 0';
+  $('stat').textContent=!p.alive?('复活 '+Math.ceil(p.respawnT)+'s')
+    :p.shield>0?('护盾 '+Math.ceil(p.shield)):'补刀 '+p.cs;
+  SKBTNS.forEach((b,i)=>{
+    const mask=b.querySelector('.cdmask'),num=b.querySelector('.cdnum'),
+      cost=b.querySelector('.cost');
+    if(p.cd[i]>0){mask.style.display='block';num.style.display='flex';
+      mask.style.setProperty('--p',clamp(p.cd[i]/p.def.cd[i],0,1));
+      num.textContent=p.cd[i]>1?Math.ceil(p.cd[i]):p.cd[i].toFixed(1);}
+    else{mask.style.display='none';num.style.display='none';}
+    const no=p.mp<SK_COST[i];
+    b.classList.toggle('nomana',no);cost.classList.toggle('no',no);
+    const rank=clamp(Math.ceil((p.level-i)/2),1,5);
+    [...b.querySelectorAll('.pips i')].forEach((pip,j)=>pip.classList.toggle('on',j<rank));});
   if(feedT>0){feedT-=.085;if(feedT<=0)$('feed').style.opacity=0;}
   const c=mapCtx,W=280,H=280;c.clearRect(0,0,W,H);
   c.fillStyle='#05090f';c.fillRect(0,0,W,H);
@@ -85264,7 +85612,7 @@ function drawHud(){
   for(let x=-56;x<=56;x+=4){const[px,py]=mp(x,laneHalf(x));x===-56?c.moveTo(px,py):c.lineTo(px,py);}
   for(let x=56;x>=-56;x-=4){const[px,py]=mp(x,-laneHalf(x));c.lineTo(px,py);}
   c.closePath();c.fillStyle='#5a6d80';c.fill();
-  c.strokeStyle='rgba(201,162,77,.55)';c.lineWidth=2;c.stroke();
+  c.strokeStyle='rgba(200,170,110,.55)';c.lineWidth=2;c.stroke();
   const dot=(u,col,r)=>{const[px,py]=mp(u.x,u.z);c.fillStyle=col;c.beginPath();
     c.arc(px,py,r,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=1;c.stroke();};
   for(const s of G.structs)if(s.alive)dot(s,s.team?'#ff5a3c':'#2f9dff',s.kind==='nexus'?7:5.5);
@@ -85287,9 +85635,15 @@ HEROES.forEach((def,i)=>{const team=i<5?0:1;
   const e=spawnHero(def,team,i%5,i===0);if(i===0)G.player=e;});
 loadOriginals();
 let last=performance.now(),camX=G.player.x,camZ=G.player.z,hudT=1,qualT=0,dtEma=.016;
+let fpsFrames=0,fpsLast=performance.now(),frameMsEma=16.7;
 function frame(now){window.__polar.step=step;window.__polar.P=P;window.__polar.castSkill=castSkill;window.__polar.damage=damage;
+window.__polar.moveTo=moveTo;window.__polar.colliders=colliders;
 requestAnimationFrame(frame);
-  const dt=clamp((now-last)/1000,0,.05);last=now;
+  const rawMs=now-last,dt=clamp(rawMs/1000,0,.05);last=now;
+  frameMsEma=frameMsEma*.92+Math.min(rawMs,100)*.08;fpsFrames++;
+  if(now-fpsLast>=500){const fps=Math.round(fpsFrames*1000/(now-fpsLast));
+    fpsFrames=0;fpsLast=now;
+    if(showFps)$('fpsBox').textContent='FPS '+fps+' · 帧延迟 '+frameMsEma.toFixed(1)+' ms';}
   if(!G.paused&&!G.over&&!ORIG.loading)step(dt);
   const p=G.player,portrait=innerWidth<innerHeight;
   camX+=(p.x-camX)*Math.min(1,dt*5);camZ+=(p.z-camZ)*Math.min(1,dt*5);
