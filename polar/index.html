@@ -39,16 +39,22 @@
 #sys button:active{transform:scale(.92);border-color:#f0e6d2}
 #sys #closeB{background:radial-gradient(circle at 50% 35%,#a83232,#5c1010)}
 #fpsBox{top:calc(env(safe-area-inset-top) + 54px);right:calc(env(safe-area-inset-right) + 40px);display:none;font:700 11px/1.5 ui-monospace,monospace;color:#bfe8ff;text-shadow:0 1px 3px #000;text-align:right;z-index:8}
-#killfeed{top:calc(env(safe-area-inset-top) + 138px);right:calc(env(safe-area-inset-right) + 36px);display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:7}
-.kf{display:flex;align-items:center;gap:5px;background:linear-gradient(90deg,transparent,rgba(1,10,19,.88) 22%);border-right:2px solid var(--gold2);
- padding:3px 7px 3px 16px;font-size:12px;font-weight:800;transition:opacity .6s;text-shadow:0 1px 3px #000}
+/* 击杀播报照搬 hx #qhFeed：左列 left8 top150，行高26，蓝/红渐变，只头像+✕ */
+#killfeed{left:calc(8px + env(safe-area-inset-left));top:calc(150px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:3px;z-index:30}
+.kf{align-self:flex-start;display:flex;align-items:center;gap:3px;height:26px;padding:1px 3px;border-radius:3px;transition:opacity .5s}
+.kf.a{background:linear-gradient(90deg,#1b4a78e6,#1b4a7866)}
+.kf.e{background:linear-gradient(90deg,#7a1f22e6,#7a1f2266)}
 .kf.out{opacity:0}
-.kf .port{display:block;flex:none;width:26px;height:26px;border:1.5px solid var(--blue);box-shadow:0 0 0 1px #000}
-.kf .port.r{border-color:#e0465f}
-.kf .sw{color:#f0e6d2}
+.kf .port{display:block;flex:none;width:24px;height:24px;border-radius:2px;background-color:#06121a;border:1px solid #0008}
+.kf .x{width:20px;text-align:center;color:#f0e6d2;font:700 13px/1 system-ui;text-shadow:0 1px 2px #000}
+/* 金币条照搬 hx #mt .shop：left8 top118 h24 */
+#goldChip{left:calc(8px + env(safe-area-inset-left));top:calc(118px + env(safe-area-inset-top));height:24px;min-width:68px;padding:0 7px 0 3px;box-sizing:border-box;display:flex;align-items:center;gap:5px;
+ background:linear-gradient(#10232d,#06121a);box-shadow:inset 0 0 0 1px #c89b3c55;border:1px solid #785a28;border-radius:3px;color:#f0e6d2;font:700 12px system-ui,sans-serif;text-shadow:0 1px 2px #000;z-index:6}
+#goldChip i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#e8b84a 45%,#8a5a12);box-shadow:0 0 0 1px #5b3c0c,0 0 4px #c89b3c99}
+#augNames{left:calc(8px + env(safe-area-inset-left));top:calc(246px + env(safe-area-inset-top));font-size:11px;color:#f0a6f0;text-shadow:0 1px 2px #000;z-index:6}
 #feed{top:64px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:800;text-shadow:0 1px 5px #000,0 0 14px rgba(10,200,185,.6);opacity:0;transition:opacity .3s;white-space:nowrap;color:#ffe9a3}
 /* ===== 自己状态：hx #mt .me（头像圆+等级+血蓝条），放小地图下 ===== */
-#me{left:calc(8px + env(safe-area-inset-left));top:calc(118px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px}
+#me{display:none!important}/* hx 触屏 #mt .me 隐藏，左列是小地图+金币条+击杀播报 */
 #mePortWrap{position:relative;flex:none}
 #mePort{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 2px 6px #0008}
 #mePort.dead{filter:grayscale(1) brightness(.5)}
@@ -73,7 +79,7 @@
  box-shadow:0 2px 8px #0008;touch-action:none;padding:0;font-family:inherit;cursor:pointer}
 .b:active{filter:brightness(1.5);transform:scale(.94)}
 #atkB{width:84px;height:84px;right:calc(28px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom))}
-.slot{width:58px;height:58px;overflow:hidden;background-image:url(assets/ui/icons.webp);background-size:400% 1000%;background-repeat:no-repeat}
+.slot{width:58px;height:58px;background-image:url(assets/ui/icons.webp);background-size:400% 1000%;background-repeat:no-repeat}
 #sk1{right:calc(146px + env(safe-area-inset-right));bottom:calc(46px + env(safe-area-inset-bottom))}
 #sk2{right:calc(132px + env(safe-area-inset-right));bottom:calc(130px + env(safe-area-inset-bottom))}
 #sk3{right:calc(50px + env(safe-area-inset-right));bottom:calc(148px + env(safe-area-inset-bottom))}
@@ -83,11 +89,11 @@
 .slot .cdmask{position:absolute;inset:0;border-radius:50%;pointer-events:none;display:none;
  background:conic-gradient(rgba(0,0,0,.68) calc(var(--p,0)*1turn),transparent 0)}
 .slot .cdnum{position:absolute;inset:0;display:none;place-items:center;color:#fff;font:800 18px system-ui;text-shadow:0 1px 3px #000,0 0 2px #000;pointer-events:none}
-.slot .key{position:absolute;right:4px;bottom:1px;font:800 10px system-ui;color:#f0e6d2;text-shadow:0 1px 2px #000;pointer-events:none;z-index:2}
-.slot .cost{position:absolute;left:5px;top:3px;font:800 10px system-ui;color:#8fd0ff;text-shadow:0 1px 2px #000;pointer-events:none;z-index:2}
+.slot .key{position:absolute;right:2px;bottom:0;font:800 10px system-ui;color:#f0e6d2;text-shadow:0 1px 2px #000;pointer-events:none;z-index:2}
+.slot .cost{display:none}/* hx 触屏技能钮只有图标+冷却+按键字母，无蓝耗角标 */
 .slot .cost.no{color:#ff7a6a}
 .slot.nomana{filter:grayscale(.7) brightness(.8)}
-.slot .pips{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:3px;pointer-events:none;z-index:2}
+.slot .pips{position:absolute;left:0;right:0;bottom:-9px;height:6px;display:flex;justify-content:center;gap:3px;pointer-events:none;z-index:2}
 .slot .pips i{width:7px;height:4px;border-radius:1px;background:#0b1a22;box-shadow:0 0 0 1px #000c}
 .slot .pips i.on{background:#f0c64e;box-shadow:0 0 0 1px #000c,0 0 4px #f0c64e}
 .slot .skname{display:none}
@@ -95,9 +101,10 @@
 #lhB{right:calc(114px + env(safe-area-inset-right));bottom:calc(2px + env(safe-area-inset-bottom))}
 #twB{right:calc(4px + env(safe-area-inset-right));bottom:calc(114px + env(safe-area-inset-bottom))}
 /* ===== 摇杆：hx .joy/.knob ===== */
-#joy{position:fixed;z-index:6;width:140px;height:140px;border-radius:50%;background:rgba(10,25,35,.35);
- border:2px solid rgba(200,170,110,.5);display:none;pointer-events:none}
-#joy i{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(200,170,110,.75)}
+#joy{position:fixed;z-index:6;left:calc(30px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(10,25,35,.35);
+ border:2px solid rgba(200,170,110,.5);display:none;pointer-events:auto;touch-action:none}
+@media (pointer:coarse){#joy{display:block}}
+#joy i{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(200,170,110,.75);pointer-events:none}
 /* ===== 设置 ===== */
 #setPanel{position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 38px);display:none;width:228px;
  background:linear-gradient(180deg,#0a1428f2,#010a13f2);border:1px solid var(--gold2);box-shadow:0 0 0 1px #010a13,0 8px 26px #000c;padding:12px 14px}
@@ -107,7 +114,7 @@
 .tgl{position:relative;width:46px;height:26px;flex:none;border-radius:999px;border:1.5px solid var(--gold2);background:#16222c;cursor:pointer;padding:0}
 .tgl i{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#7d8b96;transition:all .18s}
 .tgl.on{background:#1d5cab}.tgl.on i{left:22px;background:#cfe9ff}
-#banner{top:19%;left:0;right:0;text-align:center;font-size:clamp(24px,6vw,44px);font-weight:900;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .3s}
+#banner{top:24%;left:0;right:0;text-align:center;font-size:clamp(24px,6vw,44px);font-weight:900;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .3s}
 #over{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(1,10,19,.62)}
 #over .card{background:linear-gradient(180deg,#0a1428f5,#010a13f5);border:1px solid var(--gold2);padding:26px 34px;text-align:center;max-width:88vw;box-shadow:0 0 0 1px #010a13,0 10px 34px #000c}
 #over h1{margin:0 0 8px;font-size:34px;color:#f0e6d2}#over p{margin:6px 0;color:#cdbe91}
@@ -205,18 +212,19 @@
 @media (orientation:portrait){
  #top{left:0;right:auto;transform-origin:0 0;transform:scale(.62)}
  #map{top:calc(44px + env(safe-area-inset-top))}
- #me{top:calc(162px + env(safe-area-inset-top))}
- #killfeed{top:calc(120px + env(safe-area-inset-top))}
+ #goldChip{top:calc(162px + env(safe-area-inset-top))}
+ #killfeed{top:calc(194px + env(safe-area-inset-top))}
+ #augNames{top:calc(290px + env(safe-area-inset-top))}
  .select-wrap{grid-template-columns:1fr}
  .hero-grid{grid-template-columns:repeat(5,1fr)}
- #sk1{right:calc(128px + env(safe-area-inset-right));bottom:calc(46px + env(safe-area-inset-bottom))}
- #sk2{right:calc(120px + env(safe-area-inset-right));bottom:calc(130px + env(safe-area-inset-bottom))}
- #sk3{right:calc(38px + env(safe-area-inset-right));bottom:calc(148px + env(safe-area-inset-bottom))}
- #sum1{right:calc(46px + env(safe-area-inset-right));bottom:calc(222px + env(safe-area-inset-bottom))}
- #sum2{right:calc(100px + env(safe-area-inset-right));bottom:calc(240px + env(safe-area-inset-bottom))}
+ #sk1{right:calc(112px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom))}
+ #sk2{right:calc(104px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom))}
+ #sk3{right:calc(22px + env(safe-area-inset-right));bottom:calc(122px + env(safe-area-inset-bottom))}
+ #sum1{right:calc(30px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom))}
+ #sum2{right:calc(84px + env(safe-area-inset-right));bottom:calc(214px + env(safe-area-inset-bottom))}
  #atkB{width:80px;height:80px;right:calc(16px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
- #lhB{right:calc(186px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom))}
- #twB{right:calc(24px + env(safe-area-inset-right));bottom:calc(282px + env(safe-area-inset-bottom))}}
+ #lhB{right:calc(170px + env(safe-area-inset-right));bottom:calc(4px + env(safe-area-inset-bottom))}
+ #twB{right:calc(8px + env(safe-area-inset-right));bottom:calc(256px + env(safe-area-inset-bottom))}}
 </style></head><body>
 <canvas id="c"></canvas><div id="grade"></div><div id="hurt"></div><div id="dmg"></div>
 <canvas class="hud" id="map" width="280" height="280"></canvas>
@@ -228,6 +236,8 @@
 </div>
 <div class="hud" id="feed"></div><div class="hud" id="banner"></div>
 <div class="hud" id="killfeed"></div>
+<div class="hud" id="goldChip"><i></i><span id="goldMe">1400</span></div>
+<div class="hud" id="augNames"></div>
 <div class="hud" id="sys"><button id="setB" title="设置">⚙</button><button id="landB" title="横屏">⇋</button><button id="fsB" title="全屏">⤢</button><button id="closeB" title="菜单">✕</button></div>
 <div class="hud" id="fpsBox">FPS -- · 帧延迟 -- ms</div>
 <div id="setPanel"><h3>设置</h3>
@@ -239,7 +249,7 @@
   <div id="meName">拉克丝 <span>光辉女郎</span></div>
   <div class="bar"><i id="hpF"></i><i id="shF"></i><span class="num" id="hpNum">700 / 700</span></div>
   <div class="bar"><i id="mpF"></i><span class="num" id="mpNum">100 / 100</span></div>
-  <div id="meSide"><span>⚔ <b id="kda">0 / 0 / 0</b></span><span id="goldLine">🪙 <b id="goldMe">1400</b></span><span id="stat">补刀 0</span></div><div id="augNames" style="font-size:11px;color:#f0a6f0"></div>
+  <div id="meSide"><span>⚔ <b id="kda">0 / 0 / 0</b></span><span id="stat">补刀 0</span></div>
  </div>
 </div>
 <button class="b slot skic" id="sk1"><span class="cdmask"></span><span class="cdnum"></span><span class="cost">26</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="key">Q</span><span class="skname"></span></button>
@@ -84530,6 +84540,16 @@ async function loadOriginalMap(onProg){
       return origLoad.call(this,url,onLoad,onProgress,onError);};}
   manager.onProgress=(url,loaded,total)=>onProg&&onProg(loaded/Math.max(1,total));
   const gltf=await new GLTFLoader(manager).parseAsync(JSON.stringify(json),base);
+  /* 草丛照搬 hx original-map.js createOriginalGrassMaterial + grass-material.json:
+     ha-brush 贴图 + tint, 不透明 DoubleSide, 不乘顶点色, 无雾 */
+  const grassTex=await new THREE.TextureLoader().loadAsync(base+'ha-brush.png');
+  grassTex.colorSpace=THREE.SRGBColorSpace;grassTex.flipY=false;
+  grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;
+  const grassMat=new THREE.MeshBasicMaterial({
+    name:'Maps/KitPieces/Howling_Abyss/Base/Materials/Default/Wall_of_Grass',
+    map:grassTex,color:new THREE.Color().fromArray([0.6363622546195984,0.6408178806304932,0.7227283120155334]),
+    opacity:1,transparent:false,side:THREE.DoubleSide,depthWrite:true,
+    forceSinglePass:true,fog:false,toneMapped:false,vertexColors:false});
   /* baked lightmaps: emissiveTexture (UV1) -> lightMap x2, like hx original-map.js */
   const lights=await Promise.all(json.materials.map(async m=>{
     if(!m.emissiveTexture)return null;const target={};
@@ -84540,9 +84560,9 @@ async function loadOriginalMap(onProg){
     const conv=m=>{
       const assoc=gltf.parser.associations.get(m);
       const lm=assoc&&assoc.materials!==undefined?lights[assoc.materials]:null;
-      const grass=/Wall_of_Grass/.test(m.name||'');
+      if(/Wall_of_Grass/.test(m.name||''))return grassMat;
       const nm=new THREE.MeshBasicMaterial({name:m.name,map:m.map||null,
-        color:grass?0x2a5748:0xffffff,alphaTest:m.alphaTest||0,
+        color:0xffffff,alphaTest:m.alphaTest||0,
         transparent:!!m.transparent,opacity:m.opacity===undefined?1:m.opacity,
         side:lm?THREE.FrontSide:THREE.DoubleSide,toneMapped:false});
       if(lm){nm.lightMap=lm;nm.lightMapIntensity=2;}
@@ -84553,9 +84573,7 @@ async function loadOriginalMap(onProg){
   ORIG.mapGroup=g;applyMapAlign();
   /* procedural map: keep only sky/aurora/clouds/snow/brush atmosphere */
   for(const child of procMap.children)if(!child.userData.atmo)child.visible=false;
-  for(const b of BRUSH){const d=mesh(CYL(1,1,.04,26),
-    new THREE.MeshBasicMaterial({color:0x2e7a62,transparent:true,opacity:.16,depthWrite:false,toneMapped:false}),
-    b.x,.05,b.z,false);d.scale.set(b.rx,1,b.rz);scene.add(d);}
+  /* brush zones marked only by the original grass walls; no green ground decal */
   sun.castShadow=false; // unlit originals + blob shadows; no shadow-map pass
   scene.background=new THREE.Color(0x24394f);
   scene.fog=new THREE.Fog(0x24394f,75,230);
@@ -84964,13 +84982,14 @@ function initAudio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioCo
 let feedT=0;
 function feed(msg){const f=$('feed');f.textContent=msg;f.style.opacity=1;feedT=2.6;}
 function killFeed(src,t){
-  const d=document.createElement('div');d.className='kf';
-  const port=(h,cls)=>`<span class="port ${cls}" style="background-position:${portPos(h)}"></span>`;
-  d.innerHTML=(src?port(src,src.team?'r':'')+'<span>'+src.name+'</span>':'')+
-    '<span class="sw">⚔</span>'+port(t,t.team?'r':'')+'<span>'+t.name+'</span>';
+  /* 照搬 hx #qhFeed 行: 头像 ✕ 头像, 蓝/红渐变按击杀方, 最多3条, 6秒淡出 */
+  const d=document.createElement('div');
+  d.className='kf '+((src?src.team:t.team^1)?'e':'a');
+  const port=h=>`<span class="port" style="background-position:${portPos(h)}"></span>`;
+  d.innerHTML=(src?port(src):'')+'<span class="x">✕</span>'+port(t);
   const box=$('killfeed');box.prepend(d);
-  setTimeout(()=>d.classList.add('out'),3800);setTimeout(()=>d.remove(),4500);
-  while(box.children.length>5)box.lastChild.remove();}
+  setTimeout(()=>d.classList.add('out'),6000);setTimeout(()=>d.remove(),6600);
+  while(box.children.length>3)box.lastChild.remove();}
 function banner(msg){const b=$('banner');b.textContent=msg;b.style.opacity=1;
   clearTimeout(banner._t);banner._t=setTimeout(()=>b.style.opacity=0,1900);}
 
@@ -85400,20 +85419,21 @@ function towerThink(s,dt){
     const gl=glowSprite(TEAM_COL[s.team],.95,.55);m.add(gl);
     G.proj.push({m,x:s.x,y:s.orbY,z:s.z,t:s.target,dmg,src:s,sp:16,trailT:0});}}
 
-/* ---------- input: floating joystick + buttons + keys ---------- */
+/* ---------- input: 固定摇杆照搬 hx #mt .joy (left30 bottom30 140, knob50, max50) ---------- */
 const P={joy:null,vec:{x:0,y:0},atk:false,keys:{}};
 const joyEl=$('joy');
-addEventListener('pointerdown',e=>{initAudio();
-  if(e.target.closest('button')||e.target.closest('#over'))return;
-  if(e.clientX<innerWidth*.55&&!P.joy){P.joy={id:e.pointerId,ox:e.clientX,oy:e.clientY};
-    joyEl.style.display='block';joyEl.style.left=(e.clientX-75)+'px';joyEl.style.top=(e.clientY-75)+'px';
-    joyEl.firstElementChild.style.transform='translate(0,0)';}});
+addEventListener('pointerdown',()=>initAudio());
+function joyMove(e){const r=joyEl.getBoundingClientRect();
+  let dx=e.clientX-(r.left+70),dy=e.clientY-(r.top+70);
+  const m=Math.hypot(dx,dy),max=50;if(m>max){dx*=max/m;dy*=max/m;}
+  joyEl.firstElementChild.style.transform=`translate(${dx}px,${dy}px)`;
+  P.vec={x:dx/max,y:dy/max};}
+joyEl.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();
+  P.joy={id:e.pointerId};joyEl.setPointerCapture(e.pointerId);joyMove(e);});
 addEventListener('pointermove',e=>{
-  if(P.joy&&e.pointerId===P.joy.id){let dx=e.clientX-P.joy.ox,dy=e.clientY-P.joy.oy;
-    const d=Math.hypot(dx,dy);if(d>48){dx*=48/d;dy*=48/d;}
-    P.vec={x:dx/48,y:dy/48};
-    joyEl.firstElementChild.style.transform=`translate(${dx}px,${dy}px)`;}});
-const endJoy=e=>{if(P.joy&&e.pointerId===P.joy.id){P.joy=null;P.vec={x:0,y:0};joyEl.style.display='none';}};
+  if(P.joy&&e.pointerId===P.joy.id)joyMove(e);});
+const endJoy=e=>{if(P.joy&&e.pointerId===P.joy.id){P.joy=null;P.vec={x:0,y:0};
+  joyEl.firstElementChild.style.transform='';}};
 addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
 function bindBtn(id,down,up){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();down();});
