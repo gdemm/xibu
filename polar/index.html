@@ -1,146 +1,230 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b1e33"><title>极地大乱斗 · 嚎哭深渊</title>
+<meta name="theme-color" content="#010a13"><title>极地大乱斗 · 嚎哭深渊</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0a141f;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;touch-action:none;user-select:none}
+/* 界面照搬海克斯大乱斗 hx7k2：mobile-touch.js 触屏层 + game-header + 大厅海克斯金 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#010a13;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#f0e6d2;touch-action:none;user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;z-index:5;pointer-events:none}
-:root{--gold:#c8aa6e;--gold2:#785a28;--panel:linear-gradient(180deg,rgba(9,20,26,.94),rgba(5,13,18,.92));--blue:#2f9dff;--red:#ff5a3c}
-.port{background-image:url(assets/ui/portraits_sq.webp);background-size:900% 100%;background-repeat:no-repeat;background-color:#102234}
+:root{--gold:#c8aa6e;--gold2:#785a28;--ink:#010a13;--blue:#0ac8b9;--red:#be1e37}
+.port{background-image:url(assets/ui/portraits_sq.webp);background-size:900% 100%;background-repeat:no-repeat;background-color:#06121a}
 .skic{background-image:url(assets/ui/icons.webp);background-size:400% 1000%;background-repeat:no-repeat;background-color:#101820}
-/* ===== 顶部中央比分条（原版） ===== */
-#top{top:0;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;background:var(--panel);
- border:1px solid var(--gold2);border-top:0;box-shadow:0 4px 18px rgba(0,0,0,.6),inset 0 0 0 1px rgba(200,170,110,.25);
- clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,14px 100%);padding:5px 22px 6px;gap:10px}
-.team{display:flex;gap:3px;align-items:center}
-.tp{position:relative;width:34px;height:34px;border:1.5px solid var(--blue);box-shadow:0 0 0 1px #000,inset 0 0 8px rgba(0,0,0,.4)}
-.team.r .tp{border-color:var(--red)}
+/* ===== 小地图：hx 触屏左上 112 ===== */
+#map{top:env(safe-area-inset-top);left:env(safe-area-inset-left);width:112px;height:112px;background:#05090f;
+ border:1px solid var(--gold2);box-shadow:0 0 0 1px #000,0 2px 8px #0008}
+/* ===== 顶部比分条：hx nativeGameHeader 右上 475x61 scale.84 ===== */
+#top{top:-1px;right:calc(34px + env(safe-area-inset-right));width:475px;height:61px;transform:scale(.84);transform-origin:100% 0;
+ display:flex;align-items:center;gap:6px;padding:6px 10px;
+ background:linear-gradient(180deg,#0a1f21,#09201f);border:1px solid #10373a;border-top:0;box-shadow:0 3px 12px #000a}
+.team{display:flex;gap:3px;align-items:center;flex:none}
+.tp{position:relative;flex:none;width:30px;height:30px;border:1.5px solid var(--blue);box-shadow:0 0 0 1px #000}
+.team.tr .tp{border-color:#e0465f}
 .tp.dead{filter:grayscale(1) brightness(.45)}
 .tp .lv{position:absolute;left:0;bottom:0;background:rgba(0,0,0,.78);color:#f0e6d2;font-size:9px;font-weight:800;padding:0 3px;line-height:1.5}
 .tp .rs{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;text-shadow:0 1px 4px #000}
 .tp.dead .rs{display:flex}
 .tp .hpmini{position:absolute;left:0;right:0;top:-4px;height:3px;background:rgba(0,0,0,.7)}
 .tp .hpmini i{display:block;height:100%;background:#3fe05a}
-.team.r .hpmini i{background:#ff6a4d}
-#mid{text-align:center;min-width:118px}
-#scoreLine{font-size:21px;font-weight:900;line-height:1.05;color:#f0e6d2;text-shadow:0 2px 5px #000}
-#scoreLine .b{color:#7ac8ff}#scoreLine .r{color:#ff8a70}#scoreLine .vs{font-size:12px;color:var(--gold);margin:0 6px;font-style:italic}
-#subLine{font-size:11px;font-weight:700;color:#cdbb8a;white-space:nowrap}
+.team.tr .hpmini i{background:#ff6a4d}
+#mid{text-align:center;flex:1;min-width:96px}
+#scoreLine{font-size:21px;font-weight:900;line-height:1.05;color:#f0e6d2;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+#scoreLine .b{color:#0ac8b9}#scoreLine .r{color:#e0465f}#scoreLine .vs{font-size:12px;color:var(--gold);margin:0 6px;font-style:italic}
+#subLine{font-size:11px;font-weight:700;color:#cdbe91;white-space:nowrap;font-variant-numeric:tabular-nums}
 #subLine b{color:#f0e6d2}
-/* ===== 右上：系统键 / FPS / 击杀播报 ===== */
-#sys{top:calc(env(safe-area-inset-top) + 6px);right:8px;display:flex;gap:6px;pointer-events:auto;z-index:8}
-#sys button{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(200,170,110,.85);background:rgba(8,18,24,.8);color:#e8d9a8;font-size:15px;font-weight:800;cursor:pointer}
-#sys #closeB{background:rgba(200,30,30,.88);color:#fff}
-#fpsBox{top:calc(env(safe-area-inset-top) + 46px);right:10px;display:none;font:700 11px/1.5 ui-monospace,monospace;color:#bfe8ff;text-shadow:0 1px 3px #000;text-align:right;z-index:8}
-#killfeed{top:calc(env(safe-area-inset-top) + 66px);right:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:7}
-.kf{display:flex;align-items:center;gap:5px;background:linear-gradient(90deg,transparent,rgba(5,13,18,.88) 22%);border-right:2px solid var(--gold2);
+/* ===== 系统键：hx mtFsx 26 圆钮，右上角竖排 ===== */
+#sys{top:calc(env(safe-area-inset-top) + 2px);right:calc(env(safe-area-inset-right) + 4px);display:flex;flex-direction:column;gap:5px;pointer-events:auto;z-index:8}
+#sys button{width:26px;height:26px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--gold);border-radius:50%;
+ background:radial-gradient(circle at 50% 35%,#1d3a4c,#06121a);box-shadow:0 0 0 2px #000a,0 2px 8px #000c;color:#f0e6d2;font-size:12px;font-weight:800;cursor:pointer;padding:0}
+#sys button:active{transform:scale(.92);border-color:#f0e6d2}
+#sys #closeB{background:radial-gradient(circle at 50% 35%,#a83232,#5c1010)}
+#fpsBox{top:calc(env(safe-area-inset-top) + 54px);right:calc(env(safe-area-inset-right) + 40px);display:none;font:700 11px/1.5 ui-monospace,monospace;color:#bfe8ff;text-shadow:0 1px 3px #000;text-align:right;z-index:8}
+#killfeed{top:calc(env(safe-area-inset-top) + 138px);right:calc(env(safe-area-inset-right) + 36px);display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:7}
+.kf{display:flex;align-items:center;gap:5px;background:linear-gradient(90deg,transparent,rgba(1,10,19,.88) 22%);border-right:2px solid var(--gold2);
  padding:3px 7px 3px 16px;font-size:12px;font-weight:800;transition:opacity .6s;text-shadow:0 1px 3px #000}
 .kf.out{opacity:0}
 .kf .port{display:block;flex:none;width:26px;height:26px;border:1.5px solid var(--blue);box-shadow:0 0 0 1px #000}
-.kf .port.r{border-color:var(--red)}
+.kf .port.r{border-color:#e0465f}
 .kf .sw{color:#f0e6d2}
-#feed{top:64px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:800;text-shadow:0 1px 5px #000,0 0 14px rgba(80,180,255,.6);opacity:0;transition:opacity .3s;white-space:nowrap;color:#ffe9a3}
-/* ===== 底部中央英雄面板（原版） ===== */
-#me{left:50%;bottom:calc(env(safe-area-inset-bottom) + 6px);transform:translateX(-56%);display:flex;align-items:flex-end;gap:8px;
- background:var(--panel);border:1px solid var(--gold2);box-shadow:0 6px 22px rgba(0,0,0,.65),inset 0 0 0 1px rgba(200,170,110,.22);
- padding:7px 12px 7px 8px;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 100%,0 100%);pointer-events:none}
-#mePortWrap{position:relative;width:64px;height:64px;flex:none}
-#mePort{width:64px;height:64px;border:2px solid var(--gold);box-shadow:0 0 0 1px #000,inset 0 0 12px rgba(0,0,0,.45)}
+#feed{top:64px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:800;text-shadow:0 1px 5px #000,0 0 14px rgba(10,200,185,.6);opacity:0;transition:opacity .3s;white-space:nowrap;color:#ffe9a3}
+/* ===== 自己状态：hx #mt .me（头像圆+等级+血蓝条），放小地图下 ===== */
+#me{left:calc(8px + env(safe-area-inset-left));top:calc(118px + env(safe-area-inset-top));display:flex;align-items:center;gap:6px}
+#mePortWrap{position:relative;flex:none}
+#mePort{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 2px 6px #0008}
 #mePort.dead{filter:grayscale(1) brightness(.5)}
-#meLv{position:absolute;left:-4px;bottom:-4px;min-width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#3a4a52,#0a141c 75%);
- border:1.5px solid var(--gold);color:#f0e6d2;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.6)}
-#xpBar{position:absolute;left:0;right:0;bottom:-7px;height:4px;background:rgba(0,0,0,.75);border:1px solid rgba(200,170,110,.5)}
+#meLv{position:absolute;left:30px;top:30px;min-width:18px;height:18px;border-radius:9px;background:#06121a;border:1px solid var(--gold);
+ color:#f0e6d2;font:800 11px/16px system-ui;text-align:center;padding:0 3px}
+#xpBar{position:absolute;left:2px;right:2px;bottom:-5px;height:3px;background:rgba(0,0,0,.75)}
 #xpF{display:block;height:100%;width:0;background:linear-gradient(90deg,#9a5cff,#d0a2ff)}
-#meMain{display:flex;flex-direction:column;gap:4px}
-#meName{font-size:12px;font-weight:900;color:#f0e6d2;letter-spacing:.04em;text-shadow:0 1px 3px #000}
-#meName span{color:#cdbb8a;font-weight:700;font-size:11px}
-.bar{position:relative;width:238px;height:17px;background:#0a0f0c;border:1px solid var(--gold2);box-shadow:inset 0 0 0 1px #000;overflow:hidden}
+#meMain{display:grid;gap:3px}
+#meName{font-size:11px;font-weight:800;color:#f0e6d2;text-shadow:0 1px 2px #000}
+#meName span{color:#a09b8c;font-weight:600}
+.bar{position:relative;width:132px;height:11px;background:#000a;border:1px solid #0009;border-radius:2px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;display:block;transition:width .15s}
-#hpF{background:repeating-linear-gradient(90deg,#35c94e 0 23px,#278f3a 23px 25px),linear-gradient(180deg,#5fe878,#2da544)}
+#hpF{background:linear-gradient(#5fd35a,#2f8f2a)}
 #shF{background:rgba(235,245,255,.85)}
-.bar.mp{height:13px}
-#mpF{background:repeating-linear-gradient(90deg,#2b7fe0 0 23px,#1d5cab 23px 25px),linear-gradient(180deg,#57b0ff,#2268c4)}
-.bar .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;letter-spacing:.03em}
-#skills{display:flex;gap:6px;align-items:flex-end;pointer-events:auto}
-.slot{position:relative;flex:none;padding:0;cursor:pointer;color:#fff;font-family:inherit;
- border:2px solid var(--gold);box-shadow:0 0 0 1px #000,0 3px 9px rgba(0,0,0,.6),inset 0 0 10px rgba(0,0,0,.35);overflow:visible}
-.slot:active{transform:scale(.94)}
-.slot.qwe{width:58px;height:58px}
-.slot.sum{width:44px;height:44px;border-color:#8a744a;cursor:default}
-.slot .key{position:absolute;left:2px;top:1px;font-size:11px;font-weight:900;color:#f0e6d2;text-shadow:0 1px 3px #000,0 0 4px #000;z-index:3}
-.slot .cost{position:absolute;right:2px;top:1px;font-size:11px;font-weight:900;color:#8fd0ff;text-shadow:0 1px 3px #000,0 0 4px #000;z-index:3}
+#mpF{background:linear-gradient(#4aa3ff,#1f5fc2)}
+.bar .num{position:relative;display:block;font:700 9px/11px system-ui;color:#fff;text-align:center;text-shadow:0 1px 1px #000}
+#meSide{display:flex;gap:8px;font-size:11px;font-weight:800;color:#cdbe91;text-shadow:0 1px 2px #000}
+#meSide b{color:#f0e6d2}#goldLine{color:#ffd76f}
+/* ===== 技能环：hx #mt .b 圆钮 + 位置照抄 LAND ===== */
+.b{position:fixed;z-index:6;pointer-events:auto;border-radius:50%;display:grid;place-items:center;color:#f0e6d2;font-weight:800;
+ background:radial-gradient(circle at 40% 35%,rgba(40,70,90,.85),rgba(8,20,30,.85));border:2px solid var(--gold);
+ box-shadow:0 2px 8px #0008;touch-action:none;padding:0;font-family:inherit;cursor:pointer}
+.b:active{filter:brightness(1.5);transform:scale(.94)}
+#atkB{width:84px;height:84px;right:calc(28px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom))}
+.slot{width:58px;height:58px;overflow:hidden;background-image:url(assets/ui/icons.webp);background-size:400% 1000%;background-repeat:no-repeat}
+#sk1{right:calc(146px + env(safe-area-inset-right));bottom:calc(46px + env(safe-area-inset-bottom))}
+#sk2{right:calc(132px + env(safe-area-inset-right));bottom:calc(130px + env(safe-area-inset-bottom))}
+#sk3{right:calc(50px + env(safe-area-inset-right));bottom:calc(148px + env(safe-area-inset-bottom))}
+.slot.sum{width:44px;height:44px;border-width:1px;cursor:default}
+#sum1{right:calc(250px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom))}
+#sum2{right:calc(250px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom))}
+.slot .cdmask{position:absolute;inset:0;border-radius:50%;pointer-events:none;display:none;
+ background:conic-gradient(rgba(0,0,0,.68) calc(var(--p,0)*1turn),transparent 0)}
+.slot .cdnum{position:absolute;inset:0;display:none;place-items:center;color:#fff;font:800 18px system-ui;text-shadow:0 1px 3px #000,0 0 2px #000;pointer-events:none}
+.slot .key{position:absolute;right:4px;bottom:1px;font:800 10px system-ui;color:#f0e6d2;text-shadow:0 1px 2px #000;pointer-events:none;z-index:2}
+.slot .cost{position:absolute;left:5px;top:3px;font:800 10px system-ui;color:#8fd0ff;text-shadow:0 1px 2px #000;pointer-events:none;z-index:2}
 .slot .cost.no{color:#ff7a6a}
-.slot .cdmask{position:absolute;inset:0;z-index:2;display:none;background:conic-gradient(from -90deg,rgba(4,8,12,.68) calc(var(--p,0)*360deg),rgba(4,8,12,.12) 0)}
-.slot .cdnum{position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;text-shadow:0 2px 6px #000}
-.slot.nomana{filter:saturate(.35) brightness(.75)}
-.slot .pips{position:absolute;left:0;right:0;bottom:-9px;display:flex;gap:2px;justify-content:center;z-index:3}
-.slot .pips i{width:9px;height:4px;background:#2a343c;border:1px solid rgba(200,170,110,.55)}
-.slot .pips i.on{background:var(--gold)}
+.slot.nomana{filter:grayscale(.7) brightness(.8)}
+.slot .pips{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:3px;pointer-events:none;z-index:2}
+.slot .pips i{width:7px;height:4px;border-radius:1px;background:#0b1a22;box-shadow:0 0 0 1px #000c}
+.slot .pips i.on{background:#f0c64e;box-shadow:0 0 0 1px #000c,0 0 4px #f0c64e}
 .slot .skname{display:none}
-#meSide{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;color:#cdbb8a;white-space:nowrap;padding-bottom:2px}
-#meSide b{color:#f0e6d2}
-#goldLine{color:#ffd76f}
-/* ===== 右下小地图 + 普攻 ===== */
-#map{right:calc(env(safe-area-inset-right) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);width:138px;height:138px;
- background:#05090f;border:2px solid var(--gold2);box-shadow:0 0 0 1px #000,0 5px 18px rgba(0,0,0,.6)}
-#atkB{position:fixed;z-index:6;right:calc(env(safe-area-inset-right) + 158px);bottom:calc(env(safe-area-inset-bottom) + 16px);
- width:92px;height:92px;border-radius:50%;border:2.5px solid var(--gold);cursor:pointer;color:#f0e6d2;font-size:34px;font-weight:900;
- background:radial-gradient(circle at 38% 30%,#35506a,#0e1e2e 74%);box-shadow:0 5px 16px rgba(0,0,0,.6),inset 0 0 20px rgba(0,0,0,.5);text-shadow:0 2px 5px #000}
-#atkB:active{transform:scale(.93)}
-/* ===== 左下聊天占位 ===== */
-#chat{left:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);width:218px;font-size:11.5px;line-height:1.55;color:#d8e6f2;text-shadow:0 1px 3px #000}
-#chat .ln{background:rgba(4,10,16,.42);padding:1px 7px}
-#chat .sys2{color:#8fd0ff}#chat .ally{color:#7ac8ff;font-weight:800}
-#chatIn{margin-top:3px;background:rgba(4,10,16,.62);border:1px solid rgba(200,170,110,.45);padding:4px 8px;color:#9db4c6}
-/* ===== 设置面板 ===== */
-#setPanel{position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 48px);right:8px;display:none;width:228px;
- background:var(--panel);border:1px solid var(--gold2);box-shadow:0 8px 26px rgba(0,0,0,.65);padding:12px 14px}
+.sm{width:44px;height:44px;border-width:1px}
+#lhB{right:calc(114px + env(safe-area-inset-right));bottom:calc(2px + env(safe-area-inset-bottom))}
+#twB{right:calc(4px + env(safe-area-inset-right));bottom:calc(114px + env(safe-area-inset-bottom))}
+/* ===== 摇杆：hx .joy/.knob ===== */
+#joy{position:fixed;z-index:6;width:140px;height:140px;border-radius:50%;background:rgba(10,25,35,.35);
+ border:2px solid rgba(200,170,110,.5);display:none;pointer-events:none}
+#joy i{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(200,170,110,.75)}
+/* ===== 设置 ===== */
+#setPanel{position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 38px);display:none;width:228px;
+ background:linear-gradient(180deg,#0a1428f2,#010a13f2);border:1px solid var(--gold2);box-shadow:0 0 0 1px #010a13,0 8px 26px #000c;padding:12px 14px}
 #setPanel h3{margin:0 0 10px;font-size:14px;color:#f0e6d2;letter-spacing:.1em}
 .setRow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;padding:6px 0}
-.setRow small{display:block;font-size:10.5px;color:#9db4c6;font-weight:600;margin-top:2px}
+.setRow small{display:block;font-size:10.5px;color:#a09b8c;font-weight:600;margin-top:2px}
 .tgl{position:relative;width:46px;height:26px;flex:none;border-radius:999px;border:1.5px solid var(--gold2);background:#16222c;cursor:pointer;padding:0}
 .tgl i{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#7d8b96;transition:all .18s}
 .tgl.on{background:#1d5cab}.tgl.on i{left:22px;background:#cfe9ff}
-#joy{position:fixed;z-index:6;width:150px;height:150px;border-radius:50%;border:2px solid rgba(200,170,110,.65);background:rgba(10,22,34,.22);display:none;pointer-events:none}
-#joy i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d8bd8a,#a8895a)}
 #banner{top:19%;left:0;right:0;text-align:center;font-size:clamp(24px,6vw,44px);font-weight:900;text-shadow:0 3px 14px #000;opacity:0;transition:opacity .3s}
-#over{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(4,14,28,.62)}
-#over .card{background:rgba(8,20,28,.95);border:1px solid var(--gold2);padding:26px 34px;text-align:center;max-width:88vw;box-shadow:0 10px 34px rgba(0,0,0,.7)}
-#over h1{margin:0 0 8px;font-size:34px;color:#f0e6d2}#over p{margin:6px 0;opacity:.9}
-#over button{margin:12px 5px 0;padding:11px 26px;border:1px solid var(--gold);background:linear-gradient(180deg,#1e3a4a,#0e2233);color:#f0e6d2;font-size:16px;font-weight:900;cursor:pointer}
+#over{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(1,10,19,.62)}
+#over .card{background:linear-gradient(180deg,#0a1428f5,#010a13f5);border:1px solid var(--gold2);padding:26px 34px;text-align:center;max-width:88vw;box-shadow:0 0 0 1px #010a13,0 10px 34px #000c}
+#over h1{margin:0 0 8px;font-size:34px;color:#f0e6d2}#over p{margin:6px 0;color:#cdbe91}
+#over button{margin:12px 5px 0;padding:11px 26px;border:1px solid var(--gold);background:#1e2328;color:#f0e6d2;font-size:16px;font-weight:900;cursor:pointer;letter-spacing:2px}
 #grade{position:fixed;inset:0;z-index:3;pointer-events:none;
- background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(4,12,24,.52) 100%),
- linear-gradient(180deg,rgba(30,60,90,.14),transparent 26%,transparent 74%,rgba(4,14,28,.34))}
+ background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(1,10,19,.52) 100%),
+ linear-gradient(180deg,rgba(10,40,60,.14),transparent 26%,transparent 74%,rgba(1,10,19,.34))}
 #hurt{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;
  background:radial-gradient(ellipse at center,transparent 52%,rgba(220,40,30,.55) 100%)}
 #dmg{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 .dmg{position:absolute;transform:translate(-50%,-50%);font-weight:900;color:#fff;
  text-shadow:0 2px 5px rgba(0,0,0,.75),0 0 12px rgba(120,200,255,.5);white-space:nowrap}
-#load{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 38%,#16324e,#081726 72%)}
+#load{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#010a13}
 #load h1{margin:0;font-size:clamp(26px,6vw,42px);letter-spacing:.14em;color:#e8d9a8;text-shadow:0 3px 16px #000}
-#load .sub{font-size:13px;opacity:.85}
-#loadBar{width:min(420px,78vw);height:14px;border:1.5px solid rgba(200,170,110,.8);border-radius:8px;background:rgba(0,0,0,.5);overflow:hidden}
-#loadBar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#3fa9f5,#9fe8ff);transition:width .25s}
-#loadTxt{font-size:13px;font-weight:700;color:#cfe6f5;text-shadow:0 1px 4px #000}
-@media (max-width:980px){
- .tp{width:27px;height:27px}#mid{min-width:96px}#scoreLine{font-size:17px}
- #me{transform:translateX(-60%) scale(.82);transform-origin:bottom center}
- #map{width:112px;height:112px}#atkB{width:80px;height:80px;right:calc(env(safe-area-inset-right) + 130px);font-size:29px}
- #chat{display:none}}
-@media (max-height:500px){#chat{display:none}.slot .skname{display:none}}
+#load .sub{font-size:13px;color:#a09b8c}
+#loadBar{width:min(420px,78vw);height:14px;border:1.5px solid rgba(200,170,110,.8);background:rgba(0,0,0,.5);overflow:hidden}
+#loadBar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#0ac8b9,#9fe8ff);transition:width .25s}
+#loadTxt{font-size:13px;font-weight:700;color:#cdbe91}
+/* ===== 大厅：hx lobby 海克斯金 ===== */
+#lobby{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#010a13;
+ padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+#lobby::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 0,rgba(1,10,19,.8) 75%,#010a13 100%);pointer-events:none}
+.lobby-panel{position:relative;z-index:1;width:100%;max-width:1060px;max-height:100%;overflow:auto;
+ background:linear-gradient(180deg,rgba(1,10,19,.92),rgba(10,20,40,.94));border:1px solid var(--gold2);
+ box-shadow:0 0 0 1px #010a13,0 0 24px #000a,inset 0 0 0 1px rgba(200,170,110,.13)}
+.lobby-top{display:flex;justify-content:center;gap:14px;padding:8px 16px;font-size:13px;letter-spacing:6px;color:#f0e6d2;
+ background:linear-gradient(90deg,transparent,rgba(200,170,110,.15),transparent);border-bottom:1px solid rgba(120,90,40,.6);text-shadow:0 0 10px rgba(200,170,110,.4)}
+.lobby-top span:last-child{color:var(--gold);letter-spacing:2px}
+.lobby-body{padding:12px 18px 14px}
+.lobby-body h2{margin:2px 0 4px;font-size:24px;letter-spacing:2px;color:#f0e6d2}
+.lobby-note{margin:0 0 12px;font-size:12.5px;color:#8fa6b4}
+.btn{height:38px;padding:0 18px;background:#1e2328;border:1px solid var(--gold2);color:#cdbe91;font-size:14px;font-weight:700;letter-spacing:1px;cursor:pointer;font-family:inherit}
+.btn:active{filter:brightness(1.4)}
+.btn.primary{background:linear-gradient(180deg,#1e2328,#0a1428);border:2px solid var(--gold);color:#f0e6d2;letter-spacing:4px;
+ box-shadow:0 0 0 1px var(--gold2),0 0 14px rgba(200,170,110,.4),inset 0 0 12px rgba(10,200,185,.2);text-shadow:0 0 8px var(--gold)}
+.btn:disabled{color:#5b5a56;border-color:#3c3c41;box-shadow:none;text-shadow:none;cursor:default}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.mode-card{text-align:left;padding:18px;background:#1e2328;border:1px solid var(--gold2);color:#cdbe91;cursor:pointer;font-family:inherit}
+.mode-card b{display:block;font-size:22px;color:#f0e6d2;letter-spacing:3px;margin-bottom:6px}
+.mode-card small{display:block;font-size:13px;line-height:1.7;color:#a09b8c}
+.mode-card .tag{display:inline-block;margin-top:10px;padding:2px 10px;border:1px solid var(--gold);color:#ffd76f;font-size:12px;letter-spacing:2px}
+.mode-card:active,.mode-card:hover{border:2px solid var(--gold);box-shadow:0 0 14px rgba(200,170,110,.45),inset 0 0 16px rgba(10,200,185,.15)}
+#augPick{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(1,10,19,.82);padding:14px}
+.aug-panel{width:100%;max-width:880px;text-align:center}
+.aug-panel h2{margin:0 0 4px;font-size:26px;letter-spacing:6px;color:#f0e6d2;text-shadow:0 0 14px rgba(200,170,110,.6)}
+.aug-panel p{margin:0 0 16px;color:#8fa6b4;font-size:13px}
+.aug-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.aug-card{padding:20px 14px 16px;background:linear-gradient(180deg,#0a1428,#010a13);border:1px solid var(--gold2);color:#cdbe91;cursor:pointer;font-family:inherit}
+.aug-card .ic{font-size:38px;line-height:1.2}
+.aug-card b{display:block;font-size:18px;color:#f0e6d2;letter-spacing:2px;margin:6px 0 4px}
+.aug-card small{display:block;font-size:12.5px;line-height:1.6;color:#a09b8c;min-height:40px}
+.aug-card .tier{display:inline-block;margin-top:10px;font-size:11px;letter-spacing:3px;padding:2px 10px;border:1px solid}
+.aug-card.silver .tier{color:#c8d2dc;border-color:#8fa6b4}
+.aug-card.gold{border-color:var(--gold)}.aug-card.gold .tier{color:#ffd76f;border-color:var(--gold)}
+.aug-card.prism{border-color:#e07be0;box-shadow:0 0 16px rgba(224,123,224,.35)}.aug-card.prism .tier{color:#f0a6f0;border-color:#e07be0}
+.aug-card:active{filter:brightness(1.5)}
+@media (max-width:640px){.mode-cards{grid-template-columns:1fr}.aug-cards{grid-template-columns:1fr}.aug-card{padding:12px}.aug-card small{min-height:0}}
+.room-meta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:13px;color:#a09b8c}
+.room-meta b{color:#f0e6d2;letter-spacing:2px}
+.select-wrap{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:16px}
+.selected-copy{border:1px solid var(--gold2);background:#010a13;padding:12px 14px;box-shadow:inset 0 0 30px #000c}
+.selected-copy small{color:var(--gold);letter-spacing:3px;font-size:11px}
+#selName{margin:4px 0 2px;font-size:30px;letter-spacing:3px;
+ background:linear-gradient(180deg,#f0e6d2 30%,#c8aa6e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px #000c)}
+#selTitle{color:#a09b8c;letter-spacing:2px;font-size:13px;margin-bottom:10px}
+.sel-skills{display:grid;gap:6px;margin-bottom:12px}
+.sel-skills div{display:flex;align-items:center;gap:8px;font-size:13px;color:#cdbe91}
+.sel-skills .skic{width:30px;height:30px;flex:none;border:1px solid var(--gold);box-shadow:0 0 0 1px #010a13}
+.sel-skills b{color:#f0e6d2}.sel-skills span{color:#8fa6b4;font-size:11.5px}
+.hero-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-content:start}
+.hero-card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;background:none;border:0;cursor:pointer;font-family:inherit}
+.hero-card .port{width:56px;height:56px;border:1px solid #463714;box-shadow:inset 0 0 0 1px #010a13;filter:saturate(.9) brightness(.9);transition:transform .12s}
+.hero-card span{font-size:11px;color:#a09b8c;white-space:nowrap}
+.hero-card:active .port{transform:scale(.94)}
+.hero-card.on .port{border:2px solid var(--gold);box-shadow:0 0 0 1px var(--gold2),0 0 12px rgba(200,170,110,.66);filter:none}
+.hero-card.on span{color:#f0e6d2}
+.hero-card.locked .port{border-color:#0ac8b9;box-shadow:0 0 12px rgba(10,200,185,.6)}
+.roster{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.roster .side{padding:8px 10px;border-left:2px solid var(--blue);background:linear-gradient(90deg,rgba(10,200,185,.1),transparent 60%)}
+.roster .side.red{border-left-color:var(--red);background:linear-gradient(90deg,rgba(190,30,55,.12),transparent 60%)}
+.roster h3{margin:0 0 6px;font-size:13px;letter-spacing:2px;color:var(--blue)}
+.roster .red h3{color:#e0465f}
+.roster .slotrow{display:flex;align-items:center;gap:8px;padding:2.5px 0;font-size:13px;color:#f0e6d2}
+.roster .slotrow .port{width:26px;height:26px;flex:none;border:1px solid #463714}
+.roster .slotrow small{color:#8fa6b4}
+.roster .slotrow .you{color:#ffd76f;font-weight:800}
+.lobby-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(120,90,40,.5)}
+.lobby-actions .sp{flex:1}
+#startStatus{font-size:12px;color:#8fa6b4}
+@media (max-width:760px){
+ #top{transform:scale(.62)}
+ .select-wrap{grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:10px}
+ #selName{font-size:22px}.hero-card .port{width:46px;height:46px}
+ .lobby-body{padding:10px 12px}.lobby-body h2{font-size:19px}}
 @media (orientation:portrait){
- #top{padding:4px 14px 5px;gap:6px}.tp{width:24px;height:24px}#mid{min-width:84px}#scoreLine{font-size:15px}#subLine{font-size:10px}
- #me{transform:translateX(-50%) scale(.72);transform-origin:bottom center}
- #map{width:96px;height:96px}#atkB{width:72px;height:72px;right:calc(env(safe-area-inset-right) + 112px);bottom:calc(env(safe-area-inset-bottom) + 118px)}
- #killfeed{top:calc(env(safe-area-inset-top) + 108px)}}
+ #top{left:0;right:auto;transform-origin:0 0;transform:scale(.62)}
+ #map{top:calc(44px + env(safe-area-inset-top))}
+ #me{top:calc(162px + env(safe-area-inset-top))}
+ #killfeed{top:calc(120px + env(safe-area-inset-top))}
+ .select-wrap{grid-template-columns:1fr}
+ .hero-grid{grid-template-columns:repeat(5,1fr)}
+ #sk1{right:calc(128px + env(safe-area-inset-right));bottom:calc(46px + env(safe-area-inset-bottom))}
+ #sk2{right:calc(120px + env(safe-area-inset-right));bottom:calc(130px + env(safe-area-inset-bottom))}
+ #sk3{right:calc(38px + env(safe-area-inset-right));bottom:calc(148px + env(safe-area-inset-bottom))}
+ #sum1{right:calc(46px + env(safe-area-inset-right));bottom:calc(222px + env(safe-area-inset-bottom))}
+ #sum2{right:calc(100px + env(safe-area-inset-right));bottom:calc(240px + env(safe-area-inset-bottom))}
+ #atkB{width:80px;height:80px;right:calc(16px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
+ #lhB{right:calc(186px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom))}
+ #twB{right:calc(24px + env(safe-area-inset-right));bottom:calc(282px + env(safe-area-inset-bottom))}}
 </style></head><body>
 <canvas id="c"></canvas><div id="grade"></div><div id="hurt"></div><div id="dmg"></div>
+<canvas class="hud" id="map" width="280" height="280"></canvas>
 <div class="hud" id="top">
- <div class="team b" id="teamB"></div>
+ <div class="team tb" id="teamB"></div>
  <div id="mid"><div id="scoreLine"><span class="b" id="kb">0</span><span class="vs">VS</span><span class="r" id="kr">0</span></div>
  <div id="subLine">◷ <b id="clock">00:00</b> · 🪙 <b id="goldTop">1400</b></div></div>
- <div class="team r" id="teamR"></div>
+ <div class="team tr" id="teamR"></div>
 </div>
 <div class="hud" id="feed"></div><div class="hud" id="banner"></div>
 <div class="hud" id="killfeed"></div>
@@ -149,30 +233,62 @@
 <div id="setPanel"><h3>设置</h3>
  <div class="setRow"><div>帧率 / 延迟显示<small>FPS + 帧延迟（单机无网络延迟）</small></div><button class="tgl" id="fpsTgl" aria-label="帧率显示开关"><i></i></button></div>
 </div>
-<div class="hud" id="chat">
- <div class="ln sys2">[系统] 欢迎来到嚎哭深渊</div>
- <div class="ln"><span class="ally">[队伍] 拉克丝:</span> 推掉对面主水晶！</div>
- <div id="chatIn">按回车键聊天…</div>
-</div>
 <div class="hud" id="me">
  <div id="mePortWrap"><div id="mePort" class="port"></div><div id="meLv">1</div><div id="xpBar"><i id="xpF"></i></div></div>
  <div id="meMain">
   <div id="meName">拉克丝 <span>光辉女郎</span></div>
   <div class="bar"><i id="hpF"></i><i id="shF"></i><span class="num" id="hpNum">700 / 700</span></div>
-  <div class="bar mp"><i id="mpF"></i><span class="num" id="mpNum">100 / 100</span></div>
+  <div class="bar"><i id="mpF"></i><span class="num" id="mpNum">100 / 100</span></div>
+  <div id="meSide"><span>⚔ <b id="kda">0 / 0 / 0</b></span><span id="goldLine">🪙 <b id="goldMe">1400</b></span><span id="stat">补刀 0</span></div><div id="augNames" style="font-size:11px;color:#f0a6f0"></div>
  </div>
- <div id="skills">
-  <button class="slot qwe skic" id="sk1"><span class="cdmask"></span><span class="cdnum"></span><span class="key">Q</span><span class="cost">26</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="skname"></span></button>
-  <button class="slot qwe skic" id="sk2"><span class="cdmask"></span><span class="cdnum"></span><span class="key">W</span><span class="cost">32</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="skname"></span></button>
-  <button class="slot qwe skic" id="sk3"><span class="cdmask"></span><span class="cdnum"></span><span class="key">E</span><span class="cost">68</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="skname"></span></button>
-  <button class="slot sum skic" id="sum1" title="闪现"><span class="key">D</span></button>
-  <button class="slot sum skic" id="sum2" title="雪球"><span class="key">F</span></button>
- </div>
- <div id="meSide"><div>⚔ <b id="kda">0 / 0 / 0</b></div><div id="goldLine">🪙 <b id="goldMe">1400</b></div><div id="stat">Lv.1</div></div>
 </div>
-<canvas class="hud" id="map" width="280" height="280"></canvas>
-<button id="atkB" title="普攻">⚔</button>
+<button class="b slot skic" id="sk1"><span class="cdmask"></span><span class="cdnum"></span><span class="cost">26</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="key">Q</span><span class="skname"></span></button>
+<button class="b slot skic" id="sk2"><span class="cdmask"></span><span class="cdnum"></span><span class="cost">32</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="key">W</span><span class="skname"></span></button>
+<button class="b slot skic" id="sk3"><span class="cdmask"></span><span class="cdnum"></span><span class="cost">68</span><span class="pips"><i></i><i></i><i></i><i></i><i></i></span><span class="key">E</span><span class="skname"></span></button>
+<button class="b slot sum skic" id="sum1" title="闪现"><span class="key">D</span></button>
+<button class="b slot sum skic" id="sum2" title="雪球"><span class="key">F</span></button>
+<button class="b sm" id="lhB" title="补兵"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5" fill="#f0e6d233"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/><path d="M9 3l1.5 2M15 3l-1.5 2"/></svg></button>
+<button class="b sm" id="twB" title="推塔"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21V9h10v12M5 9h14M7 9V4h2v2h2V4h2v2h2V4h2v5M10 21v-4a2 2 0 0 1 4 0v4" fill="#f0e6d233"/></svg></button>
+<button class="b" id="atkB" title="普攻"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#f0e6d2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5H20.5V9.5L9 21 3 15Z" fill="#f0e6d233"/><path d="M5 13l6 6M4 20l3-3"/></svg></button>
 <div id="joy"><i></i></div>
+<div id="lobby"><section class="lobby-panel">
+ <div class="lobby-top"><span>极地大乱斗</span><span>嚎哭深渊</span></div>
+ <div class="lobby-body" id="lobbyMode">
+  <h2>选择模式</h2>
+  <p class="lobby-note">冰桥单线 5v5，AI 自动补满。选完模式进大厅选英雄。</p>
+  <div class="mode-cards">
+   <button class="mode-card" id="modePolar"><b>极地大乱斗</b><small>经典嚎哭深渊：推塔、团战、回血圣物，推掉敌方主水晶获胜。</small><span class="tag">经典模式</span></button>
+   <button class="mode-card" id="modeHex"><b>海克斯大乱斗</b><small>同地图加海克斯强化：3 / 7 / 11 级各三选一强化符文，AI 也会选，越打越离谱。</small><span class="tag">强化三选一</span></button>
+  </div>
+ </div>
+ <div class="lobby-body" id="lobbyRoom" style="display:none">
+  <div class="room-meta"><span>模式 <b id="modeName">极地大乱斗 5v5</b></span><span>AI 自动补满</span><span id="roomStatus">选择你的英雄</span></div>
+  <div class="select-wrap">
+   <div class="selected-copy">
+    <small>选择英雄</small>
+    <h1 id="selName">拉克丝</h1>
+    <div id="selTitle">光辉女郎</div>
+    <div class="sel-skills" id="selSkills"></div>
+    <div class="room-row">
+     <button class="btn" id="randomHero">⟳ 随机英雄</button>
+     <button class="btn" id="lockHero">锁定英雄</button>
+    </div>
+   </div>
+   <div class="hero-grid" id="heroGrid"></div>
+  </div>
+  <div class="roster">
+   <div class="side"><h3>蓝方</h3><div id="rosterB"></div></div>
+   <div class="side red"><h3>红方</h3><div id="rosterR"></div></div>
+  </div>
+  <div class="lobby-actions">
+   <button class="btn" id="backMode">换模式</button>
+   <span class="sp"></span>
+   <span id="startStatus"></span>
+   <button class="btn primary" id="startGame" disabled>开始游戏</button>
+  </div>
+ </div>
+</section></div>
+<div id="augPick"><div class="aug-panel"><h2>海克斯强化</h2><p id="augSub">选择一个强化符文</p><div class="aug-cards" id="augCards"></div></div></div>
 <div id="load"><h1>极地大乱斗</h1><div class="sub">嚎哭深渊 · 冰桥单线 5v5</div><div id="loadBar"><i></i></div><div id="loadTxt">正在载入…</div></div>
 <div id="over"><div class="card"><h1 id="ovT">胜利</h1><p id="ovP"></p><button id="againB">再来一局</button><button id="contB" style="display:none">继续战斗</button></div></div>
 <script>
@@ -84474,7 +84590,7 @@ async function loadOriginals(){
     ORIG.ready=true;ORIG.loading=false;
     loadProgress(1,'载入完成');
     setTimeout(()=>{$('load').style.display='none';},250);
-    banner('极地大乱斗 · 推掉熔红主水晶!');feed('兵线即将出发');
+    if(G.player){banner('极地大乱斗 · 推掉熔红主水晶!');feed('兵线即将出发');}lobbyReady();
   }catch(e){
     console.warn('original assets failed, procedural fallback',e);
     ORIG.error=String(e&&e.message||e);ORIG.loading=false;
@@ -84482,7 +84598,7 @@ async function loadOriginals(){
     for(const h of G.heroes)swapVisual(h);
     for(const s of G.structs)swapVisual(s);
     $('loadTxt').textContent='原版素材载入失败，使用程序化模型';
-    setTimeout(()=>{$('load').style.display='none';},900);
+    setTimeout(()=>{$('load').style.display='none';},900);lobbyReady();
   }
   window.__polar.ORIG=ORIG;}
 
@@ -84876,7 +84992,7 @@ function spawnHero(def,team,slot,isPlayer){
     hp:def.hp,maxHp:def.hp,mp:100,maxMp:100,ad:def.ad,as:def.as,range:def.range,ms:def.ms,
     radius:.55,alive:true,respawnT:0,atkCd:0,windT:0,pend:null,target:null,moving:false,
     level:1,xp:0,k:0,d:0,cs:0,gold:1400,cd:[0,0,0],shield:0,shieldT:0,slowT:0,slow:0,hasteT:0,stunT:0,rootT:0,blindT:0,silenceT:0,charmT:0,charmSrc:null,emp:0,empN:0,qStack:0,dashMark:null,
-    laneZ:(slot-2)*1.7,think:rnd(0,.25),skT:rnd(.4,1.2),retreat:false,flash:0,walkPh:rnd(0,6),castT:0,base:made?1:1.12,vx:0,vz:0,streak:0,anim:made?made.anim:null,animSerial:0,deathT:0};
+    augs:[],augDmg:1,augTaken:1,augCdr:0,augVamp:0,augMs:1,augCrit:0,augRegen:0,laneZ:(slot-2)*1.7,think:rnd(0,.25),skT:rnd(.4,1.2),retreat:false,flash:0,walkPh:rnd(0,6),castT:0,base:made?1:1.12,vx:0,vz:0,streak:0,anim:made?made.anim:null,animSerial:0,deathT:0};
   placeAtFountain(e);G.heroes.push(e);return e;}
 function placeAtFountain(e){
   const s=e.team?1:-1,a=e.slot/5*Math.PI*2;
@@ -84919,15 +85035,19 @@ function gainXp(e,amt){if(e.level>=14)return;e.xp+=amt;
   while(e.xp>=need&&e.level<14){e.xp-=need;e.level++;need=90+e.level*70;
     e.maxHp+=95;e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.28);e.ad+=7;e.maxMp+=12;
     burst(e.x,1.6,e.z,0xffd76f,16,3,.8,1.2);ringFx(e.x,e.z,1.3,0xffd76f,.7);
-    if(e.isPlayer)feed('升级! Lv.'+e.level);}}
+    if(e.isPlayer)feed('升级! Lv.'+e.level);
+    if(LOBBY.mode==='hex'&&[3,7,11].includes(e.level))queueAugment(e);}}
 function damage(t,dmg,src,crit){
   if(!t.alive||G.over)return;
+  if(src&&src.kind==='hero')dmg*=src.augDmg||1;
+  if(t.kind==='hero')dmg*=t.augTaken||1;
   if(t.isStruct){if(src&&src.kind==='hero')dmg*=.78+Math.min(.32,G.t/700);
     if(src&&src.kind==='minion'&&src.type==='siege')dmg*=1.55;}
   if(src&&src.kind==='hero')src.revealT=2.5;
   if(t.kind==='hero')t.revealT=2.5;
   if(t.shield>0){const a=Math.min(t.shield,dmg);t.shield-=a;dmg-=a;}
   t.hp-=dmg;t.flash=.12;
+  if(src&&src.kind==='hero'&&src.augVamp&&src.alive&&t!==src)src.hp=Math.min(src.maxHp,src.hp+dmg*src.augVamp);
   if(dmg>=30&&G.t-(t.floatT||0)>.28){t.floatT=G.t;
     if(t.isPlayer||(src&&src.isPlayer)||crit||(t.kind==='hero'&&dmg>=70))
       spawnFloat(t.x,t.isStruct?4.6:2.6,t.z,(crit?'暴击 ':'')+Math.round(dmg),
@@ -84983,7 +85103,7 @@ function startAttack(u,t){
 function landAttack(u){
   const t=u.pend;u.pend=null;if(!t||!t.alive||!u.alive)return;
   if(u.blindT>0){spawnFloat(u.x,2.7,u.z,'致盲','#9be37a');return;}
-  const crit=u.kind==='hero'&&Math.random()<.15;let dmg=u.ad*(crit?1.65:1);
+  const crit=u.kind==='hero'&&Math.random()<.15+(u.augCrit||0);let dmg=u.ad*(crit?1.65:1);
   if(u.empN>0){dmg+=u.emp;u.empN--;if(u.empSilence)applyCc(t,{silence:u.empSilence});
     burst(t.x,1.4,t.z,0xffd76f,10,3,.45,1);}
   if(u.range>2.2)homing(u,t,dmg,u.kind==='hero'?u.def.col:TEAM_COL[u.team],17,.19,crit);
@@ -85008,7 +85128,7 @@ function moveTo(u,tx,tz,dt,stopAt=.1){
     const w=ahead*1.6*(1-Math.max(0,od-rr)/1.3);
     vx+=(-oz/od)*side*w;vz+=(ox/od)*side*w;}
   const vd=Math.hypot(vx,vz)||1;vx/=vd;vz/=vd;
-  const mul=(u.slowT>0?1-u.slow:1)*(u.hasteT>0?1.38:1);
+  const mul=(u.slowT>0?1-u.slow:1)*(u.hasteT>0?1.38:1)*(u.augMs||1);
   const s=Math.min(d,u.ms*mul*dt);u.x+=vx*s;u.z+=vz*s;
   u.yaw=Math.atan2(vx,vz);u.moving=true;return true;}
 function chaseAttack(u,t,dt){
@@ -85173,7 +85293,7 @@ function castSkill(u,i){
       else{u.x+=dx*3.6;u.z+=dz*3.6;clampLane(u);}
       ringFx(u.x,u.z,1,0xd8e8ff,.5);}
   }
-  u.cd[i]=u.def.cd[i];u.mp-=SK_COST[i];u.castT=.35;
+  u.cd[i]=u.def.cd[i]*(1-(u.augCdr||0));u.mp-=SK_COST[i];u.castT=.35;
   if(u.isPlayer&&i===2&&['ashe','sett','jinx'].includes(kit)){banner(u.def.sk[2]+'!');shake=Math.min(.4,shake+.14);}
   if(u.isPlayer)tone(700+i*160,420+i*160,.15,'sine',.04);
   if(u.anim)playAnim(u,['q','w','e'][i],++u.animSerial);return true;}
@@ -85299,12 +85419,14 @@ function bindBtn(id,down,up){const b=$(id);
   b.addEventListener('pointerdown',e=>{e.preventDefault();down();});
   if(up){b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);}}
 bindBtn('atkB',()=>P.atk=true,()=>P.atk=false);
-bindBtn('sk1',()=>castSkill(G.player,0));bindBtn('sk2',()=>castSkill(G.player,1));bindBtn('sk3',()=>castSkill(G.player,2));
+bindBtn('sk1',()=>G.player&&castSkill(G.player,0));bindBtn('sk2',()=>G.player&&castSkill(G.player,1));bindBtn('sk3',()=>G.player&&castSkill(G.player,2));
+bindBtn('lhB',()=>{P.atk=true;P.atkKind='minion';},()=>{P.atk=false;P.atkKind=null;});
+bindBtn('twB',()=>{P.atk=true;P.atkKind='struct';},()=>{P.atk=false;P.atkKind=null;});
 addEventListener('keydown',e=>{P.keys[e.key.toLowerCase()]=true;
   if(e.key===' ')P.atk=true;
-  if(e.key.toLowerCase()==='q')castSkill(G.player,0);
-  if(e.key.toLowerCase()==='w'&&!P.keys['arrowup'])castSkill(G.player,1);
-  if(e.key.toLowerCase()==='e')castSkill(G.player,2);});
+  if(e.key.toLowerCase()==='q'&&G.player)castSkill(G.player,0);
+  if(e.key.toLowerCase()==='w'&&!P.keys['arrowup']&&G.player)castSkill(G.player,1);
+  if(e.key.toLowerCase()==='e'&&G.player)castSkill(G.player,2);});
 addEventListener('keyup',e=>{P.keys[e.key.toLowerCase()]=false;if(e.key===' ')P.atk=false;});
 $('fsB').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();
   else document.documentElement.requestFullscreen?.().catch(()=>{});};
@@ -85334,11 +85456,12 @@ function playerThink(u,dt){
   if(P.keys['s']||P.keys['arrowdown'])vz+=1;
   const d=Math.hypot(vx,vz);
   if(d>.18&&u.stunT<=0&&!(u.rootT>0)){vx/=Math.max(1,d);vz/=Math.max(1,d);
-    const mul=(u.slowT>0?1-u.slow:1)*(u.hasteT>0?1.38:1);
+    const mul=(u.slowT>0?1-u.slow:1)*(u.hasteT>0?1.38:1)*(u.augMs||1);
     u.x+=vx*u.ms*mul*dt;u.z+=vz*u.ms*mul*dt;u.yaw=Math.atan2(vx,vz);u.moving=true;u.target=null;}
   else if(P.atk&&u.stunT<=0){
     let t=u.target&&u.target.alive?u.target:null;
-    if(!t||dist2(u,t)>(u.range+5)**2)t=nearestEnemy(u,u.range+4.5);
+    if(P.atkKind){t=nearestEnemy(u,u.range+6,P.atkKind==='minion'?['minion']:['struct']);}
+    else if(!t||dist2(u,t)>(u.range+5)**2)t=nearestEnemy(u,u.range+4.5);
     u.target=t;
     if(t)chaseAttack(u,t,dt);}}
 
@@ -85416,7 +85539,7 @@ function step(dt){
     h.shieldT-=dt;if(h.shieldT<=0)h.shield=0;
     h.mp=Math.min(h.maxMp,h.mp+dt*7);h.gold+=dt*4; // 被动金币
     const behind=clamp((G.kills[1-h.team]-G.kills[h.team])*.07,0,.55);
-    h.hp=Math.min(h.maxHp,h.hp+dt*h.maxHp*(.004+behind*.006));
+    h.hp=Math.min(h.maxHp,h.hp+dt*h.maxHp*(.004+behind*.006+(h.augRegen||0)));
     gainXp(h,dt*4.5*(1+behind)); // 被动经验 + 落后方追赶
     const s=h.team?1:-1; // fountain heal / enemy fountain burn
     if((h.x-s*FOUNTAIN_X)**2+h.z**2<36)h.hp=Math.min(h.maxHp,h.hp+h.maxHp*.16*dt);
@@ -85551,7 +85674,7 @@ const mapCtx=$('map').getContext('2d');
 const SKBTNS=[$('sk1'),$('sk2'),$('sk3')];
 const TP=[[],[]]; // 顶部头像列 refs
 function drawHud(){
-  const p=G.player;
+  const p=G.player;if(!p)return;
   if(!SKBTNS[0].dataset.init){SKBTNS[0].dataset.init=1;
     const spr=SPR[p.name]??5;
     $('mePort').style.backgroundPosition=portPos(p);
@@ -85596,7 +85719,7 @@ function drawHud(){
   SKBTNS.forEach((b,i)=>{
     const mask=b.querySelector('.cdmask'),num=b.querySelector('.cdnum'),
       cost=b.querySelector('.cost');
-    if(p.cd[i]>0){mask.style.display='block';num.style.display='flex';
+    if(p.cd[i]>0){mask.style.display='block';num.style.display='grid';
       mask.style.setProperty('--p',clamp(p.cd[i]/p.def.cd[i],0,1));
       num.textContent=p.cd[i]>1?Math.ceil(p.cd[i]):p.cd[i].toFixed(1);}
     else{mask.style.display='none';num.style.display='none';}
@@ -85629,15 +85752,101 @@ function endGame(winner){if(G.over)return;G.over=true;
   $('ovP').textContent=`${win?'熔红主水晶已被摧毁':'我方主水晶已被摧毁'} · 用时 ${Math.floor(G.t/60)}分${Math.floor(G.t%60)}秒 · 击杀 ${p.k} / 死亡 ${p.d} · Lv.${p.level}`;
   $('contB').style.display='none';$('over').style.display='flex';
   banner(win?'胜利!':'败北');}
+/* ---------- 大厅: 直接选英雄 (单机, AI 补位) ---------- */
+const LOBBY={mode:'polar',hero:0,locked:false,ready:false,started:false};
+function lobbyReady(){LOBBY.ready=true;
+  $('startStatus').textContent=LOBBY.locked?'可以开始了':'锁定英雄后开始';
+  $('startGame').disabled=!LOBBY.locked;}
+function rosterDefs(){const rest=HEROES.map((d,i)=>i).filter(i=>i!==LOBBY.hero);
+  return{blue:[LOBBY.hero,...rest.slice(0,4)],red:rest.slice(4,9)};}
+function renderLobby(){
+  const def=HEROES[LOBBY.hero],spr=SPR[def.name]??5;
+  $('selName').textContent=def.name;
+  $('selTitle').textContent=def.title+' · 生命 '+def.hp+' · 攻击 '+def.ad;
+  $('selSkills').innerHTML=def.sk.map((n,i)=>
+    `<div><span class="skic" style="background-position:${i*100/3}% ${spr*100/9}%"></span><b>${'QWE'[i]} ${n}</b><span>冷却 ${def.cd[i]}s · 蓝耗 ${SK_COST[i]}</span></div>`).join('');
+  [...$('heroGrid').children].forEach((c,i)=>{
+    c.classList.toggle('on',i===LOBBY.hero);
+    c.classList.toggle('locked',i===LOBBY.hero&&LOBBY.locked);});
+  const{blue,red}=rosterDefs();
+  const row=(i,you)=>{const d=HEROES[i];
+    return `<div class="slotrow"><span class="port" style="background-position:${portPos(d)}"></span>${d.name} <small>${d.title}</small>${you?' <span class="you">你</span>':' <small>AI</small>'}</div>`;};
+  $('rosterB').innerHTML=blue.map((i,j)=>row(i,j===0)).join('');
+  $('rosterR').innerHTML=red.map(i=>row(i,false)).join('');
+  $('lockHero').textContent=LOBBY.locked?'已锁定 ✓':'锁定英雄';
+  $('modeName').textContent=(LOBBY.mode==='hex'?'海克斯大乱斗':'极地大乱斗')+' 5v5';
+  $('roomStatus').textContent=LOBBY.locked?'已锁定 '+def.name:'选择你的英雄';
+  $('startGame').disabled=!(LOBBY.locked&&LOBBY.ready);
+  $('startStatus').textContent=!LOBBY.ready?'资源载入中…':LOBBY.locked?'可以开始了':'锁定英雄后开始';}
+
+/* ---------- 海克斯强化三选一 (3/7/11 级) ---------- */
+const AUGS=[
+ {id:'dmg',name:'巨人杀手',tier:'gold',ic:'🗡️',desc:'造成的伤害 +18%',apply:e=>e.augDmg*=1.18},
+ {id:'tank',name:'坦克引擎',tier:'gold',ic:'🛡️',desc:'受到的伤害 -15%，生命上限 +250',apply:e=>{e.augTaken*=.85;e.maxHp+=250;e.hp+=250;}},
+ {id:'cdr',name:'技能大师',tier:'gold',ic:'⏱️',desc:'技能冷却 -30%',apply:e=>e.augCdr=Math.min(.6,e.augCdr+.3)},
+ {id:'vamp',name:'吸血鬼',tier:'silver',ic:'🩸',desc:'造成伤害的 12% 转化为生命',apply:e=>e.augVamp+=.12},
+ {id:'ms',name:'疾风步',tier:'silver',ic:'💨',desc:'移动速度 +16%',apply:e=>e.augMs*=1.16},
+ {id:'crit',name:'暴击专精',tier:'silver',ic:'🎯',desc:'暴击率 +25%',apply:e=>e.augCrit+=.25},
+ {id:'hp',name:'生命源泉',tier:'silver',ic:'❤️',desc:'生命上限 +400 并回满',apply:e=>{e.maxHp+=400;e.hp=e.maxHp;}},
+ {id:'regen',name:'再生',tier:'silver',ic:'🌿',desc:'每秒回复 1.2% 最大生命',apply:e=>e.augRegen+=.012},
+ {id:'ad',name:'狂战士',tier:'gold',ic:'⚔️',desc:'攻击力 +35，攻速 +25%',apply:e=>{e.ad+=35;e.as*=1.25;}},
+ {id:'glass',name:'玻璃大炮',tier:'prism',ic:'💎',desc:'伤害 +45%，但受到伤害 +20%',apply:e=>{e.augDmg*=1.45;e.augTaken*=1.2;}},
+ {id:'undying',name:'不灭之握',tier:'prism',ic:'🔥',desc:'生命上限 +700，吸血 +10%，伤害 +10%',apply:e=>{e.maxHp+=700;e.hp+=700;e.augVamp+=.1;e.augDmg*=1.1;}},
+ {id:'haste',name:'时间扭曲',tier:'prism',ic:'🌀',desc:'冷却 -45%，移速 +12%',apply:e=>{e.augCdr=Math.min(.65,e.augCdr+.45);e.augMs*=1.12;}},
+];
+let augQueue=0;
+function pick3(e){const pool=AUGS.filter(a=>!e.augs.includes(a.id));const out=[];
+  while(out.length<3&&pool.length)out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);return out;}
+function applyAug(e,a){e.augs.push(a.id);a.apply(e);
+  burst(e.x,1.8,e.z,0xe07be0,22,3.4,.9,1.3);ringFx(e.x,e.z,1.6,0xe07be0,.8);
+  if(e.isPlayer){feed('强化: '+a.name);$('augNames').textContent='强化: '+e.augs.map(id=>AUGS.find(x=>x.id===id).name).join(' · ');}}
+function queueAugment(e){
+  if(!e.isPlayer){const c=pick3(e);if(c.length)applyAug(e,c[0]);return;}
+  augQueue++;if(augQueue>1)return;showAugPick();}
+function showAugPick(){const e=G.player;if(!e)return;
+  const cards=pick3(e);if(!cards.length){augQueue=0;return;}
+  G.paused=true;
+  $('augSub').textContent='Lv.'+e.level+' · 选择一个强化符文（第 '+(e.augs.length+1)+' 个）';
+  $('augCards').innerHTML='';
+  cards.forEach(a=>{const b=document.createElement('button');b.className='aug-card '+a.tier;
+    b.innerHTML=`<div class="ic">${a.ic}</div><b>${a.name}</b><small>${a.desc}</small><span class="tier">${{silver:'白银',gold:'黄金',prism:'棱彩'}[a.tier]}</span>`;
+    b.onclick=()=>{applyAug(e,a);augQueue--;
+      if(augQueue>0)showAugPick();
+      else{$('augPick').style.display='none';G.paused=false;}};
+    $('augCards').appendChild(b);});
+  $('augPick').style.display='flex';}
+function enterLobby(mode){LOBBY.mode=mode;
+  $('lobbyMode').style.display='none';$('lobbyRoom').style.display='';renderLobby();}
+$('modePolar').onclick=()=>enterLobby('polar');
+$('modeHex').onclick=()=>enterLobby('hex');
+$('backMode').onclick=()=>{$('lobbyRoom').style.display='none';$('lobbyMode').style.display='';};
+HEROES.forEach((def,i)=>{
+  const b=document.createElement('button');b.className='hero-card';
+  b.innerHTML=`<span class="port" style="background-position:${portPos(def)}"></span><span>${def.name}</span>`;
+  b.onclick=()=>{if(LOBBY.locked)return;LOBBY.hero=i;renderLobby();};
+  $('heroGrid').appendChild(b);});
+$('randomHero').onclick=()=>{if(LOBBY.locked)return;
+  LOBBY.hero=Math.floor(Math.random()*HEROES.length);renderLobby();};
+$('lockHero').onclick=()=>{LOBBY.locked=!LOBBY.locked;renderLobby();};
+$('startGame').onclick=()=>{
+  if(LOBBY.started||!LOBBY.locked)return;LOBBY.started=true;
+  const{blue,red}=rosterDefs();
+  blue.forEach((hi,slot)=>{const e=spawnHero(HEROES[hi],0,slot,slot===0);
+    if(slot===0)G.player=e;});
+  red.forEach((hi,slot)=>spawnHero(HEROES[hi],1,slot,false));
+  camX=G.player.x;camZ=G.player.z;
+  $('lobby').style.display='none';G.paused=false;initAudio();
+  banner((LOBBY.mode==='hex'?'海克斯大乱斗':'极地大乱斗')+' · 推掉熔红主水晶!');
+  feed(LOBBY.mode==='hex'?'3/7/11 级三选一强化':'兵线即将出发');};
+renderLobby();
 /* ---------- start ---------- */
 makeStructs();makeRelics();
-HEROES.forEach((def,i)=>{const team=i<5?0:1;
-  const e=spawnHero(def,team,i%5,i===0);if(i===0)G.player=e;});
+G.paused=true; // 大厅选英雄后才开局
 loadOriginals();
-let last=performance.now(),camX=G.player.x,camZ=G.player.z,hudT=1,qualT=0,dtEma=.016;
+let last=performance.now(),camX=-45,camZ=0,hudT=1,qualT=0,dtEma=.016;
 let fpsFrames=0,fpsLast=performance.now(),frameMsEma=16.7;
 function frame(now){window.__polar.step=step;window.__polar.P=P;window.__polar.castSkill=castSkill;window.__polar.damage=damage;
-window.__polar.moveTo=moveTo;window.__polar.colliders=colliders;
+window.__polar.moveTo=moveTo;window.__polar.colliders=colliders;window.__polar.gainXp=gainXp;window.__polar.LOBBY=LOBBY;window.__polar.AUGS=AUGS;
 requestAnimationFrame(frame);
   const rawMs=now-last,dt=clamp(rawMs/1000,0,.05);last=now;
   frameMsEma=frameMsEma*.92+Math.min(rawMs,100)*.08;fpsFrames++;
@@ -85646,7 +85855,7 @@ requestAnimationFrame(frame);
     if(showFps)$('fpsBox').textContent='FPS '+fps+' · 帧延迟 '+frameMsEma.toFixed(1)+' ms';}
   if(!G.paused&&!G.over&&!ORIG.loading)step(dt);
   const p=G.player,portrait=innerWidth<innerHeight;
-  camX+=(p.x-camX)*Math.min(1,dt*5);camZ+=(p.z-camZ)*Math.min(1,dt*5);
+  if(p){camX+=(p.x-camX)*Math.min(1,dt*5);camZ+=(p.z-camZ)*Math.min(1,dt*5);}
   const back=portrait?14:11.2,up=portrait?21.5:17.2; // pitch atan(up/(back+1.4)) ~54-56deg
   shake=Math.max(0,shake-dt*1.4);
   camera.position.set(clamp(camX,-47,47)+(Math.random()-.5)*shake,up+(Math.random()-.5)*shake*.6,clamp(camZ,-3.5,3.5)+back);
