@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as BEAN from './bean.js?v=20261218a';
-import { Builder, M } from './soldier.js?v=20261218a';
-import { makeBow } from './bow.js?v=20261218a';
-import { STYLE } from './charstyle.js?v=20261218a';          // optional procedural look (null = the KayKit models as shipped)
-import { buildStyled, reshapeRig, makeGy } from './charkit.js?v=20261218a';
-import { BOT_CHARS, REG, pickedLook, skinTexUrl, skinAcc } from './roster.js?v=20261218a';
-export { toonRamp, critterMaterial, BODY_COLORS } from './bean.js?v=20261218a';
+import * as BEAN from './bean.js?v=20261219a';
+import { Builder, M } from './soldier.js?v=20261219a';
+import { makeBow } from './bow.js?v=20261219a';
+import { STYLE } from './charstyle.js?v=20261219a';          // optional procedural look (null = the KayKit models as shipped)
+import { buildStyled, reshapeRig, makeGy } from './charkit.js?v=20261219a';
+import { BOT_CHARS, REG, pickedLook, skinTexUrl, skinAcc } from './roster.js?v=20261219a';
+export { toonRamp, critterMaterial, BODY_COLORS } from './bean.js?v=20261219a';
 const { toonRamp, critterMaterial } = BEAN;
 
 const BASE = './assets/chars/';
@@ -612,7 +612,7 @@ export function createSoldier(skin = 'party', variant) {
 
   g.userData = {
     gunPivot, skin, char, look: lookTex ? look : '', hat, hatColor, exColor, gearKey: '0|0|0', gearMesh: null, gearOl: null, gun: gunId, root, model, bones, rest, mixer, A, meshes, outlines, extras, gunMesh: gun, bow, hatMesh, muzzle, blob, puffs,
-    mesh: meshes[0], phase: Math.random() * 6, moveK: 0, crouchK: 0, proneK: 0, aimK: 0, fullK: 0, full: null, kick: 0, t: Math.random() * 10, pitch: 0, lo: false, acc: 0, relK: 0,
+    mesh: meshes[0], phase: Math.random() * 6, moveK: 0, crouchK: 0, proneK: 0, proneTgt: 0, proneAnim: 1, proneDir: 0, aimK: 0, fullK: 0, full: null, kick: 0, t: Math.random() * 10, pitch: 0, lo: false, acc: 0, relK: 0,
     tris: C.tris,
     // motion state (see animateSoldier): measured ground velocity, gait phase, run blend, hip twist for strafing, smoothed yaw / lean,
     // in-air tuck and landing squash, per-clip full-body weights, hit flinch

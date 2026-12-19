@@ -1,7 +1,7 @@
 // HUD helpers: scores, timer, ammo, hp, kill feed, hit marker, minimap, scoreboard
-import { SHIP } from './map.js?v=20261218a';
-import { brHud, brMinimap } from './br.js?v=20261218a';
-import { freeMinimap } from './freeroam.js?v=20261218a';
+import { SHIP } from './map.js?v=20261219a';
+import { brHud, brMinimap } from './br.js?v=20261219a';
+import { freeMinimap } from './freeroam.js?v=20261219a';
 const $ = (id) => document.getElementById(id);
 const TEAMNAME = { blue: '海鹰队', red: '赤鲨队' };
 

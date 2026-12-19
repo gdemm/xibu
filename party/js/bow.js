@@ -1,8 +1,8 @@
 // 弓箭: procedural low-poly bow (original, no external asset), first-person viewmodel, arrow projectiles with gravity drop,
 // travel time and arrows that stick where they land. Frame convention for the bow: grip at origin, +Z = shooting direction, +Y = up.
 import * as THREE from 'three';
-import { Builder, M, between } from './soldier.js?v=20261218a';
-import { critterMaterial } from './bean.js?v=20261218a';
+import { Builder, M, between } from './soldier.js?v=20261219a';
+import { critterMaterial } from './bean.js?v=20261219a';
 
 export const ARROW_G = 6.5;                   // m/s² gravity on arrows
 export const arrowSpeed = (k) => 38 + 52 * k;  // charge 0..1 -> m/s

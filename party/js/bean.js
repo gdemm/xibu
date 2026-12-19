@@ -1,7 +1,7 @@
 // 派对突击 - original cute "bean critter" characters (chubby capsule body, big eyes, assorted hats).
 // Same API as soldier.js (createSoldier / animateSoldier / animateDeath / resetSoldier ...), simple group animation.
 import * as THREE from 'three';
-import { Builder, M, between } from './soldier.js?v=20261218a';
+import { Builder, M, between } from './soldier.js?v=20261219a';
 
 // 3-step toon ramp shared by every toon material in the game
 let RAMP = null;
@@ -133,7 +133,7 @@ export function createSoldier(skin = 'party', variant) {
   const puffs = new THREE.Group(); puffs.visible = false; g.add(puffs);
   for (let i = 0; i < 7; i++) { const p = new THREE.Mesh(puffGeo, puffMat); const a = i / 7 * Math.PI * 2; p.userData.d = new THREE.Vector3(Math.cos(a), 0.6 + Math.random() * 0.8, Math.sin(a)); puffs.add(p); }
   for (const m of [body, footL, footR, armMesh]) m.frustumCulled = true;
-  g.userData = { skin, color, hat, hatColor, root, body, footL, footR, legs, arms, armMesh, muzzle, blob, puffs, mesh: body, phase: Math.random() * 6, moveK: 0, crouchK: 0, proneK: 0, aimK: 0, kick: 0, t: Math.random() * 10, pitch: 0, tris: body.geometry.userData.tris };
+  g.userData = { skin, color, hat, hatColor, root, body, footL, footR, legs, arms, armMesh, muzzle, blob, puffs, mesh: body, phase: Math.random() * 6, moveK: 0, crouchK: 0, proneK: 0, proneTgt: 0, proneAnim: 1, proneDir: 0, aimK: 0, kick: 0, t: Math.random() * 10, pitch: 0, tris: body.geometry.userData.tris };
   return g;
 }
 export function soldierTris(team) { return bodyGeo(BODY_COLORS[0], 'cone', HAT_COLORS[0]).userData.tris; }

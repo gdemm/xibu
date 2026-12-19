@@ -4,9 +4,9 @@
 // Only active on the 迈阿密 map (G.map.variant === 'miami'); the battle-royale rules keep running underneath.
 // 自由模式 adds witness-only crimes, identity features, shop cameras and jewellery stores (freeroam.js).
 import * as THREE from 'three';
-import { spawnVehicles, driveVehicle, poseVehicle, vehicleBox, VTYPES } from './vehicles.js?v=20261218a';
-import { autoDrive, resetAuto } from './autodrive.js?v=20261218a';
-import { spawnLootDef } from './br.js?v=20261218a';
+import { spawnVehicles, driveVehicle, poseVehicle, vehicleBox, VTYPES } from './vehicles.js?v=20261219a';
+import { autoDrive, resetAuto } from './autodrive.js?v=20261219a';
+import { spawnLootDef } from './br.js?v=20261219a';
 
 const COPS_FOR = [0, 1, 1, 2, 3, 4, 5], DECAY = 20, DECAY_FREE = 5, ROB_T = 3, ROB_R = 2.4;
 const COP = { name: '警察', team: 'police', cop: true, isPlayer: false, kills: 0, pos: new THREE.Vector3() };

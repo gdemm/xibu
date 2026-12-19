@@ -1,8 +1,8 @@
 // 绝地求生 (battle royale) mode: free-for-all, no respawn, loot crates, shrinking safe zone, last one standing wins.
 import * as THREE from 'three';
-import { bowGeo } from './bow.js?v=20261218a';
+import { bowGeo } from './bow.js?v=20261219a';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { setupDrop, setupAirdrops, updateAirdrops, airdropGoal, airdropMinimap, dropMinimap, cleanupDrop } from './drop.js?v=20261218a';
+import { setupDrop, setupAirdrops, updateAirdrops, airdropGoal, airdropMinimap, dropMinimap, cleanupDrop } from './drop.js?v=20261219a';
 
 
 const NAMES = ['老K', '铁牙', '阿狼', '火锅', '刀疤', '石头', '阿飞', '老周', '小林', '阿杰', '大鱼', '海狗', '黑桃', '钢盔', '螺丝', '锚哥', '浪子', '船长', '水手', '灯塔'];
