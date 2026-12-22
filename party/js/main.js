@@ -438,13 +438,13 @@ G.solidsNear = (pos) => {
   const out = base.slice(); for (const v of G.vehicles) if (v !== P.inCar && Math.abs(v.pos.x - pos.x) < 14 && Math.abs(v.pos.z - pos.z) < 14) out.push(vehicleBox(v));
   return out;
 };
-const thirdPerson = () => !!P.inCar || !!G.player?.air || (S.tp && !P.scoped);
+const thirdPerson = () => !!P.inCar || !!G.player?.air || !!(S.tp && !P.scoped);   // boolean: S.tp is 0/1 and three.js only honours visible === false
 function makeBody() { if (P.body) scene.remove(P.body); const lead = G.free ? FREE_LEADS[freeLeadIdx()] : null; P.body = createSoldier(G.mode === 'br' || G.free ? 'player' : G.player.team, lead ? { char: lead.char, look: lead.look, hat: 'none' } : { ...pickedLook() });
   if (lead) { const gs = new Set(); P.body.traverse(o => { if (o.isMesh && /Headband/i.test(o.name)) gs.add(o.geometry); }); P.body.traverse(o => { if (o.isMesh && gs.has(o.geometry)) o.visible = false; }); } P.body.visible = false; scene.add(P.body); $('bView')?.classList.toggle('on', !!S.tp); }
 function poseBody(dt, mx, mz, speed, seated) {
   const b = P.body; if (!b) return;
-  b.visible = G.player.alive && thirdPerson() && !(P.inCar && (P.inCar.type === 'bus' || P.inCar.type === 'truck' || P.inCar.T.closed || P.inCar.mesh?.userData.kenney))
-    && (seated || P.camD == null || P.camD > 0.75);   // camera pulled right in against a wall: don't fill the screen with the body
+  b.visible = !!(G.player.alive && thirdPerson() && !(P.inCar && (P.inCar.type === 'bus' || P.inCar.type === 'truck' || P.inCar.T.closed || P.inCar.mesh?.userData.kenney))
+    && (seated || P.camD == null || P.camD > 0.75));   // camera pulled right in against a wall: don't fill the screen with the body
   if (!b.visible) return;
   b.position.copy(G.player.pos);
   // 2026-11 转身: the body turns smoothly (shortest arc, fast exponential) instead of snapping to the camera yaw.
