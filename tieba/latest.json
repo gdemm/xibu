@@ -1,1 +1,1 @@
-{"version": "4.0.0-beta.9", "url": "https://xibu.mokaa.ccwu.cc/tieba/TiebaLite-4.0.0-beta.9-arm64.apk", "notes": "beta.9: 剔除无用代码，安装包 12.1MB→9.2MB"}
+{"version": "4.0.0-beta.10", "url": "https://xibu.mokaa.ccwu.cc/tieba/TiebaLite-4.0.0-beta.10-arm64.apk", "notes": "beta.10: 修复 Android 14 点帖子报错（removeLast 是 API 35 方法）"}
