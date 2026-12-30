@@ -1,9 +1,0 @@
-{
-  "versionCode": 1,
-  "versionName": "0.1.0",
-  "url": "https://xibu.mokaa.ccwu.cc/mokaclash/MokaClash-0.1.0-arm64.apk",
-  "sha256": "9a71f175445daec808e4dad405c6e4de4b6f1d20ba8571564a5eb34aa3eece77",
-  "size": 30242051,
-  "notes": "首版：自己写的壳 + 官方 mihomo 内核，带出口类型和风险分级。",
-  "signature": "MEUCIQCUYqO0eeBw5qFS9UEKqLzH1rLkZFwDWfcEzq78v1Z43AIgQ3JA0v1AXFSEjpV5MhhSF5sYPJycuxP7WPK1zC+0tCQ="
-}
